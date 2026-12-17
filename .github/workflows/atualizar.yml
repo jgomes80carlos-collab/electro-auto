@@ -1,4 +1,4 @@
-name:Atualizar carregadores
+name: Atualizar carregadores
 
 on:
   schedule:
