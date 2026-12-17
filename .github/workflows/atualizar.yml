@@ -2,7 +2,7 @@ name: Atualizar carregadores
 
 on:
   schedule:
-    - cron: "30 5 * * *"    # todos os dias, 05:30 UTC: recolha completa de precos (PT e ES)
+    - cron: "30 5 * * *"    # todos os dias, 05:30 UTC: recolha completa de precos (so PT)
     - cron: "15 */3 * * *"  # de 3 em 3 horas, a partir das 00:15 UTC: so o estado (livre, a carregar, fora de servico)
   workflow_dispatch:
     inputs:
@@ -50,11 +50,11 @@ jobs:
             [ -e "$f" ] || continue
             [ "$f" = "saida/recolha_prt_esp_$HOJE.jsonl" ] || mv "$f" "saida/recolha_prt_esp_$HOJE.jsonl"
           done
-      - name: Recolher precos de Portugal e Espanha
+      - name: Recolher precos de Portugal
         id: recolha
         run: |
           # Para antes do limite do job (350 min) para poder guardar o progresso.
-          if timeout 330m python atualizar_pt_es.py --paises PRT,ESP --out saida --site cf/site/index.html; then
+          if timeout 330m python atualizar_pt_es.py --paises PRT --out saida --site cf/site/index.html; then
             echo "completa=1" >> "$GITHUB_OUTPUT"
           else
             echo "Recolha incompleta (tempo esgotado). Retoma na proxima execucao."
