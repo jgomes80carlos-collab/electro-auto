@@ -8,11 +8,11 @@ Faz tudo num comando:
   2. grava dois CSV (todos os postos / so os abaixo do limite), com a coluna "pais";
   3. atualiza site\index.html (o mapa), marca o que mudou desde a ultima vez e
      guarda uma copia da versao anterior;
-  4. com --publicar, corre o netlify deploy --prod (site + funcoes).
+  4. com --publicar, corre o wrangler pages deploy (Cloudflare Pages, pasta cf).
 
 Uso (na pasta C:\electro):
   python atualizar_pt_es.py                  recolhe PT+ES e atualiza o site
-  python atualizar_pt_es.py --publicar       ... e publica no Netlify
+  python atualizar_pt_es.py --publicar       ... e publica no Cloudflare
   python atualizar_pt_es.py --paises PRT     so Portugal (mais rapido)
   python atualizar_pt_es.py --so-estado --publicar
                                              so atualiza livre/fora de servico (minutos)
@@ -608,7 +608,47 @@ def garantir_estado_ui(html, quando):
     html = re.sub(r"const ESD='[^']*'", "const ESD='" + quando + "'", html)
     html = html.replace("/.netlify/functions/estado?p=", "/estado?p=")  # Cloudflare Pages: funcao em functions/estado.js
     html = aplicar_assinaturas(html)
+    html = aplicar_vias(html)
     return html
+
+
+def aplicar_vias(s):
+    """Paragens intermedias: uma caixa por paragem, cada uma pesquisada; aparece nova caixa ao preencher a ultima."""
+    if 'id="rvs"' in s:
+        return s
+    def R(a,b):
+        nonlocal s
+        c=s.count(a)
+        assert c==1,(a[:70],c)
+        s=s.replace(a,b)
+    i=s.find('<input id="rd"'); end=s.find('</div>',i)+len('</div>')
+    s=s[:end]+'\n  <div id="rvs"><input class="rvi" placeholder="Paragem intermédia (opcional)" aria-label="Paragem intermédia" autocomplete="off"></div>'+s[end:]
+    R("</head>","<style>#rvs{display:flex;flex-direction:column;gap:6px;flex:1 1 260px;max-width:400px}#rvs input{width:auto;height:auto;accent-color:initial;flex:1;min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}</style></head>")
+    R("const RF=['ro','rd','rdv',","const RF=['ro','rd','rdv',")
+    R("    try{o=await geo(to);d=await geo(td)}catch(e){msg(e.message,1);return}",
+      "    let vias=[];try{o=await geo(to);d=await geo(td);for(const el of document.querySelectorAll('#rvs input')){const l=el.value.trim();if(l)vias.push(await geo(l))}}catch(e){msg(e.message,1);return}")
+    R("base=await osrm([o,d])","base=await osrm([o,...vias,d])")
+    R("    stops.forEach((x,k)=>RT.si[x.i]=k+1);",
+      "    stops.forEach((x,k)=>RT.si[x.i]=k+1);\n"
+      "    const todas=[...vias.map(v=>({lat:v.lat,lon:v.lon,km:kmDe(v,base)})),...stops.map(x=>({lat:x.r[12],lon:x.r[13],km:x.km}))].sort((a,b)=>a.km-b.km);")
+    R("    if(stops.length){try{fin=await osrm([o,...stops.map(x=>({lat:x.r[12],lon:x.r[13]})),d])}catch(e){console.error(e);fail=true}}",
+      "    if(stops.length||vias.length){try{fin=await osrm([o,...todas,d])}catch(e){console.error(e);fail=true}}")
+    R("(stops.length?'&waypoints='+encodeURIComponent(stops.map(x=>x.r[12]+','+x.r[13]).join('|')):'')",
+      "(todas.length?'&waypoints='+encodeURIComponent(todas.map(x=>x.lat+','+x.lon).join('|')):'')")
+    R("    if(stops.length&&!fail)h+=`", "    if(stops.length&&!fail)h+=`")
+    R("mais ${fkm(Math.max(0,tot-base.distance/1000))} que o caminho direto`",
+      "mais ${fkm(Math.max(0,tot-base.distance/1000))} que o caminho ${vias.length?'com as paragens intermédias':'direto'}`")
+    R("async function rota(){",
+      "function kmDe(p,base){const co=base.geometry.coordinates;let best=Infinity,bk=0,c=0;const kx=111.32*Math.cos(p.lat*Math.PI/180),ky=110.574,px=p.lon*kx,py=p.lat*ky;\n"
+      "  for(let i=1;i<co.length;i++){const ax=co[i-1][0]*kx,ay=co[i-1][1]*ky,bx=co[i][0]*kx,by=co[i][1]*ky,dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy;let t=l2?((px-ax)*dx+(py-ay)*dy)/l2:0;t=t<0?0:t>1?1:t;const d=Math.hypot(px-ax-t*dx,py-ay-t*dy),seg=Math.sqrt(l2);if(d<best){best=d;bk=c+t*seg}c+=seg}\n"
+      "  return bk}\n"
+      "function vaiaVias(){const box=$('rvs');const ins=[...box.querySelectorAll('input')];\n"
+      "  for(const x of ins.slice(0,-1)){if(!x.value.trim())x.remove()}\n"
+      "  const last=box.querySelector('input:last-of-type')||box.querySelector('input');\n"
+      "  if(!last||last.value.trim()){const n=document.createElement('input');n.className='rvi';n.placeholder='Paragem intermédia (opcional)';n.setAttribute('aria-label','Paragem intermédia');n.autocomplete='off';box.appendChild(n)}}\n"
+      "$('rvs').addEventListener('input',vaiaVias);\n"
+      "async function rota(){")
+    return s
 
 
 def estados_no_pts(P, paises):
@@ -639,7 +679,7 @@ def estados_no_pts(P, paises):
 
 def main():
     ap = argparse.ArgumentParser(description="Recolhe precos da Electroverse (Portugal e Espanha) e atualiza o site.")
-    ap.add_argument("--paises", default="PRT,ESP", help="PRT, ESP ou PRT,ESP (por omissao os dois)")
+    ap.add_argument("--paises", default="PRT", help="PRT (por omissao so Portugal)")
     ap.add_argument("--max", type=float, default=0.20, help="limite em EUR/kWh (por omissao 0.20)")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--out", default=AQUI, help="pasta dos CSV e do progresso (por omissao a do script)")
@@ -648,7 +688,7 @@ def main():
     ap.add_argument("--sem-site", action="store_true", help="so recolhe e grava os CSV")
     ap.add_argument("--so-estado", action="store_true",
                     help="nao recolhe precos: so atualiza o estado (livre/fora de servico) dos postos do site (minutos)")
-    ap.add_argument("--publicar", action="store_true", help="no fim corre netlify deploy --prod")
+    ap.add_argument("--publicar", action="store_true", help="no fim publica no Cloudflare Pages (wrangler)")
     a = ap.parse_args()
     paises = [p.strip().upper() for p in a.paises.split(",") if p.strip()]
     for p in paises:
@@ -726,13 +766,15 @@ def refazer_site(a, rows, paises, stamp):
 
 
 def publicar():
-    if True:
-        import subprocess
-        cmd = ["netlify", "deploy", "--prod", "--dir", "site", "--functions", os.path.join("netlify", "functions")]
-        print("A publicar:", " ".join(cmd), flush=True)
-        r = subprocess.run(cmd, cwd=AQUI, shell=(os.name == "nt"))
-        if r.returncode:
-            raise SystemExit("O netlify deploy falhou (ver mensagens acima).")
+    """Publica o site no Cloudflare Pages (o Netlify ja nao e usado: plano gratuito bloqueado)."""
+    import subprocess
+    pasta = os.path.join(AQUI, "cf")
+    cmd = ["npx", "--yes", "wrangler@3", "pages", "deploy", "site",
+           "--project-name", "electro-estado-carregadores", "--branch", "main", "--commit-dirty=true"]
+    print("A publicar no Cloudflare:", " ".join(cmd), flush=True)
+    r = subprocess.run(cmd, cwd=pasta, shell=(os.name == "nt"))
+    if r.returncode:
+        raise SystemExit("O wrangler deploy falhou (ver mensagens acima).")
 
 
 if __name__ == "__main__":
