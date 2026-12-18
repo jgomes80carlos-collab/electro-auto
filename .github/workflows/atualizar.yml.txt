@@ -71,7 +71,7 @@ jobs:
         run: |
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
-          git add cf/site/index.html
+          git add cf/site/index.html cf/site/historico.csv
           git commit -m "Precos atualizados $(date -u +%Y-%m-%d)" || echo "Sem alteracoes"
           git pull --rebase origin main
           git push
@@ -98,7 +98,7 @@ jobs:
         run: |
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
-          git add cf/site/index.html
+          git add cf/site/index.html cf/site/historico.csv
           git commit -m "Estado atualizado $(date -u +%Y-%m-%d_%H:%M)" || echo "Sem alteracoes"
           git pull --rebase origin main
           git push
