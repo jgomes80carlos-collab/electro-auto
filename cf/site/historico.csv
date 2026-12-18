@@ -185,7 +185,6 @@
 2026-12-18;preco;Parque Anastaciu's (Nazaré);R. 25 de Abril;2450-065;Powerdot;Nazaré;0,42;0,46;0,79
 2026-12-18;preco;Restaurante Pedra Bela;Estrada Nacional 1, Malaposta, nº 496;4520-506;Iberdrola Clientes;Santa Maria da Feira;0,42;0,16;0,16
 2026-12-18;preco;Solar de Maceira;Rua Direita, 11;6270-212;Iberdrola Clientes;Seia;0,42;0,16;0,16
-2026-12-18;preco;Zona Industrial de Mirandela;Rua D Zona Industrial de Mirandela, 5370-565;5370-565;Galp Power;Mirandela;0,42;0,00;0,00
 2026-12-18;novo;PBL-00040;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;;0,79;0,79
 2026-12-18;novo;PBL-00034;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;;0,79;0,79
 2026-12-18;preco;Mosqueteiros Praia de Mira;Av. Manuel Milherão 33;3070-761;Powerdot;Mira;0,42;0,44;0,72
@@ -209,7 +208,6 @@
 2026-12-18;novo;Aldi Faro 1;R. Prof. Antonio Pinheiro e Rosa;8005-334;EDP Charge;Faro;;0,07;0,72
 2026-12-18;novo;Posto 3 - Lugar Direito;Avenida Da República, 209;4450-156;EVIO - Electrical Mobility;Matosinhos;;0,12;0,12
 2026-12-18;preco;Hotel Moov Posto Esq;Rua Ofélia Diogo da Costa 1 Portugal;4100-252;EVIO - Electrical Mobility;Porto;0,40;0,12;0,12
-2026-12-18;preco;LIDL Paços de Ferreira;Avenida Doutor Jaime Barros;4590-892;Galp Power;Paços de Ferreira;0,42;0,00;0,00
 2026-12-18;preco;OER-00139;R. Manuel Teixeira Gomes 31;2790-008;Powerdot;Oeiras;0,42;0,46;0,72
 2026-12-18;preco;VNG-00114;Av. Liberdade 212;4410-154;Powerdot;Vila Nova de Gaia;0,42;0,47;0,79
 2026-12-18;novo;Powerlab;Rua de Anselmo Braamcamp;4000-099;Powerdot;Porto;;0,37;0,79
@@ -241,3 +239,31 @@
 2026-12-18;saiu;Aldi Faro 2;R. Prof. Antonio Pinheiro e Rosa;8005-334;EDP Charge;Faro;0,42;;
 2026-12-18;saiu;Posto 2 - Lugar Meio;Avenida Da República, 209;4450-156;EVIO - Electrical Mobility;Matosinhos;0,40;;
 2026-12-18;saiu;PRT-00165;R. de Anselmo Braancamp 329;4000-099;Powerdot;Porto;0,37;;
+2026-12-18;preco;CSC-00086;AV DE PORTUGAL 164 - QNT DE SÃO GONÇALO;2775-629;Galp Power;Cascais;0,40;0,00;0,40
+2026-12-18;preco;SNT-00071;AV JOSÉ RÉGIO Nº 11 (RUA E);2745-807;Galp Power;Sintra;0,60;0,00;0,00
+2026-12-18;preco;Bricomarché Seia;Avenida Terras de Sena nº 83;6270-485;Helexia;Seia;0,09;0,25;0,25
+2026-12-18;preco;Zona Industrial de Mirandela;Rua D Zona Industrial de Mirandela, 5370-565;5370-565;Galp Power;Mirandela;0,42;0,00;0,00
+2026-12-18;preco;LIDL Sintra - Linhó;Avenida Pedro Alvares Cabral;2710-297;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-18;novo;LIDL 595 Santarém - Av. Dr. Francisco Sá Carneiro;Av. Dr. Francisco Sá Carneiro;2005-352;Galp Power;Santarém;;0,00;0,00
+2026-12-18;preco;LIDL Quinta do Conde;Urbanização Cova dos Vidros;2975-312;Galp Power;Sesimbra;0,42;0,00;0,00
+2026-12-18;preco;VLG-00056;RUA DE TERRAFEITA 9001 VE CAMPO;4440-101;Galp Power;Valongo;0,42;0,00;0,60
+2026-12-18;preco;LIDL Ponte de Lima;Rua da Lebre;4990-408;Galp Power;Ponte de Lima;0,60;0,00;0,60
+2026-12-18;preco;LIDL Sintra - Cacém;Rua da Bela Vista - Alto da Bela Vista;2735-184;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-18;preco;LIDL Seixal;Avenida Albano Narciso Pereira,;2844-001;Galp Power;Seixal;0,42;0,00;0,00
+2026-12-18;preco;LIDL Alcácer do Sal;Avenida José Saramago;7580-206;Galp Power;Alcácer do Sal;0,60;0,00;0,60
+2026-12-18;preco;LIDL Sintra - Agualva;Rua António Antunes Martins de Oliveira;2735-535;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-18;preco;LIDL Pero Pinheiro;Avenida da Liberdade - 151;2715-004;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-18;preco;LIDL Paços de Ferreira;Avenida Doutor Jaime Barros;4590-892;Galp Power;Paços de Ferreira;0,42;0,00;0,00
+2026-12-18;preco;LIDL Sintra - Tapada das Mercês;Rua da Chamuscada n. 6;2725-093;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-18;preco;LIDL Amora;Avenida Baia Natural do Seixal;2845-606;Galp Power;Seixal;0,42;0,00;0,00
+2026-12-18;preco;LIDL Sintra - Algueirão;Casal Vale do Milho - Quinta da Cavaleira;2725-041;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-18;novo;LIDL São Brás de Alportel;Estrada Nacional 2;8150-034;Galp Power;São Brás de Alportel;;0,00;0,60
+2026-12-18;preco;LIDL Sintra - Lourel;Estrada de Mafra;2710-375;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-18;preco;LIDL Vila do Bispo;E.N. 268 - Senhora do Amparo;8650-436;Galp Power;Vila do Bispo;0,42;0,00;0,00
+2026-12-18;preco;LIDL Silves;E.N. 124/Rua Cruz da Palmeira;8300-010;Galp Power;Silves;0,42;0,00;0,00
+2026-12-18;preco;TVD-00018;R. LEONEL TRINDADE Nº14;2560-612;Galp Power;Torres Vedras;0,42;0,00;0,79
+2026-12-18;novo;ES BOLIQUEIME;FONTE DE BOLIQUEIME, N125 KM 79, 8100-070...;8100-070;Repsol;Loulé;;0,00;0,00
+2026-12-18;preco;SSB-00009;Parque Aug Pólv;2970-585;Galp Power;Sesimbra;0,42;0,00;0,00
+2026-12-18;preco;TVD-00024;(A8) KM 12,07 SUBLANÇO CARVALHAL / CAMPELOS;2565-646;Galp Power;Torres Vedras;0,60;0,00;0,60
+2026-12-18;preco;TVD-00025;(A8) KM 12,07 SUBLANÇO CARVALHAL / CAMPELOS;2565-646;Galp Power;Torres Vedras;0,60;0,00;0,60
+2026-12-18;preco;Hotel Eurosol Gouveia 1;Avenida 1º Maio S/N 1;6290-541;EDP Charge;Gouveia;0,40;0,12;0,40
