@@ -1,0 +1,243 @@
+﻿data;tipo;nome;morada;codigo_postal;operador;cidade;preco_min_antes;preco_min_depois;preco_max_depois
+2026-12-15;novo;2864PR0009;Avenida David Mourão-Ferreira 62;1750-314;Continente;Lisboa;;;
+2026-12-15;novo;ODEMIRA;Avenida Poole da Costa, 49;7630-132;Repsol;Odemira;;0,60;0,60
+2026-12-15;novo;MASSAMÁ;Avenida General Humberto Delgado, Lote 6;2745-280;Repsol;Sintra;;0,00;0,60
+2026-12-15;novo;TMR-00025;Rua Dr. Joaquim Ribeiro, 10;2300-578;WOWPLUG;Tomar;;0,42;0,42
+2026-12-15;novo;TMR-00012;Rua João Santos Simões, 57;2300-502;WOWPLUG;Tomar;;0,42;0,42
+2026-12-15;novo;VILA GALÉ SOC DE EMPREENDIMENTOS TURISTICOS SA_NEP Kids;Herdade da Figueirinha, Santa Vitória 1;7800-730;EDP Charge;Beja;;0,42;0,72
+2026-12-15;novo;WOW-CSC-00384;Rua Dr. António Amaral de Figueiredo, 373;2765-510;WOWPLUG;Cascais;;0,42;0,42
+2026-12-15;preco;VFR-00092;Rua Albino Francisco das Neves;4520-038;Galp Power;Santa Maria da Feira;;0,42;0,42
+2026-12-15;novo;MEALHADA A;EST NAC 1-KM 217.2, 1 Z0463597;3050-374;Repsol;Mealhada;;0,60;0,60
+2026-12-15;preco;PRT-00160;Rua Engenheiro Ferreira Dias, 840;4100-246;Moon Power;Porto;0,37;0,42;0,79
+2026-12-15;novo;Loulé - Mar Shopping - Av Algarve #2;Av. Algarve Loulé, Faro;8100-299;Iberdrola | bp pulse;Loulé;;0,60;0,79
+2026-12-15;novo;ALM-00126;Av. Bento Gonçalves;2800-340;Ez-Charg3;Almada;;0,42;0,42
+2026-12-15;novo;PFR-00004;RUA FERRARA PLAZA;4590-073;Galp Power;Paços de Ferreira;;0,42;0,60
+2026-12-15;novo;ALDI - VISEU;Estrada de Satão - 2 436;3500-108;EDP Charge;Viseu;;0,42;0,72
+2026-12-15;novo;ALDI Tavira;Rua de São Pedro 1;8800-255;EDP Charge;Tavira;;0,42;0,72
+2026-12-15;preco;BRAGANÇA AV SÁ CARNEIRO;Avenida Sá Carneiro;5300-252;Repsol;Bragança;;0,00;0,60
+2026-12-15;novo;VFR-00038;Rua Unidade de Saúde, São João de Vêr;4520-616;Galp Power;Santa Maria da Feira;;0,42;0,42
+2026-12-15;novo;ALDI Quinta da Piedade;Avenida Dom Vicente Afonso Valente 26 2;2625-214;EDP Charge;Vila Franca de Xira;;0,42;0,72
+2026-12-15;novo;ALM-00122;R. Frederico Pinheiro;2800-689;Ez-Charg3;Almada;;0,42;0,42
+2026-12-15;preco;LSB-01570;Rua Francisco Stromp;1600-464;Galp Power;Lisboa;0,00;0,00;0,60
+2026-12-15;novo;PRIO Póvoa de Varzim;Rua 25 de Abril 224, 4490-004 Beiriz;4490-004;Prio Energias;Póvoa de Varzim;;0,72;0,72
+2026-12-15;novo;Elefante Azul - Quinta do Conde;Rua da Fé;2975-369;Powerdot;Sesimbra;;0,42;0,79
+2026-12-15;novo;ESPOSENDE;Rua Comendador Rodrigo Leite - ZI Gandra;4740-473;Repsol;Esposende;;0,42;0,60
+2026-12-15;preco;CLD-00022;QUINTA DOS PINHEIROS, LOTE 1;2500-297;Galp Power;Caldas da Rainha;0,43;0,72;0,72
+2026-12-15;novo;Rua Irene Lisboa  3;Rua Irene Lisboa 2 3;2619-508;EDP Charge;Vila Franca de Xira;;0,40;0,42
+2026-12-15;novo;Vila Retail Park - Arcozelo;Via do Foral de Dom Manuel I;4990-171;Powerdot;Ponte de Lima;;0,42;0,79
+2026-12-15;novo;VVR-00003;A23 Km 80 - Fratel (S/N);6030-998;Galp Power;Vila Velha de Ródão;;0,79;0,79
+2026-12-15;novo;VVR-00002;A23 Km 80 - Fratel (N/S);6030-000;Galp Power;Vila Velha de Ródão;;0,79;0,79
+2026-12-15;novo;LRS-00078;Rua 28 Setembro 250;2660-001;Galp Power;Loures;;0,40;0,72
+2026-12-15;novo;AMT-00007;Lugar de Relas;4600-279;Moon Power;Amarante;;0,42;0,42
+2026-12-15;novo;Hotel Vila Galé Sintra;Rua da Fonte da Granja n 30 1;2710-652;EDP Charge;Sintra;;0,40;0,72
+2026-12-15;saiu;Vila Galé NEP Kids 3;Herdade da Figueirinha 5;7800-730;EDP Charge;Beja;0,42;;
+2026-12-15;saiu;Atlante - EUVG - Escola Universitária Vasco da Gama;Avenida José Rua Sousa Fernandes;3020-210;Atlante;Coimbra;0,60;;
+2026-12-15;saiu;Loulé - Mar Shopping - Av Algarve #5;Av. Algarve Loulé, Faro;8100-299;Iberdrola | bp pulse;Loulé;0,60;;
+2026-12-15;saiu;ALM-00125;Av. Bento Gonçalves;2800-340;Ez-Charg3;Almada;0,42;;
+2026-12-15;saiu;PFR-00005;RUA FERRARA PLAZA;4590-073;Galp Power;Paços de Ferreira;0,42;;
+2026-12-15;saiu;ALDI - VISEU;Estrada de Satão - 1 436;3500-108;EDP Charge;Viseu;0,42;;
+2026-12-15;saiu;ALDI Tavira;Rua de São Pedro 2;8800-255;EDP Charge;Tavira;0,42;;
+2026-12-15;saiu;ALDI Quinta da Piedade;Avenida Dom Vicente Afonso Valente 26 1;2625-214;EDP Charge;Vila Franca de Xira;0,42;;
+2026-12-15;saiu;ALM-00123;R. Frederico Pinheiro;2800-689;Ez-Charg3;Almada;0,42;;
+2026-12-15;saiu;Coimbra - Eiras - Retail Park #4;Retail Park;3020-497;Iberdrola | bp pulse;Coimbra;0,57;;
+2026-12-15;saiu;Rua Irene Lisboa  1;Rua Irene Lisboa 1 1;2619-508;EDP Charge;Vila Franca de Xira;0,40;;
+2026-12-15;saiu;VVR-00003;A23 Km 80 - Fratel (N/S);6030-998;Galp Power;Vila Velha de Ródão;0,79;;
+2026-12-15;saiu;VVR-00002;A23 Km 80 - Fratel (S/N);6030-000;Galp Power;Vila Velha de Ródão;0,79;;
+2026-12-15;saiu;LRS-00077;Rua 28 Setembro 250;2660-001;Galp Power;Loures;0,40;;
+2026-12-15;saiu;AMT-00008;LUGAR DE RELAS SÃO GONÇALO;4600-279;Moon Power;Amarante;0,42;;
+2026-12-15;saiu;Vila Galé Sintra 1;R da Fonte da Granja 30;2710-652;EDP Charge;Sintra;0,40;;
+2026-12-16;novo;STB-00031;EN 11 - Quinta do Matão, Nº 8;2720-167;Prio Energias;Setúbal;;0,42;0,60
+2026-12-16;novo;AS Repsol VN Gaia NS - 3;A1 km 2957 3;4430-129;EDP Charge;Vila Nova de Gaia;;0,72;0,79
+2026-12-16;preco;Vila Franca de Xira;R António Lúcio Batista - Vila Franca de Xira;2600-102;Galp Power;Vila Franca de Xira;0,42;0,42;0,72
+2026-12-16;preco;CM Vila Franca Xira S18;Rua Primeiro de Maio, Vialonga;2625-589;Galp Power;Vila Franca de Xira;0,31;0,72;0,72
+2026-12-16;novo;ALDI Lagos;Rua do Cerro das Mós 2;8600-710;EDP Charge;Lagos;;0,42;0,72
+2026-12-16;preco;INFRAMOURA FASE II - S17;RUA DE FRANCA 9517;8125-615;Galp Power;Loulé;0,32;0,72;0,72
+2026-12-16;preco;INFRAMOURA FASE II - S16;URBANIZACAO ENCOSTA OLIVEIRAS 9516;8125-482;Galp Power;Loulé;0,43;0,72;0,72
+2026-12-16;novo;PBL-00029;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;;0,79;0,79
+2026-12-16;preco;INFRAMOURA FASE II - S20;VOLTA DA ROMAZEIRA 9520;8125-432;Galp Power;Loulé;0,32;0,72;0,72
+2026-12-16;preco;INFRAMOURA FASE II - S14;URBANIZACAO TERRACOS PINHAL 9514;8125-406;Galp Power;Loulé;0,43;0,72;0,72
+2026-12-16;preco;INFRAMOURA FASE II - S18;RUA DO BRASIL 9518;8125-479;Galp Power;Loulé;0,32;0,72;0,72
+2026-12-16;preco;Alverca do Ribatejo;Rua Antero Marques da Fonseca;2615-008;Galp Power;Vila Franca de Xira;0,31;0,42;0,72
+2026-12-16;novo;Atlante - EUVG - Escola Universitária Vasco da Gama;Avenida José Rua Sousa Fernandes;3020-210;Atlante;Coimbra;;0,60;0,60
+2026-12-16;preco;INFRAMOURA FASE II - S13;LOT MONTE LAGUNA S/N VILAMOURA QUARTEIRA;8125-406;Galp Power;Loulé;0,43;0,72;0,72
+2026-12-16;preco;Alverca do Ribatejo;Av Infante Dom Pedro;2615-150;Galp Power;Vila Franca de Xira;0,31;0,31;0,72
+2026-12-16;preco;INFRAMOURA FASE II - S19;URBANIZACAO COLINAS GOLF 9519;8125-406;Galp Power;Loulé;0,43;0,72;0,72
+2026-12-16;novo;TVD-00026;SITIO DAS FERRARIAS;4460-841;Galp Power;Torres Vedras;;0,42;0,72
+2026-12-16;novo;CSC-00123;ESTRADA NACIONAL 9;2645-543;Galp Power;Cascais;;0,42;0,42
+2026-12-16;novo;MTS-00053;Av. Dr. Óscar Lopes;4450-745;Galp Power;Matosinhos;;0,42;0,72
+2026-12-16;novo;LLE-00099;Av. Algarve 5;8135-182;Galp Power;Loulé;;0,40;0,72
+2026-12-16;preco;CSC-00516;AV. BOMB.VOLUNTÁRIOS, 48-A;2765-272;Galp Power;Cascais;0,43;0,72;0,72
+2026-12-16;novo;LIDL Alcoitão;Avenida da Repýblica, n 2562;2645-565;Galp Power;Cascais;;0,42;0,60
+2026-12-16;novo;LLE-00107;Av. Algarve;8135-182;Galp Power;Loulé;;0,40;0,72
+2026-12-16;preco;AMD-00056;Zona Ind de Alfragide Estrada Nacional 117;2614-520;Galp Power;Amadora;0,43;0,72;0,72
+2026-12-16;novo;Fafe - Estrada de Guimarães #3;Rua Cidade de Guimarães Fafe;4820-178;Iberdrola | bp pulse;Fafe;;0,57;0,75
+2026-12-16;novo;Coimbra - Eiras - Retail Park #4;Retail Park;3020-497;Iberdrola | bp pulse;Coimbra;;0,57;0,75
+2026-12-16;novo;Decathlon Evora;Caminho Municipal 1094;7005-797;EDP Charge;Évora;;0,00;0,00
+2026-12-16;novo;Enable Mobility UltraFast Charging Station;Rua de São Roque da Lameira;4350-306;Enable Mobility Solutions;Porto;;0,25;0,25
+2026-12-16;novo;FLT751 Dicas e Adivinhas;Rua Alfredo da Silva, 103;2785-656;Kilometer Low Cost (KLC);Cascais;;0,00;0,00
+2026-12-16;novo;AMD-00058;Zona Ind de Alfragide Estrada Nacional 117;2614-520;Galp Power;Amadora;;0,40;0,42
+2026-12-16;novo;LGS-00013;R. das Ilhas;8600-513;Galp Power;Lagos;;0,42;0,42
+2026-12-16;saiu;ARV-00009;R.Manuel Policarpo Martins. ARRUDA DOS VINHOS;2630-257;Galp Power;Arruda dos Vinhos;0,72;;
+2026-12-16;saiu;PVL-00003;Rua da Misericórdia, 141;4830-503;EVCE Power;Póvoa de Lanhoso;0,40;;
+2026-12-16;saiu;STB-00032;EN 11 - Quinta do Matão, Nº 8;2720-167;Prio Energias;Setúbal;0,42;;
+2026-12-16;saiu;AS Repsol VN Gaia NS - 9;A1 Km 295 9;4430-129;EDP Charge;Vila Nova de Gaia;0,42;;
+2026-12-16;saiu;ALDI Lagos;Rua do Cerro das Mós 1;8600-710;EDP Charge;Lagos;0,42;;
+2026-12-16;saiu;PBL-00033;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;0,79;;
+2026-12-16;saiu;SIVA VISITAS;Rua do Comércio 2;2050-541;Moon Power;Azambuja;0,37;;
+2026-12-16;saiu;TVD-00027;SITIO DAS FERRARIAS;4460-841;Galp Power;Torres Vedras;0,42;;
+2026-12-16;saiu;Decathlon Evora;Quinta Tapada Matias Horta das Figueiras;7005-636;EDP Charge;Évora;0,42;;
+2026-12-16;saiu;CSC-00122;ESTRADA NACIONAL 9;2645-543;Galp Power;Cascais;0,42;;
+2026-12-16;saiu;MTS-00056;Av. Dr. Óscar Lopes;4450-745;Galp Power;Matosinhos;0,42;;
+2026-12-16;saiu;LLE-00101;Av. Algarve 5;8135-182;Galp Power;Loulé;0,40;;
+2026-12-16;saiu;Hotel Vila Alba Resort 2;Praia de Albandeira 2;8400-403;EDP Charge;Lagoa, Faro;0,40;;
+2026-12-16;saiu;LLE-00109;Av. Algarve;8135-182;Galp Power;Loulé;0,40;;
+2026-12-16;saiu;LIDL Barreiro - Rua Miguel Bombarda;Rua Miguel Bombarda;2830-355;Galp Power;Barreiro;0,60;;
+2026-12-16;saiu;AMD-00062;Zona Ind de Alfragide Estrada Nacional 117;2614-520;Galp Power;Amadora;0,40;;
+2026-12-16;saiu;LGS-00017;R. das Ilhas;8600-513;Galp Power;Lagos;0,42;;
+2026-12-17;novo;ASL-00034;(A2) KM 68 (SENTIDO SUL/NORTE);7580-000;Galp Power;Alcácer do Sal;;0,79;0,79
+2026-12-17;novo;AZB-00027;(A1) KM 44 (SENTIDO SUL/NORTE);2050-000;Galp Power;Azambuja;;0,79;0,79
+2026-12-17;novo;PVL-00003;Rua da Misericórdia, 141;4830-503;EVCE Power;Póvoa de Lanhoso;;0,40;0,42
+2026-12-17;preco;INFRAMOURA FASE II - S21;URBANIZACAO SEMINO VILA SOL 9521;8125-182;Galp Power;Loulé;0,43;0,72;0,72
+2026-12-17;novo;PBL-00036;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;;0,79;0,79
+2026-12-17;novo;PBL-00032;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;;0,79;0,79
+2026-12-17;preco;INFRAMOURA FASE II - S23;RUA COLINA DOS GOLFES 9523;8125-432;Galp Power;Loulé;0,32;0,72;0,72
+2026-12-17;novo;OVR-00024;R. de Gondesende 1565, 3885-469 Esmoriz;3885-469;Galp Power;Ovar;;0,79;0,79
+2026-12-17;preco;INFRAMOURA FASE II - S22;CAMINHO DO GALEAO 9522;8125-182;Galp Power;Loulé;0,32;0,72;0,72
+2026-12-17;preco;LNH-00036;Jnt de Freg. Moita dos Ferreiros, R13 Maio n1;2530-499;Galp Power;Lourinhã;0,43;0,72;0,72
+2026-12-17;preco;CBR-00040;RUA ANÍBAL LIMA;3000-600;Galp Power;Coimbra;0,42;;
+2026-12-17;novo;AS Oeiras Lisboa/Cascais;Área de Serviço Oeiras, A5, km 9;2870-000;VVTE;Oeiras;;0,46;0,79
+2026-12-17;novo;ALM-00040;(A33) LUGAR DA REGATEIRA, VIA L-3;2820-194;Galp Power;Almada;;0,00;0,00
+2026-12-17;novo;FAF-90002;RUA PROFESSOR OLIVEIRA FRADE;4820-283;Galp Power;Fafe;;0,00;0,00
+2026-12-17;novo;Hotel Vila Alba Resort 2;Praia de Albandeira 2;8400-403;EDP Charge;Lagoa, Faro;;0,40;0,40
+2026-12-17;preco;LIDL Setúbal - São Julião;Avenida de Moçambique;2900-082;Galp Power;Setúbal;0,42;0,00;0,00
+2026-12-17;preco;Homa Leiria;Av. de Santa Clara;2400-846;Iberdrola Clientes;Leiria;0,60;0,00;0,00
+2026-12-17;novo;ALDI - COVILHÃ- 2;Alameda Pêro da Covilhã;6200-507;EDP Charge;Covilhã;;0,42;0,72
+2026-12-17;novo;CLB-00006;Quinta dos Cedros;6360-352;Kilometer Low Cost (KLC);Celorico da Beira;;0,07;0,60
+2026-12-17;preco;LIDL Odivelas - Arroja;Avenida das Acácias;2675-221;Galp Power;Odivelas;0,42;0,00;0,00
+2026-12-17;preco;LIDL Linda a Velha;Avenida 25 de Abril, n. 21 B;2795-197;Galp Power;Oeiras;0,42;0,00;0,79
+2026-12-17;preco;LIDL Odivelas Rua Heróis de Chaimite;Rua Heróis de Chaimite, 2675-374 Odivelas;2675-374;Galp Power;Odivelas;0,60;0,00;0,00
+2026-12-17;preco;LIDL Mafra - Malveira;Rua Casal das Queimadas,;2665-258;Galp Power;Mafra;0,42;0,00;0,00
+2026-12-17;preco;LIDL Ericeira;Estrada Nacional 116 - KM 1;2655-139;Galp Power;Mafra;0,42;0,00;0,00
+2026-12-17;novo;LIDL Barreiro - Rua Miguel Bombarda;Rua Miguel Bombarda;2830-355;Galp Power;Barreiro;;0,60;0,60
+2026-12-17;preco;LIDL Setúbal - S. Sebastiao;Avenida da Bela Vista;2910-421;Galp Power;Setúbal;0,42;0,00;0,00
+2026-12-17;preco;LIDL Mafra;Rua Almirante Gago Coutinho, n.º3;2640-487;Galp Power;Mafra;0,42;0,00;0,00
+2026-12-17;novo;AJT-00037;(A2) KM 148 (SENTIDO SUL/NORTE);7600-204;Galp Power;Aljustrel;;0,79;0,79
+2026-12-17;novo;ASL-00002;(A2) KM 68 (SENTIDO NORTE/SUL);7580-000;Galp Power;Alcácer do Sal;;0,60;0,79
+2026-12-17;novo;AZB-00032;(A1) KM 44 (SENTIDO NORTE/SUL);2050-000;Galp Power;Azambuja;;0,79;0,79
+2026-12-17;novo;PBL-00005;(A1) KM 166,7 - LISBOA/PORTO;3100-000;Galp Power;Pombal;;0,60;0,60
+2026-12-17;novo;AS A17 MONTE REDONDO B - 03;A17, km 21,5, Ribeira da Bajouca, Monte Re...;2425-623;Repsol;Leiria;;0,52;0,52
+2026-12-17;novo;PTM-00094;Morgado do Reguengo Resort;8501-912;Galp Power;Portimão;;0,00;0,00
+2026-12-17;novo;MTS-00217;Via Rápida Poente, 4450-000 Matosinhos;4450-000;Galp Power;Matosinhos;;0,72;0,72
+2026-12-17;novo;MTS-00216;V. Rapida Nascente, 4450-000 Matosinhos;4450-000;Galp Power;Matosinhos;;0,72;0,72
+2026-12-17;novo;PVZ-00051;AV. DO MAR;4490-406;Galp Power;Póvoa de Varzim;;0,72;0,72
+2026-12-17;novo;ABF-00213;Estrada dos Salgados;8200-428;Galp Power;Albufeira;;0,00;0,00
+2026-12-17;novo;CVL-00066;Av. das Termas Apartado 459, Unhais da Serra;6215-674;Remo Sustainable Mobility;Covilhã;;0,37;0,37
+2026-12-17;novo;Estacionamento Oura Park;R. Oliveira Martins 10, 8200-261 Albufeira;8200-261;Luzigás;Albufeira;;0,00;0,00
+2026-12-17;novo;TVD-00057;EN 9 Km 77+480;2565-146;Remo Sustainable Mobility;Torres Vedras;;0,00;0,00
+2026-12-17;novo;ABF-00216;Herdade dos Salgados;8200-424;Galp Power;Albufeira;;0,00;0,00
+2026-12-17;novo;Atlante - Pingo Doce Palhaça;Rua do Paraíso 57;3770-354;Atlante;Oliveira do Bairro;;0,60;0,70
+2026-12-17;novo;ES AVEIRAS A 01;EST NACIONAL 366, R. Sítio dos Poços A KM ...;2050-145;Repsol;Azambuja;;0,00;0,00
+2026-12-17;novo;ABF-00210;Sitio de São Rafael, nº9715;8200-613;Galp Power;Albufeira;;0,00;0,00
+2026-12-17;novo;McDonald's Braga Dume;Av. Dra Assunção Vasconcelos Chaves 2;4700-010;EDP Charge;Braga;;0,79;0,79
+2026-12-17;novo;Santarém - Circular Urbana #3;Circular Urbana D. Luís I;2005-353;Iberdrola | bp pulse;Santarém;;0,75;0,75
+2026-12-17;novo;LRS-00166;Avenida das Escolas, 2685-206 Portela de Saca;2685-206;Remo Sustainable Mobility;Loures;;0,00;0,00
+2026-12-17;novo;LRS-00164;Praceta do Seminário, 2685-202 Portela de Sac;2685-202;Remo Sustainable Mobility;Loures;;0,00;0,00
+2026-12-17;novo;MFR-00069;Terreiro Dom João V, Mafra;2640-454;Remo Sustainable Mobility;Mafra;;0,00;0,00
+2026-12-17;novo;MFR-00066;Av. de Portugal, Gorcinhos;2640-402;Remo Sustainable Mobility;Mafra;;0,00;0,00
+2026-12-17;novo;AJT-00032;(A2) KM 148 (SENTIDO N/S);7600-204;Galp Power;Aljustrel;;0,79;0,79
+2026-12-17;novo;ASL-00029;(A2) KM 68 (SENTIDO NORTE/SUL);7580-000;Galp Power;Alcácer do Sal;;0,79;0,79
+2026-12-17;novo;OER-00294;AV. DR. FRANCISCO DE SÁ CARNEIRO;2780-241;Galp Power;Oeiras;;0,79;0,79
+2026-12-17;preco;McDonald's Ponte de Lima;R Salvato Feijó 17;4990-150;EDP Charge;Ponte de Lima;0,42;0,16;0,72
+2026-12-17;preco;McDonald's Paredes;Av. Dr. Francisco Sá Carneiro 1;4580-104;EDP Charge;Paredes;0,42;0,16;0,72
+2026-12-17;novo;ETZ-00011;ESTRADA N4, KM 141 (SENTIDO ELVAS-LISBOA);7100-149;Galp Power;Estremoz;;0,60;0,60
+2026-12-17;novo;MTJ-00028;Rua Joaquim de Almeida;2870-343;Galp Power;Montijo;;0,00;0,00
+2026-12-17;saiu;ASL-00035;(A2) KM 68 (SENTIDO SUL/NORTE);7580-000;Galp Power;Alcácer do Sal;0,79;;
+2026-12-17;saiu;AZB-00024;(A1) KM 44 (SENTIDO SUL/NORTE);2050-000;Galp Power;Azambuja;0,79;;
+2026-12-17;saiu;PBL-00035;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;0,79;;
+2026-12-17;saiu;PBL-00029;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;0,79;;
+2026-12-17;saiu;OVR-00026;R. de Gondesende 1565, 3885-469 Esmoriz;3885-469;Galp Power;Ovar;0,79;;
+2026-12-17;saiu;OER-00286 | AS Oeiras Lsb/Csc;Área de Serviço Oeiras, A5, km 9;2870-000;Via Verde Transição;Oeiras;0,46;;
+2026-12-17;saiu;CBR-00037;RUA ADRIANO LUCAS, EIRAS, 205;3020-430;Galp Power;Coimbra;0,42;;
+2026-12-17;saiu;ALDI - COVILHÃ- 1;Alameda Pêro da Covilhã;6200-507;EDP Charge;Covilhã;0,42;;
+2026-12-17;saiu;CLB-00007;Quinta dos Cedros;6360-352;Kilometer Low Cost (KLC);Celorico da Beira;0,40;;
+2026-12-17;saiu;AJT-00038;(A2) KM 148 (SENTIDO SUL/NORTE);7600-204;Galp Power;Aljustrel;0,79;;
+2026-12-17;saiu;ASL-00009;(A2) KM 68 (SENTIDO NORTE/SUL);7580-000;Galp Power;Alcácer do Sal;0,60;;
+2026-12-17;saiu;AZB-00031;(A1) KM 44 (SENTIDO NORTE/SUL);2050-000;Galp Power;Azambuja;0,79;;
+2026-12-17;saiu;AS A17 MONTE REDONDO B - 02;A17, km 21,5, Ribeira da Bajouca, Monte Re...;2425-623;Repsol;Leiria;0,52;;
+2026-12-17;saiu;AJT-00028;(A2) KM 148 (SENTIDO N/S);7600-204;Galp Power;Aljustrel;0,79;;
+2026-12-17;saiu;ASL-00025;(A2) KM 68 (SENTIDO NORTE/SUL);7580-000;Galp Power;Alcácer do Sal;0,79;;
+2026-12-17;saiu;MTJ-00027;Rua Joaquim de Almeida;2870-343;Galp Power;Montijo;0,42;;
+2026-12-18;preco;Restaurante O Manuel;Rua Quinta da Pedra;4715-589;Iberdrola Clientes;Braga;0,42;0,16;0,16
+2026-12-18;preco;São Domingos de Benfica;RUA FRANCISCO GENTIL MARTINS;1500-281;Galp Power;Lisboa;0,60;0,00;0,60
+2026-12-18;preco;SANOFI;SANOFI - Lagoas Park, Edifício 7 3º Piso;2740-244;Galp Power;Oeiras;0,40;0,42;0,42
+2026-12-18;preco;Intermarché - Ovar;Rua Machado de Santos nº109/135;3880-792;Powerdot;Ovar;0,42;0,46;0,72
+2026-12-18;novo;AZB-00024;(A1) KM 44 (SENTIDO SUL/NORTE);2050-000;Galp Power;Azambuja;;0,79;0,79
+2026-12-18;novo;AS Repsol Antuã N-S - A1, Km 255 2;A1 - NS  km 2549 9;3865-222;EDP Charge;Estarreja;;0,42;0,79
+2026-12-18;preco;Praça 1º de Maio;Praça 1º de Maio 1;7000-671;EDP Charge;Évora;0,42;0,00;0,00
+2026-12-18;novo;EXP - Oeiras Parque;Av. António Bernardo Cabral de Macedo;2770-219;Powerdot;Oeiras;;0,42;0,79
+2026-12-18;novo;Avenida Conselho Da Europa 1;Avenida Conselho da Europa 1;4250-543;EDP Charge;Porto;;0,60;0,72
+2026-12-18;novo;Restaurante O Coxo;Estrada nacional n°1, km 76,6m,;2040-078;Powerdot;Rio Maior;;0,42;0,79
+2026-12-18;novo;8a Avenida;Avenida Dr. Renato Araújo;3700-346;Powerdot;São João da Madeira;;0,42;0,79
+2026-12-18;preco;SRT-00004;Rua da Zona Industrial, 5;6100-698;Galp Power;Sertã;0,43;0,72;0,72
+2026-12-18;novo;McDonald's Vila Franca de Xira;Avenida Barranco de Cego;2600-214;EDP Charge;Vila Franca de Xira;;0,16;0,72
+2026-12-18;preco;VRL-00021;RUA MADAME BROUILLARD S/N;5000-573;Powerdot;Vila Real;0,42;0,42;0,72
+2026-12-18;novo;Roady - Guarda;Sra. dos Remédios Estrada do Barracão;6300-309;Powerdot;Guarda;;0,42;0,79
+2026-12-18;preco;Parque Anastaciu's (Nazaré);R. 25 de Abril;2450-065;Powerdot;Nazaré;0,42;0,46;0,79
+2026-12-18;preco;Restaurante Pedra Bela;Estrada Nacional 1, Malaposta, nº 496;4520-506;Iberdrola Clientes;Santa Maria da Feira;0,42;0,16;0,16
+2026-12-18;preco;Solar de Maceira;Rua Direita, 11;6270-212;Iberdrola Clientes;Seia;0,42;0,16;0,16
+2026-12-18;preco;Zona Industrial de Mirandela;Rua D Zona Industrial de Mirandela, 5370-565;5370-565;Galp Power;Mirandela;0,42;0,00;0,00
+2026-12-18;novo;PBL-00040;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;;0,79;0,79
+2026-12-18;novo;PBL-00034;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;;0,79;0,79
+2026-12-18;preco;Mosqueteiros Praia de Mira;Av. Manuel Milherão 33;3070-761;Powerdot;Mira;0,42;0,44;0,72
+2026-12-18;novo;AS Repsol Antuã S/N - A1, Km 255 2;A1 KM 254.9 S-N 1;3860-999;EDP Charge;Estarreja;;0,79;0,79
+2026-12-18;novo;AS Repsol Antuã N-S - A1, Km 255 4;A1 KM 254.9 N-S 6;3860-999;EDP Charge;Estarreja;;0,79;0,79
+2026-12-18;preco;Recheio - Loures;Rua do Funchal Farinheiras, Urbanização Quint;2670-436;Powerdot;Loures;0,42;0,44;0,72
+2026-12-18;preco;Meu Super Paço de Sousa;Avenida Egas Moniz, 1801;4560-385;Iberdrola Clientes;Penafiel;0,42;0,00;0,00
+2026-12-18;preco;Intermarché Faro;LUGAR DE CAMPINAS - EDIFICIO INTERMARCHÉ;8000-429;EVIO - Electrical Mobility;Faro;0,79;0,00;0,00
+2026-12-18;preco;AJT-00002;(A2) KM 148 (SENTIDO NORTE/SUL);7600-000;Galp Power;Aljustrel;0,60;0,00;0,00
+2026-12-18;preco;Hotel Alambique;R. Cidade da Covilhã 88;6230-463;Powerdot;Fundão;0,42;0,42;0,72
+2026-12-18;novo;Intermarché Nelas;Av. Prof. Dr. Fortunato de Almeida 8-7;3520-045;Powerdot;Nelas;;0,42;0,79
+2026-12-18;preco;CTB-00051;Lugar da Devesa. 5;6005-270;Ez-Charg3;Castelo Branco;0,42;0,12;0,12
+2026-12-18;preco;Intermarché Torres Novas;Cancela do Leão - Santa Maria;2350-425;EVIO - Electrical Mobility;Torres Novas;0,00;0,00;0,00
+2026-12-18;preco;CTB-00050;R. Padre M de Jesus Rodrigues;6000-656;Ez-Charg3;Castelo Branco;0,42;0,12;0,12
+2026-12-18;preco;Intermarche Oliveira de Frades;Sitio dos Piteiros, Oliveira de Frad;3680-112;Powerdot;Oliveira de Frades;0,42;0,42;0,72
+2026-12-18;novo;RioSul Shopping (CBRE) - Seixal;Av. Libertadores de Timor Loro Sae, Setúbal;2840-168;Powerdot;Seixal;;0,42;0,79
+2026-12-18;preco;ALDI Faro Montenegro;R. Francisco Assis 1 1;8005-226;EDP Charge;Faro;0,42;0,07;0,72
+2026-12-18;preco;Action - Mira Sintra;Av. Timor Lorosae 1;2735-593;Powerdot;Sintra;0,28;0,42;0,72
+2026-12-18;novo;Posto 1;Rua Do Silval, 37;2780-373;EVIO - Electrical Mobility;Oeiras;;0,07;0,07
+2026-12-18;preco;LIDL Mirandela;Lugar da Quinta Branca;5370-346;Galp Power;Mirandela;0,60;0,00;0,60
+2026-12-18;novo;Aldi Faro 1;R. Prof. Antonio Pinheiro e Rosa;8005-334;EDP Charge;Faro;;0,07;0,72
+2026-12-18;novo;Posto 3 - Lugar Direito;Avenida Da República, 209;4450-156;EVIO - Electrical Mobility;Matosinhos;;0,12;0,12
+2026-12-18;preco;Hotel Moov Posto Esq;Rua Ofélia Diogo da Costa 1 Portugal;4100-252;EVIO - Electrical Mobility;Porto;0,40;0,12;0,12
+2026-12-18;preco;LIDL Paços de Ferreira;Avenida Doutor Jaime Barros;4590-892;Galp Power;Paços de Ferreira;0,42;0,00;0,00
+2026-12-18;preco;OER-00139;R. Manuel Teixeira Gomes 31;2790-008;Powerdot;Oeiras;0,42;0,46;0,72
+2026-12-18;preco;VNG-00114;Av. Liberdade 212;4410-154;Powerdot;Vila Nova de Gaia;0,42;0,47;0,79
+2026-12-18;novo;Powerlab;Rua de Anselmo Braamcamp;4000-099;Powerdot;Porto;;0,37;0,79
+2026-12-18;preco;SXL-00022;R. António Sardinha 22;2840-166;Powerdot;Seixal;0,22;0,42;0,72
+2026-12-18;saiu;AZB-00027;(A1) KM 44 (SENTIDO SUL/NORTE);2050-000;Galp Power;Azambuja;0,79;;
+2026-12-18;saiu;AS Repsol Antuã N/S - A1, Km 255 1;A1  km 2549 2;3865-222;EDP Charge;Estarreja;0,42;;
+2026-12-18;saiu;OER-00095;Av. António Bernardo Cabral de Macedo;2770-219;Powerdot;Oeiras;0,42;;
+2026-12-18;saiu;Avenida Conselho Da Europa 2;Avenida Conselho da Europa 2;4250-543;EDP Charge;Porto;0,60;;
+2026-12-18;saiu;Restaurante O Coxo;Estrada nacional n°1, km 76,6m;2040-078;Powerdot;Rio Maior;0,42;;
+2026-12-18;saiu;SJM-00005;Avenida Dr. Renato Araújo;3700-346;Powerdot;São João da Madeira;0,42;;
+2026-12-18;saiu;ALDI Vila Franca de Xira - 2;Avenida Barranco de Cegos Número 12 2;2600-214;EDP Charge;Vila Franca de Xira;0,42;;
+2026-12-18;saiu;GRD-00025;Sra. dos Remédios Estrada do Barracão;6300-309;Powerdot;Guarda;0,42;;
+2026-12-18;saiu;Sporting Clube de Braga (privado) 1;Av. do Estádio 1;4700-087;EDP Charge;Braga;0,42;;
+2026-12-18;saiu;PBL-00036;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;0,79;;
+2026-12-18;saiu;PBL-00032;(A1) KM 166,7 - LISBOA/PORTO;3100-480;Galp Power;Pombal;0,79;;
+2026-12-18;saiu;AS Repsol Antuã S/N - A1, Km 255 3;A1 KM 254.9 S-N 2;3860-999;EDP Charge;Estarreja;0,79;;
+2026-12-18;saiu;AS Repsol Antuã N/S - A1, Km 255 3;A1 KM 254.9 N-S 1;3860-999;EDP Charge;Estarreja;0,79;;
+2026-12-18;saiu;LIZESTACIONAMENTOS SABA Fonte Luminosa 1;Praça Goa Damão e Diu, 2400-171 Leiria;2400-171;EDP Charge;Leiria;0,42;;
+2026-12-18;saiu;PRIO Mealhada E;EN1, IC2 km 204 Malaposta;3050-131;Prio Energias;Mealhada;0,72;;
+2026-12-18;saiu;LRS-00135;Rua cidade de Goa 22;2685-137;Galp Power;Loures;0,42;;
+2026-12-18;saiu;LSB-00289;Rua da Verónica;1170-165;EMEL;Lisboa;0,40;;
+2026-12-18;saiu;HOTEL ATLÂNTIDA-SOL - FIGUEIRA DA FOZ 2;AV. DOM JOÃO II 2;3080-378;EDP Charge;Figueira da Foz;0,40;;
+2026-12-18;saiu;PRIO Fânzeres;R. Dr. Severiano 130, 4510-554 Fânzeres;4510-554;Prio Energias;Gondomar;0,72;;
+2026-12-18;saiu;Intermarche Nelas;Av. Prof. Dr. Fortunato de Almeida 8-7;3520-045;Powerdot;Nelas;0,42;;
+2026-12-18;saiu;WOW-CSC-00533;R. Ondina Pereira, 174;2785-341;WOWPLUG;Cascais;0,42;;
+2026-12-18;saiu;CBR-00040;RUA ANÍBAL LIMA;3000-600;Galp Power;Coimbra;;;
+2026-12-18;saiu;RioSul Shopping (CBRE) - Seixal;Avenida Libertadores de Timor Loro Sae;2840-168;Powerdot;Seixal;0,42;;
+2026-12-18;saiu;Posto 2;Rua Do Silval, 38;2780-373;EVIO - Electrical Mobility;Oeiras;0,42;;
+2026-12-18;saiu;Aldi Faro 2;R. Prof. Antonio Pinheiro e Rosa;8005-334;EDP Charge;Faro;0,42;;
+2026-12-18;saiu;Posto 2 - Lugar Meio;Avenida Da República, 209;4450-156;EVIO - Electrical Mobility;Matosinhos;0,40;;
+2026-12-18;saiu;PRT-00165;R. de Anselmo Braancamp 329;4000-099;Powerdot;Porto;0,37;;

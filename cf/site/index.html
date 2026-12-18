@@ -778,7 +778,7 @@ li i{width:12px;height:12px;border-radius:50%;margin-top:6px}
   <label class="ck"><input type="checkbox" id="subpd">Assinatura PowerDot (−25% kWh)</label>
   <label class="ck"><input type="checkbox" id="subio">Assinatura IONITY (−40% kWh)</label>
   <label class="es">Estado <select id="es" aria-label="Estado dos postos"><option value="0">Todos</option><option value="1">Sem fora de serviço</option><option value="2">Só livres ou a carregar</option></select><small id="esd"></small></label>
-  <label class="ck chg"><input type="checkbox" id="ch">Só os que mudaram desde 17/12 (20)</label>
+  <label class="ck chg"><input type="checkbox" id="ch">Só os que mudaram</label> <select id="hd" aria-label="Mostrar alterações desde" title="Mostrar alterações desde esta data"><option value="">desde a última atualização</option></select>
 </div>
 <details class="rt" id="rt"><summary>🧭 Rota com paragens em postos baratos</summary>
 <div class="rtf">
@@ -844,9 +844,18 @@ ${es?`<tr><td>Estado (${ESD})</td><td>${ESL[es]}</td></tr>`:''}<tr><td>Operador<
 <div class="lv" data-p="${la},${lo}">Estado ao vivo: a consultar…</div><div class="lk"><a href="https://electroverse.com/map/${la},${lo},17" target="_blank" rel="noopener">Electroverse</a><a href="https://www.google.com/maps/dir/?api=1&destination=${la},${lo}" target="_blank" rel="noopener">Navegar</a></div></div>`;
 }
 const esOk=(r,i)=>!(RT.bad&&RT.bad.has(i))&&(st.es==0||(st.es==1?r[16]!=='O':r[16]==='A'||r[16]==='C'));
+let HS=null;
+function chg(r){return HS?HS.has(r[0]+'|'+r[1]+'|'+r[2]):r[15]!=null}
+fetch('historico.csv').then(x=>x.ok?x.text():'').then(t=>{
+  const L=t.split(/\r?\n/).slice(1).filter(Boolean).map(l=>l.split(';'));
+  const D=[...new Set(L.map(c=>c[0]))].sort().reverse();
+  const sel=$('hd');
+  sel.innerHTML='<option value="">desde a última atualização</option>'+D.map(d=>'<option value="'+d+'">desde '+d.split('-').reverse().join('/')+'</option>').join('');
+  sel.onchange=()=>{const d=sel.value;HS=d?new Set(L.filter(c=>c[0]>=d).map(c=>c[2]+'|'+c[3]+'|'+c[4])):null;if(d){$('ch').checked=true;st.ch=true}st.shown=60;render()};
+}).catch(()=>{});
 function filt(){
   const q=norm(st.loc.trim());
-  return P.map((r,i)=>[r,i]).filter(([r,i])=>(!RT.off||RT.off[i]<=RT.dv)&&(st.ch?r[15]!=null:st.cat[catOf(r)]&&(ep(r)==null||st.mx>=MXA||ep(r)<=st.mx+1e-9))&&(!st.op||r[4]===st.op)&&(!q||norm(r[3]).includes(q))&&(st.kw<0?((+r[5]||0)>0&&(+r[5]||0)<=-st.kw):(+r[5]||0)>=st.kw)&&(!st.na||!r[9])&&esOk(r,i))
+  return P.map((r,i)=>[r,i]).filter(([r,i])=>(!RT.off||RT.off[i]<=RT.dv)&&(st.ch?chg(r):st.cat[catOf(r)]&&(ep(r)==null||st.mx>=MXA||ep(r)<=st.mx+1e-9))&&(!st.op||r[4]===st.op)&&(!q||norm(r[3]).includes(q))&&(st.kw<0?((+r[5]||0)>0&&(+r[5]||0)<=-st.kw):(+r[5]||0)>=st.kw)&&(!st.na||!r[9])&&esOk(r,i))
    .sort((x,y)=>RT.off?RT.at[x[1]]-RT.at[y[1]]:(ep(x[0])??9)-(ep(y[0])??9)||x[0][9]-y[0][9]||x[0][3].localeCompare(y[0][3],'pt'));
 }
 function list(){
