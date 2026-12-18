@@ -762,7 +762,8 @@ def gravar_historico(P, pastas, dia):
         if os.path.exists(fich):
             with open(fich, encoding="utf-8-sig", newline="") as f:
                 antigas = [r for r in csv.reader(f, delimiter=";") if r and r[0] != "data"]
-        antigas = [r for r in antigas if r[0] != dia]  # se o dia ja existe, substitui
+        chaves_novas = {(r[0], r[2], r[3], r[4]) for r in novas}
+        antigas = [r for r in antigas if (r[0], r[2], r[3], r[4]) not in chaves_novas]  # so troca as linhas repetidas do mesmo dia
         with open(fich, "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f, delimiter=";")
             w.writerow(HIST_CAB)
