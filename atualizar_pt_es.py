@@ -738,6 +738,38 @@ def main():
         publicar()
 
 
+HIST_CAB = ["data", "tipo", "nome", "morada", "codigo_postal", "operador", "cidade", "preco_min_antes", "preco_min_depois", "preco_max_depois"]
+
+
+def gravar_historico(P, pastas, dia):
+    """Acrescenta ao historico.csv (em cada pasta indicada) as alteracoes de preco de hoje. Idempotente por dia."""
+    import csv
+    novas = []
+    for x in P:
+        ant = x[15]
+        if ant is None:
+            continue
+        tipo = "novo" if ant == "novo" else "preco"
+        antes = "" if ant in ("novo", -1) else f"{float(ant):.2f}".replace(".", ",")
+        novas.append([dia, tipo, x[0], x[1], x[2], x[4], x[3], antes,
+                      f"{x[7]:.2f}".replace(".", ",") if x[7] is not None else "",
+                      f"{x[8]:.2f}".replace(".", ",") if x[8] is not None else ""])
+    for pasta in pastas:
+        if not pasta or not os.path.isdir(pasta):
+            continue
+        fich = os.path.join(pasta, "historico.csv")
+        antigas = []
+        if os.path.exists(fich):
+            with open(fich, encoding="utf-8-sig", newline="") as f:
+                antigas = [r for r in csv.reader(f, delimiter=";") if r and r[0] != "data"]
+        antigas = [r for r in antigas if r[0] != dia]  # se o dia ja existe, substitui
+        with open(fich, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow(HIST_CAB)
+            w.writerows(antigas + novas)
+        print(f"  historico: {fich} ({len(novas)} alteracoes em {dia})")
+
+
 def refazer_site(a, rows, paises, stamp):
     import re, shutil
     if not os.path.exists(a.site):
@@ -757,6 +789,8 @@ def refazer_site(a, rows, paises, stamp):
     if not os.path.exists(bak):  # copia fora da pasta site (para nao ser publicada)
         shutil.copyfile(a.site, bak)
     open(a.site, "w", encoding="utf-8").write(novo)
+    dia_iso = time.strftime("%Y-%m-%d")
+    gravar_historico(P, [os.path.dirname(os.path.abspath(a.site)), os.path.join(AQUI, "cf", "site")], dia_iso)
     print(f"Site atualizado: {a.site} ({len(P)} postos; {nmud} mudaram desde {prev}; {morad} moradas cortadas repostas).")
     print(f"  copia da versao anterior: {bak}")
     ruas = os.path.join(AQUI, "mapa_ruas.html")
