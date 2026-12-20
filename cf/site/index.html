@@ -816,7 +816,7 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=(v,d=2)=>Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
 const COL={p:'#1f6feb',a:'#e09400',g:'#d6336c',c:'#7a8494',s:'#b9c0ca'},LAB={p:'Pago, abaixo de 0,20',a:'0 €/kWh com ativação',g:'Gratuito',c:'0,20 €/kWh ou mais',s:'Sem preço na Electroverse'};
-const ESD='20/12 14:18',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
+const ESD='20/12 14:28',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
 const colorOf=r=>{const k=catOf(r),e=ep(r);return (k==='c'&&e!=null&&e<0.40)?(e<0.30?'#2a9d8f':'#e9c46a'):COL[k]};
 const MXA=0.8,ORD={s:0,c:1,p:2,a:3,g:4,x:5};
 const st={cat:{p:true,a:true,g:true,c:true,s:false},mx:MXA,op:'',loc:'',kw:0,na:false,ch:false,es:0,sub:{pd:false,io:false},shown:60};
