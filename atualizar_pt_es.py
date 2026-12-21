@@ -49,7 +49,7 @@ QUERY = """query loc($pk: String!) { chargingLocation(pk: $pk) {
  chargingLocationPk name address city postalCode country maxConnectorSpeed isEjnLocation coordinates
  operator { name }
  indicativePrice { isComplexTariff maxIndicativePrice minIndicativePrice currency { minorUnitConversion } discount { name rate } }
- evses { edges { node { physicalReference status connectors { edges { node { isChargingFree kilowatts speed
+ evses { edges { node { physicalReference status connectors { edges { node { isChargingFree kilowatts speed standard { name }
   priceComponents { __typename
    ... on ConsumptionRate { unitAmount perUnit currencyDetails { minorUnitConversion } }
    ... on TimeRate { unitAmount perUnit currencyDetails { minorUnitConversion } }
@@ -281,7 +281,8 @@ def summarise(L):
                     pc[k] = pc.get(k, 0) + p["unitAmount"] / (p.get("currencyDetails") or {}).get("minorUnitConversion", 100)
                     if k == "kwh" and p.get("perUnit") not in (None, "kWh"):
                         pc["kwh_unit"] = p["perUnit"]
-            conns.append({"kw": n.get("kilowatts"), "free": n.get("isChargingFree"), **pc})
+            conns.append({"kw": n.get("kilowatts"), "free": n.get("isChargingFree"),
+                          "std": (n.get("standard") or {}).get("name"), **pc})
     return conns
 
 
@@ -302,6 +303,25 @@ PAISES = {
 }
 TH_MUDOU = 0.36  # so marca "mudou" se o preco antigo ou o novo estiver abaixo disto
 AQUI = os.path.dirname(os.path.abspath(__file__))
+
+
+STD_CURTO = {"IEC_62196_T2_COMBO": "CCS", "IEC_62196_T2": "T2", "CHADEMO": "CHAdeMO", "IEC_62196_T1": "T1",
+             "IEC_62196_T1_COMBO": "CCS1", "TESLA_S": "Tesla", "TESLA_R": "Tesla", "DOMESTIC_F": "Schuko"}
+
+
+def conectores_json(conns):
+    """Lista compacta dos conectores do posto: [ficha, kW, EUR/kWh, ativacao, EUR/min, quantos], agrupados."""
+    g = {}
+    for c in conns:
+        std = c.get("std") or ""
+        std = STD_CURTO.get(std, "Domestica" if std.startswith("DOMESTIC") else ("Industrial" if std.startswith("IEC_60309") else std))
+        kwh = None if ("kwh" not in c or c.get("kwh_unit") is not None) else round(c["kwh"], 4)
+        if kwh is None and c.get("free"):
+            kwh = 0
+        k = (std, c.get("kw"), kwh, round(c.get("fee", 0), 4), round(c.get("min", 0), 4))
+        g[k] = g.get(k, 0) + 1
+    return json.dumps([list(k) + [n] for k, n in sorted(g.items(), key=lambda t: (-(t[0][1] or 0), str(t[0][0])))],
+                      ensure_ascii=False, separators=(",", ":"))
 
 
 def linha_posto(pk, L, lim):
@@ -329,6 +349,7 @@ def linha_posto(pk, L, lim):
         "abaixo_limite": bool(cheap),
         "observacao": ("gratuito" if any(c.get("free") for c in cheap) else
                        "0 EUR/kWh mas cobra ativacao e/ou por minuto" if cheap and min(c["kwh"] for c in cheap) == 0 else ""),
+        "conectores": conectores_json(conns),
     }
 
 
@@ -379,12 +400,12 @@ def recolher(paises, lim, workers, pasta, stamp):
 
 
 def gravar_csv(rows, lim, pasta, stamp, tag):
-    fields = list(rows[0].keys())
+    fields = list(dict.fromkeys(k for r in rows for k in r))  # linhas retomadas de versoes antigas podem nao ter todas as colunas
     allf = os.path.join(pasta, f"electroverse_{tag}_todos_{stamp}.csv")
     cheapf = os.path.join(pasta, f"electroverse_{tag}_abaixo_{int(round(lim*100))}c_{stamp}.csv")
     for path, data in ((allf, rows), (cheapf, sorted([r for r in rows if r["abaixo_limite"]], key=lambda r: r["preco_min_abaixo_limite"]))):
         with open(path, "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.DictWriter(f, fieldnames=fields, delimiter=";")
+            w = csv.DictWriter(f, fieldnames=fields, delimiter=";", restval="")
             w.writeheader()
             for r in data:
                 w.writerow({k: (f"{v:.2f}".replace(".", ",") if isinstance(v, float) and k not in ("lat", "lon") else v) for k, v in r.items()})
@@ -429,15 +450,20 @@ def para_pts(rows, lim):
         pk = _num(r["potencia_max_kw"])
         pk = "" if pk is None else (int(pk) if pk == int(pk) else pk)
         rd = lambda v: None if v is None else round(v, 4)
+        try:
+            cj = json.loads(r.get("conectores") or "null")
+        except Exception:
+            cj = None
         P.append([r["nome"] or "", r["morada"] or "", r["codigo_postal"] or "", r["cidade"] or "", r["operador"] or "",
                   pk, r["potencias_abaixo_limite_kw"] or "", rd(p), rd(px), rd(a), rd(t), cat,
                   float(r["lat"]), float(r["lon"]), 1 if r["funciona_com_electroverse"] else 0,
-                  COD.get(r.get("estado") or "", None), r.get("pais") or "PRT"])
+                  cj, COD.get(r.get("estado") or "", None), r.get("pais") or "PRT"])
     return P
 
 
 def marcar_mudancas(P, antigos, paises_antes):
-    """Campo 16 (indice 15): None = igual; preco antigo; -1 = antes sem preco; 'novo' = posto novo barato."""
+    """Indice 15: None = igual; preco antigo; -1 = antes sem preco; 'novo' = posto novo barato.
+    Indice 16: estado; indice 17: conectores [ficha, kW, EUR/kWh, ativacao, EUR/min, quantos]."""
     key = lambda la, lo: (round(la, 5), round(lo, 5))
     porc = {}
     for o in antigos:
@@ -446,6 +472,7 @@ def marcar_mudancas(P, antigos, paises_antes):
     for x in P:
         pais = x.pop()  # tira o pais (o mapa nao o usa)
         est = x.pop()   # estado: volta a entrar no fim (indice 16)
+        cj = x.pop() if len(x) > 15 else None  # conectores: indice 17
         cand = porc.get(key(x[12], x[13]), [])
         o = next((c for c in cand if id(c) not in usados and c[0][:25] == x[0][:25]), None) or \
             next((c for c in cand if id(c) not in usados), None)
@@ -462,6 +489,7 @@ def marcar_mudancas(P, antigos, paises_antes):
             ant = "novo"
         x.append(ant)
         x.append(est)
+        x.append(cj)
         n += ant is not None
     return n, morad
 
@@ -610,6 +638,7 @@ def garantir_estado_ui(html, quando):
     html = aplicar_assinaturas(html)
     html = aplicar_vias(html)
     html = aplicar_mudancas_ui(html)
+    html = aplicar_extras_ui(html)
     return html
 
 
@@ -731,6 +760,260 @@ def aplicar_mudancas_ui(html):
     html = _rep(html, "</head>", MUD_CSS + "</head>")
     html = _rep(html, "// ---------- Rotas ----------", MUD_JS + "// ---------- Rotas ----------")
     return html
+
+
+X_HTML_F = """<!--xf--><span class="xk" role="group" aria-label="Potência"><button type="button" class="xkc" data-k="ac" aria-pressed="true">AC até 22 kW</button><button type="button" class="xkc" data-k="dc" aria-pressed="true">DC rápido até 149 kW</button><button type="button" class="xkc" data-k="hp" aria-pressed="true">DC ultra 150 kW+</button></span>
+  <details class="xop" id="xop"><summary id="xops">Operadores: todos</summary><div class="xopp"><input type="search" id="xopq" placeholder="Procurar operador" aria-label="Procurar operador"><div class="xopb"><button type="button" id="xopa">Todos</button><button type="button" id="xopn">Nenhum</button></div><div class="xopl" id="xopl"></div></div></details>
+  <button type="button" class="xfav" id="xfav" aria-pressed="false">★ Favoritos <span id="xfn">0</span></button>
+  <label class="rg">Ordenar <select id="xord" aria-label="Ordenar a lista"><option value="p">Preço do kWh</option><option value="c">Custo do carregamento</option><option value="d">Mais perto de mim</option></select></label>
+  <span class="xcf" role="group" aria-label="Carregamento para o custo estimado">⚡ <select id="xcar" aria-label="Carro"><option value="ford">Ford Explorer EV</option><option value="kia">Kia e-Niro 2019</option><option value="out">Outro carro</option></select> de <input type="number" id="xsa" min="0" max="99" step="5" inputmode="numeric" aria-label="Bateria ao chegar (%)"> a <input type="number" id="xsb" min="1" max="100" step="5" inputmode="numeric" aria-label="Carregar até (%)"> %</span>
+  <!--/xf-->"""
+X_HTML_R = """<!--xr--><span class="xrt"><select id="xrs" aria-label="Rotas guardadas"><option value="">Rotas guardadas</option></select><button type="button" id="xrsv" class="cl">☆ Guardar rota</button><button type="button" id="xrdl" class="cl" title="Apagar a rota escolhida" aria-label="Apagar a rota escolhida" hidden>🗑</button></span><!--/xr-->"""
+X_NOTA = """<!--xn-->Potência: AC até 22 kW, DC rápido até 149 kW e DC ultra a partir de 150 kW, vistos conector a conector; com preço máximo, só conta um conector desse tipo abaixo desse preço. Custo estimado (⚡): simula a carga entre as percentagens escolhidas com a curva de carga típica do carro, limitada pela potência de cada ficha, e soma 5 % (DC) ou 10 % (AC) de perdas, a taxa de ativação e o custo por minuto; no posto podes escolher a ficha. É uma estimativa. Favoritos, rotas guardadas e filtros ficam só neste browser. A localização (◎ no mapa) só é usada no teu aparelho para ordenar os postos pela distância em linha reta. <!--/xn-->"""
+X_CSS = """<style id="xcss">#op,#kw{display:none!important}
+.xk{display:inline-flex;flex-wrap:wrap;gap:6px}.xkc,.xfav,.xop summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.xkc small,.xop small{color:var(--mute);font-size:12px}.xkc[aria-pressed=true],.xfav[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xkc[aria-pressed=true] small{color:inherit;opacity:.75}
+.xop{position:relative}.xop summary{list-style:none;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex}.xop summary::-webkit-details-marker{display:none}.xop summary::after{content:"▾";margin-left:auto}
+.xopp{position:absolute;z-index:1200;top:48px;left:0;width:min(320px,90vw);max-height:60vh;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px #0003}
+.xopp input[type=search]{width:100%}.xopb{display:flex;gap:6px}.xopb button{flex:1;min-height:36px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.xopl{overflow-y:auto}.xopl label{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.xopl label[hidden]{display:none}.xopl input{width:18px;height:18px;accent-color:var(--p);flex:none}.xopl span{flex:1}
+.xcf{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:44px}.xcf select{min-height:40px}.xcf input{width:4.2em;min-height:40px}
+.pr small.xli{display:block;font-weight:600;font-size:12px;color:var(--mute)}.xst{color:#e09400;margin-right:4px}
+.xp{margin:0 0 8px}.xc{margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.xc small{color:var(--mute)}
+.xcl label{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;padding:4px 0;font-size:13px;cursor:pointer}.xcl label.xno{opacity:.5}.xcl b{white-space:nowrap}.xcd{font-size:12px;margin-top:4px}
+.xhs{font-size:12px;margin:0 0 8px}.xhs svg{display:block;margin:2px 0}.xhs text{font-size:10px;fill:var(--mute)}.xga line{stroke:var(--line);stroke-dasharray:3 3}.xgl{fill:none;stroke:var(--p);stroke-width:2}.xgd circle{fill:var(--p)}
+.xd{font-size:12px;color:var(--mute);margin:0 0 6px}.xfb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid #e09400;border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xfb[aria-pressed=true]{background:#e09400;color:#fff}
+.xgeo{width:34px;height:34px;display:grid;place-items:center;font-size:20px;line-height:1;border:2px solid rgba(0,0,0,.2);border-radius:6px;background:var(--bg);color:#0b57d0;cursor:pointer;background-clip:padding-box}.xgeo.busy span{animation:xsp 1s linear infinite}@keyframes xsp{to{transform:rotate(360deg)}}
+.xtoast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;max-width:min(420px,90%);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 4px 14px #0004}.xtoast[hidden]{display:none}
+.xrt{display:inline-flex;gap:6px;flex-wrap:wrap}.xrt select{min-height:44px;max-width:280px}
+#xord{width:auto}.leaflet-popup-content{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
+</style>"""
+X_JS = r"""/*xt*/
+const X=(()=>{
+const SK='ev-x1',CL={ac:'AC até 22 kW',dc:'DC rápido até 149 kW',hp:'DC ultra 150 kW+'};
+const S={ops:null,kc:{ac:true,dc:true,hp:true},fav:[],fo:false,ord:'p',car:'',sa:20,sb:80,rts:[]};
+try{const v=JSON.parse(localStorage.getItem(SK)||'{}');if(v&&typeof v==='object')Object.assign(S,v)}catch(e){}
+if(!S.kc||typeof S.kc!=='object')S.kc={ac:true,dc:true,hp:true};
+['fav','rts'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+const sv=()=>{S.fav=[...FAV];S.ops=OPS?[...OPS]:null;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const key=r=>r[0]+'|'+r[1]+'|'+r[2];
+let FAV=new Set(S.fav),OPS=Array.isArray(S.ops)?new Set(S.ops):null,ME=null,H=null,H0='',KM=new Map(),fitNx=false,meL=null,GB=null;
+// ---- carros: curva de carga DC (% bateria -> kW que o carro aceita), carregador AC de bordo, fichas
+const XV={
+ ford:{n:'Ford Explorer EV (77 kWh)',kwh:77,ac:11,pl:['T2','CCS'],dc:[[0,110],[10,130],[20,135],[30,128],[40,112],[50,98],[60,86],[70,72],[80,52],[90,30],[100,12]]},
+ kia:{n:'Kia e-Niro 2019 (64 kWh)',kwh:64,ac:7.2,pl:['T2','CCS'],dc:[[0,70],[10,75],[43,77],[56,72],[58,57],[72,55],[74,38],[79,36],[82,26],[90,20],[100,6]]},
+ out:{n:'Outro carro (60 kWh, até 100 kW)',kwh:60,ac:11,pl:null,dc:[[0,90],[20,100],[50,90],[70,65],[80,48],[90,28],[100,10]]}
+};
+const carK=()=>XV[S.car]?S.car:(XV[($('rcar')||{}).value]?$('rcar').value:'ford');
+const curva=(c,s)=>{for(let i=1;i<c.length;i++){if(s<=c[i][0]){const [a,pa]=c[i-1],[b,pb]=c[i];return pa+(pb-pa)*(s-a)/(b-a)}}return c[c.length-1][1]};
+const DCS=new Set(['CCS','CHAdeMO','CCS1']);
+// ---- conectores do posto (indice 17); sem eles, um conector aproximado a partir da potencia maxima
+function conns(r){
+  const d=1-disc(r);
+  if(Array.isArray(r[17])&&r[17].length)return r[17].map(c=>({f:c[0]||'?',kw:+c[1]||0,p:c[2]==null?null:c[2]*d,fee:+c[3]||0,mn:+c[4]||0,n:c[5]||1}));
+  const pc=String(r[6]||'').split(';').map(Number).filter(v=>v>0),kw=pc.length?Math.max(...pc):(+r[5]||0);
+  return [{f:kw>22?'DC':'AC',kw,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1}];
+}
+const isDC=c=>DCS.has(c.f)||c.f==='DC'||(c.f!=='T2'&&c.f!=='AC'&&c.kw>22);
+const cls=c=>!c.kw&&!DCS.has(c.f)?null:!isDC(c)?'ac':c.kw>=150?'hp':'dc';
+const serve=(c,V)=>!V.pl||c.f==='AC'||c.f==='DC'||V.pl.includes(c.f);
+// simula a carga de sa% a sb% com a curva do carro limitada pela potencia do conector
+function sim(c,V){
+  if(c.p==null)return null;
+  const a=Math.max(0,Math.min(99,S.sa)),b=Math.max(a+1,Math.min(100,S.sb)),dc=isDC(c),loss=dc?1.05:1.10;
+  let h=0,E=0;
+  for(let s=a;s<b;s+=1){const ds=Math.min(1,b-s),e=V.kwh*ds/100,pc=dc?curva(V.dc,s+ds/2):V.ac,pw=Math.max(1,Math.min(pc,c.kw||(dc?50:11)));h+=e*loss/pw;E+=e*loss}
+  const en=E*c.p,tm=c.mn*h*60;
+  return {kwh:E,h,en,fee:c.fee,tm,tot:en+c.fee+tm,kw:E/h};
+}
+function melhor(r){const V=XV[carK()];let best=null;
+  conns(r).forEach((c,j)=>{if(!serve(c,V))return;const s=sim(c,V);if(s&&(!best||s.tot<best.s.tot-1e-9||(Math.abs(s.tot-best.s.tot)<1e-9&&s.h<best.s.h)))best={c,s,j}});return best}
+let CT='',CC=[];
+function custo(r,i){const t=carK()+'|'+S.sa+'|'+S.sb+'|'+st.sub.pd+st.sub.io;if(t!==CT){CT=t;CC=[]}if(i==null)return melhor(r);return CC[i]!==undefined?CC[i]:(CC[i]=melhor(r))}
+// ---- filtros
+const allK=()=>S.kc.ac&&S.kc.dc&&S.kc.hp;
+const kwOk=r=>{if(allK())return true;const lim=st.mx<MXA?st.mx+1e-9:Infinity;return conns(r).some(c=>{const k=cls(c);return k&&S.kc[k]&&(lim===Infinity||(c.p!=null&&c.p<=lim))})};
+const opOk=r=>!OPS||OPS.has(r[4]);
+const favOk=r=>!S.fo||FAV.has(key(r));
+const hav=(a,b,c,d)=>{const t=Math.PI/180,x=Math.sin((c-a)*t/2),y=Math.sin((d-b)*t/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*t)*Math.cos(c*t)*y*y))};
+const dist=r=>ME?hav(ME.lat,ME.lon,r[12],r[13]):null;
+const cmp=(x,y)=>{if(S.ord==='d'&&ME)return dist(x[0])-dist(y[0]);if(S.ord==='c'){const a=custo(x[0],x[1]),b=custo(y[0],y[1]);return (a?a.s.tot:1e9)-(b?b.s.tot:1e9)}return 0};
+const fk=v=>v<1?Math.round(v*1000)+' m':v.toLocaleString('pt-PT',{maximumFractionDigits:v<10?1:0})+' km';
+const fmin=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+const li=(r,i)=>{const o=[];if(S.ord==='c'){const b=custo(r,i);o.push(b?'≈ '+eur(b.s.tot):'sem custo')}if(ME)o.push('📍 '+fk(dist(r)));return o.length?'<small class="xli">'+o.join(' · ')+'</small>':''};
+const star=r=>FAV.has(key(r))?'<span class="xst" title="Favorito">★</span>':'';
+// ---- histórico de preço (historico.csv): degraus com o preço mais baixo de tabela
+const pf=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.'));
+const csvl=l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===';'){o.push(c);c=''}else c+=ch}o.push(c);return o};
+const dd=d=>d.slice(8,10)+'/'+d.slice(5,7);
+const tms=d=>Date.parse(d+'T12:00:00Z');
+function hist(r){
+  if(!H)return '<div class="xhs">Histórico de preço: a carregar…</div>';
+  const ev=H.get(key(r))||[];
+  if(!ev.length)return H0?`<div class="xhs">Sem mudanças de preço registadas desde ${dd(H0)} <small>(só se registam postos abaixo de 0,36 €/kWh)</small></div>`:'';
+  const hoje=new Date().toISOString().slice(0,10),pts=[];
+  const e0=ev[0];if(e0[1]!=='novo'&&e0[2]!=null)pts.push([tms(e0[0])-864e5,e0[2]]);
+  ev.forEach(e=>pts.push([tms(e[0]),e[3]]));
+  pts.push([Math.max(tms(hoje),pts[pts.length-1][0]+36e5),r[7]==null?null:r[7]]);
+  const vs=pts.map(p=>p[1]).filter(v=>v!=null);if(!vs.length)return '';
+  let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<0.02){lo-=0.01;hi+=0.01}
+  const W=268,Hh=78,l=40,rt=6,tp=8,bt=18,x0=pts[0][0],x1=pts[pts.length-1][0];
+  const X_=t=>l+(W-l-rt)*(t-x0)/((x1-x0)||1),Y_=v=>tp+(Hh-tp-bt)*(1-(v-lo)/(hi-lo));
+  let d='',pv=null;
+  for(let k=0;k<pts.length;k++){const [t,v]=pts[k];if(v==null){pv=null;continue}
+    if(pv==null)d+=`M${X_(t).toFixed(1)} ${Y_(v).toFixed(1)}`;else d+=`H${X_(t).toFixed(1)}V${Y_(v).toFixed(1)}`;pv=v;
+    if(k<pts.length-1&&pts[k+1][1]==null)d+=`H${X_(pts[k+1][0]).toFixed(1)}`}
+  const dots=pts.slice(0,-1).filter(p=>p[1]!=null).map(p=>`<circle cx="${X_(p[0]).toFixed(1)}" cy="${Y_(p[1]).toFixed(1)}" r="2.6"/>`).join('');
+  const e2=v=>v==null?'sem preço':v.toFixed(2).replace('.',',');
+  const ult=ev.slice(-3).reverse().map(e=>`${dd(e[0])}: ${e[1]==='novo'?'novo, ':e[1]==='saiu'?'saiu do mapa':e2(e[2])+' → '}${e[1]==='saiu'?'':e2(e[3])}`).join(' · ');
+  return `<div class="xhs"><b>Histórico do preço mais baixo</b> <small>(tabela, €/kWh)</small>
+<svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Gráfico do histórico de preço"><g class="xga"><line x1="${l}" x2="${W-rt}" y1="${Y_(hi)}" y2="${Y_(hi)}"/><line x1="${l}" x2="${W-rt}" y1="${Y_(lo)}" y2="${Y_(lo)}"/></g>
+<text x="${l-4}" y="${Y_(hi)+4}" text-anchor="end">${e2(hi)}</text><text x="${l-4}" y="${Y_(lo)+4}" text-anchor="end">${e2(lo)}</text>
+<text x="${l}" y="${Hh-4}">${new Date(x0).toISOString().slice(8,10)}/${new Date(x0).toISOString().slice(5,7)}</text><text x="${W-rt}" y="${Hh-4}" text-anchor="end">hoje</text>
+<path d="${d}" class="xgl"/><g class="xgd">${dots}</g></svg><small>${esc(ult)}</small></div>`;
+}
+// ---- custo no popup, com escolha da ficha
+function custoHtml(r,sel){
+  const V=XV[carK()],cs=conns(r);
+  if(!cs.some(c=>c.p!=null))return '';
+  const b=melhor(r);if(sel==null)sel=b?b.j:-1;
+  const k=esc(key(r));
+  let h=`<div class="xc" data-k="${k}"><b>⚡ Carregar de ${S.sa} % a ${S.sb} %</b> <small>${esc(V.n)}</small><div class="xcl">`;
+  cs.forEach((c,j)=>{const s=serve(c,V)?sim(c,V):null,ok=serve(c,V);
+    h+=`<label class="${ok?'':'xno'}"><input type="radio" name="xc${k.length}_${Math.round(r[12]*1e5)}" value="${j}" ${j===sel?'checked':''} ${s?'':'disabled'}>`+
+      `<span>${esc(c.f)} ${c.kw?c.kw+' kW':''}${c.n>1?' ×'+c.n:''} · ${c.p==null?'sem preço':eur(c.p)+'/kWh'}${c.fee?' + '+eur(c.fee):''}${c.mn?' + '+eur(c.mn,3)+'/min':''}</span>`+
+      `<b>${!ok?'não serve':s?'≈ '+eur(s.tot):'—'}</b></label>`});
+  h+='</div>';
+  const c=cs[sel],s=c&&serve(c,V)?sim(c,V):null;
+  if(s)h+=`<div class="xcd">${esc(c.f)} ${c.kw?c.kw+' kW':''}: ~${s.kwh.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh pagos (com perdas), ~${fmin(s.h)} a ~${Math.round(s.kw)} kW de média · energia ${eur(s.en)}${s.fee?' + ativação '+eur(s.fee):''}${s.tm?' + tempo '+eur(s.tm):''} = <b>${eur(s.tot)}</b></div>`;
+  if(cs[0]&&cs[0].ap)h+='<div class="xcd"><small>Fichas e preços por conector aparecem depois da próxima recolha diária; por agora a estimativa usa o preço mais baixo e a potência do posto.</small></div>';
+  return h+'</div>';
+}
+function pop(r){
+  const f=FAV.has(key(r)),d=dist(r);
+  return `<div class="xp">${custoHtml(r)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
+    `<button type="button" class="xfb" data-k="${esc(key(r))}" aria-pressed="${f}">${f?'★ Nos favoritos (tocar para tirar)':'☆ Guardar nos favoritos'}</button></div>`;
+}
+// ---- localizacao
+function toast(t){let el=document.querySelector('.xtoast');if(!el){el=document.createElement('div');el.className='xtoast';el.setAttribute('role','status');$('map').parentNode.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
+function drawMe(){if(!meL){map.createPane('xme').style.zIndex=450;meL=L.layerGroup().addTo(map)}meL.clearLayers();const rr=L.svg({pane:'xme'});
+  if(ME.acc&&ME.acc<5000)L.circle([ME.lat,ME.lon],{radius:ME.acc,renderer:rr,color:'#0b57d0',weight:1,fillOpacity:.08,interactive:false}).addTo(meL);
+  L.circleMarker([ME.lat,ME.lon],{radius:8,renderer:rr,color:'#fff',weight:3,fillColor:'#0b57d0',fillOpacity:1,interactive:false}).addTo(meL)}
+function locate(center){
+  if(!navigator.geolocation){toast('Este browser não dá a localização.');return}
+  GB&&GB.classList.add('busy');toast('A obter a tua localização…');
+  navigator.geolocation.getCurrentPosition(p=>{GB&&GB.classList.remove('busy');
+    ME={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};drawMe();
+    if(center)map.setView([ME.lat,ME.lon],Math.max(map.getZoom(),12));
+    S.ord='d';$('xord').value='d';sv();st.shown=60;render();$('ls').parentNode.scrollTop=0;
+    const b=cur[0];toast(b?'Lista ordenada pelos mais perto de ti. O primeiro está a '+fk(dist(b[0]))+'.':'Nenhum posto com estes filtros.')},
+   err=>{GB&&GB.classList.remove('busy');toast(err&&err.code===1?'Sem autorização para a localização: ativa-a para este site nas definições do browser.':'Não foi possível obter a localização agora. Tenta outra vez.')},
+   {enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+// ---- operadores
+function opSum(){const n=$('xops');if(!n)return;n.textContent='Operadores: '+(!OPS?'todos':OPS.size===0?'nenhum':OPS.size===1?[...OPS][0]:OPS.size+' escolhidos')}
+function opFill(){const cnt=new Map();P.forEach(r=>cnt.set(r[4],(cnt.get(r[4])||0)+1));
+  const ops=[...cnt.keys()].sort((a,b)=>a.localeCompare(b,'pt'));
+  if(OPS){OPS=new Set([...OPS].filter(o=>cnt.has(o)));if(OPS.size===ops.length)OPS=null}
+  $('xopl').innerHTML=ops.map(o=>`<label><input type="checkbox" value="${esc(o)}" ${!OPS||OPS.has(o)?'checked':''}><span>${esc(o||'(sem nome)')}</span><small>${cnt.get(o)}</small></label>`).join('');opSum()}
+function opRead(){const bx=[...$('xopl').querySelectorAll('input')],on=bx.filter(b=>b.checked).map(b=>b.value);OPS=on.length===bx.length?null:new Set(on);opSum();sv();fitNx=!!OPS&&OPS.size>0;st.shown=60;render(true)}
+// ---- rotas guardadas
+function rtFill(){$('xrs').innerHTML=`<option value="">${S.rts.length?'Rotas guardadas ('+S.rts.length+')':'Sem rotas guardadas'}</option>`+S.rts.map((r,k)=>`<option value="${k}">${esc(r.n)}</option>`).join('');$('xrdl').hidden=true}
+function kSync(){document.querySelectorAll('.xkc').forEach(b=>{b.setAttribute('aria-pressed',!!S.kc[b.dataset.k])})}
+function favSync(){$('xfav').setAttribute('aria-pressed',S.fo);$('xfn').textContent=FAV.size}
+function init(){
+  // migrar os filtros antigos (um operador / potencia minima)
+  if(st.op){OPS=new Set([st.op]);st.op=''}
+  if(st.kw){S.kc=st.kw<0?{ac:true,dc:false,hp:false}:{ac:false,dc:true,hp:true};st.kw=0}
+  if(!XV[S.car])S.car=XV[($('rcar')||{}).value]?$('rcar').value:'ford';
+  P.forEach(r=>KM.set(key(r),r));
+  const kc={ac:0,dc:0,hp:0};P.forEach(r=>{const s=new Set(conns(r).map(cls));for(const k in kc)if(s.has(k))kc[k]++});
+  document.querySelectorAll('.xkc').forEach(b=>{b.innerHTML=esc(CL[b.dataset.k])+' <small>'+kc[b.dataset.k].toLocaleString('pt-PT')+'</small>'});
+  kSync();favSync();opFill();rtFill();
+  $('xord').value=S.ord==='d'?'p':S.ord;if(S.ord==='d')S.ord='p';
+  $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;
+  const GC=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','xgeo');b.type='button';b.title='Mostrar onde estou e ordenar pelos postos mais perto';b.setAttribute('aria-label','Mostrar onde estou');b.innerHTML='<span>◎</span>';L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>locate(true));GB=b;return b}});
+  new GC().addTo(map);
+  fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
+    const m=new Map();let d0='';
+    t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).filter(Boolean).map(csvl).forEach(c=>{if(!/^\d{4}-\d\d-\d\d$/.test(c[0]))return;if(!d0||c[0]<d0)d0=c[0];
+      const k=c[2]+'|'+c[3]+'|'+c[4];if(!m.has(k))m.set(k,[]);m.get(k).push([c[0],c[1],pf(c[7]),pf(c[8])])});
+    m.forEach(v=>v.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));H=m;H0=d0;hUpd()}).catch(()=>{H=new Map();hUpd()});
+}
+function hUpd(){document.querySelectorAll('.xh[data-k]').forEach(el=>{const r=KM.get(el.dataset.k);if(r)el.innerHTML=hist(r)})}
+// ---- eventos
+document.querySelectorAll('.xkc').forEach(b=>b.addEventListener('click',()=>{S.kc[b.dataset.k]=!S.kc[b.dataset.k];if(!S.kc.ac&&!S.kc.dc&&!S.kc.hp)S.kc={ac:true,dc:true,hp:true};kSync();sv();st.shown=60;render()}));
+$('xopl').addEventListener('change',opRead);
+$('xopa').addEventListener('click',()=>{$('xopl').querySelectorAll('input').forEach(b=>b.checked=true);opRead()});
+$('xopn').addEventListener('click',()=>{$('xopl').querySelectorAll('input').forEach(b=>b.checked=false);opRead()});
+$('xopq').addEventListener('input',e=>{const q=norm(e.target.value.trim());$('xopl').querySelectorAll('label').forEach(l=>l.hidden=!!q&&!norm(l.textContent).includes(q))});
+document.addEventListener('click',e=>{const d=$('xop');if(d&&d.open&&!d.contains(e.target))d.open=false});
+$('xfav').addEventListener('click',()=>{S.fo=!S.fo;favSync();sv();st.shown=60;render();if(S.fo&&cur.length)map.fitBounds(L.latLngBounds(cur.map(([r])=>[r[12],r[13]])).pad(.3),{maxZoom:13})});
+$('xord').addEventListener('change',e=>{S.ord=e.target.value;sv();if(S.ord==='d'&&!ME){locate(false);return}st.shown=60;render()});
+const cfg=()=>{S.car=$('xcar').value;S.sa=Math.max(0,Math.min(99,parseInt($('xsa').value)||0));S.sb=Math.max(S.sa+1,Math.min(100,parseInt($('xsb').value)||80));sv();if(S.ord==='c'){st.shown=60;render()}else list()};
+['xcar','xsa','xsb'].forEach(k=>$(k).addEventListener('change',cfg));
+document.addEventListener('click',e=>{const b=e.target.closest('.xfb');if(!b)return;const k=b.dataset.k;if(FAV.has(k))FAV.delete(k);else FAV.add(k);const f=FAV.has(k);
+  b.setAttribute('aria-pressed',f);b.textContent=f?'★ Nos favoritos (tocar para tirar)':'☆ Guardar nos favoritos';sv();favSync();if(S.fo)render();else list()});
+document.addEventListener('change',e=>{const i=e.target;if(i.type!=='radio'||!i.closest('.xc'))return;const box=i.closest('.xc'),r=KM.get(box.dataset.k);if(!r)return;
+  const tmp=document.createElement('div');tmp.innerHTML=custoHtml(r,+i.value);box.replaceWith(tmp.firstChild)});
+$('xrsv').addEventListener('click',()=>{const ro=$('ro').value.trim(),rd=$('rd').value.trim();
+  if(!ro||!rd){msg('Escreve a origem e o destino antes de guardar a rota.',1);return}
+  const vias=[...document.querySelectorAll('#rvs input')].map(x=>x.value.trim()).filter(Boolean),c=s=>s.length>28?s.slice(0,27)+'…':s;
+  const o={n:[ro,...vias,rd].map(c).join(' → '),ro,rd,vias,cfg:{}};['rdv','rcar','rb0','rbm','rbc','rcs'].forEach(k=>o.cfg[k]=$(k).value);
+  const k=S.rts.findIndex(x=>x.ro===ro&&x.rd===rd&&JSON.stringify(x.vias)===JSON.stringify(vias));if(k>=0)S.rts.splice(k,1);S.rts.unshift(o);S.rts=S.rts.slice(0,20);sv();rtFill();
+  msg('Rota guardada: '+esc(o.n)+'. Para a traçar outra vez, escolhe-a em «Rotas guardadas».')});
+$('xrs').addEventListener('change',e=>{const v=e.target.value;if(v===''){$('xrdl').hidden=true;return}const r=S.rts[+v];if(!r)return;
+  $('ro').value=r.ro;$('rd').value=r.rd;const box=$('rvs');box.innerHTML='';
+  r.vias.forEach(t=>{const n=document.createElement('input');n.className='rvi';n.placeholder='Paragem intermédia (opcional)';n.setAttribute('aria-label','Paragem intermédia');n.autocomplete='off';n.value=t;box.appendChild(n)});vaiaVias();
+  Object.entries(r.cfg||{}).forEach(([k,x])=>{if($(k)&&x!=null&&x!=='')$(k).value=x});
+  {const c=CAR[$('rcar').value];['rb0','rbm','rbc','rcs'].forEach(k=>$(k).disabled=!c)}RT.dv=+$('rdv').value;$('xrdl').hidden=false;rota()});
+$('xrdl').addEventListener('click',()=>{const v=$('xrs').value;if(v==='')return;S.rts.splice(+v,1);sv();rtFill();msg('Rota apagada.')});
+return {opOk,kwOk,favOk,cmp,li,star,pop,init,fit:()=>{const f=fitNx;fitNx=false;return f}};
+})();
+/*/xt*/
+"""
+X_HOOKS = [
+    ("&&(!st.op||r[4]===st.op)", "&&X.opOk(r)"),
+    ("&&(st.kw<0?((+r[5]||0)>0&&(+r[5]||0)<=-st.kw):(+r[5]||0)>=st.kw)", "&&X.kwOk(r)&&X.favOk(r)"),
+    (".sort((x,y)=>RT.off?RT.at[x[1]]-RT.at[y[1]]:(ep(x[0])??9)", ".sort((x,y)=>RT.off?RT.at[x[1]]-RT.at[y[1]]:X.cmp(x,y)||(ep(x[0])??9)"),
+    ('<span class="nm">${esc(r[0])}', '<span class="nm">${X.star(r)}${esc(r[0])}'),
+    ("<span class=\"pr\">${ep(r)==null?'—':eur(ep(r))}</span>", "<span class=\"pr\">${ep(r)==null?'—':eur(ep(r))}${X.li(r,i)}</span>"),
+    ('<div class="lv" data-p=', '${X.pop(r)}<div class="lv" data-p='),
+    ("(st.loc||st.op)", "(st.loc||st.op||X.fit())"),
+    ("  sync();render();\n  const dk=", "  X.init();/*xh*/sync();render();\n  const dk="),
+]
+
+
+def aplicar_extras_ui(html):
+    """Filtros de potencia (AC/DC) e operadores, custo estimado por ficha com curva de carga, historico de preco,
+    favoritos, rotas guardadas e localizacao. Blocos marcados: retira e volta a pôr. Se a pagina nao tiver
+    os trechos esperados, deixa-a como esta (nao estraga a atualizacao)."""
+    import re
+    s = html
+    s = re.sub(r"<!--xf-->.*?<!--/xf-->\n?", "", s, flags=re.S)
+    s = re.sub(r"<!--xr-->.*?<!--/xr-->", "", s, flags=re.S)
+    s = re.sub(r"<!--xn-->.*?<!--/xn-->", "", s, flags=re.S)
+    s = re.sub(r'<style id="xcss">.*?</style>', "", s, flags=re.S)
+    s = re.sub(r"/\*xt\*/.*?/\*/xt\*/\n?", "", s, flags=re.S)
+    try:
+        if "/*xh*/" not in s:
+            for a, b in X_HOOKS:
+                if s.count(a) != 1:
+                    raise ValueError(a)
+                s = s.replace(a, b)
+        for a, b in (('<label class="ck"><input type="checkbox" id="na">', X_HTML_F + '<label class="ck"><input type="checkbox" id="na">'),
+                     ('<button type="button" id="rcl" class="cl">Limpar</button>', '<button type="button" id="rcl" class="cl">Limpar</button>' + X_HTML_R),
+                     ("</head>", X_CSS + "</head>"),
+                     ("// ---------- Rotas ----------", X_JS + "// ---------- Rotas ----------")):
+            if s.count(a) != 1:
+                raise ValueError(a)
+            s = s.replace(a, b)
+    except ValueError as e:
+        print(f"  aviso: extras do site nao aplicados (falta o trecho {str(e)[:60]!r}); o resto foi atualizado.")
+        return html
+    if s.count("Os preços na Electroverse mudam:") == 1:
+        s = s.replace("Os preços na Electroverse mudam:", X_NOTA + "Os preços na Electroverse mudam:")
+    return s
 
 
 def avisar(site):
