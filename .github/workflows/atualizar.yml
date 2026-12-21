@@ -101,6 +101,9 @@ jobs:
         with:
           python-version: "3.11"
       - name: Atualizar o estado dos carregadores
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # aviso se um favorito (alertas.csv) avariar ou voltar a funcionar
+          NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
         run: python atualizar_pt_es.py --so-estado --site cf/site/index.html
       - name: Guardar o site atualizado no repositorio
         run: |
