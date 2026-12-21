@@ -837,8 +837,13 @@ const DCS=new Set(['CCS','CHAdeMO','CCS1']);
 function conns(r){
   const d=1-disc(r);
   if(Array.isArray(r[17])&&r[17].length)return r[17].map(c=>({f:c[0]||'?',kw:+c[1]||0,p:c[2]==null?null:c[2]*d,fee:+c[3]||0,mn:+c[4]||0,n:c[5]||1}));
-  const pc=String(r[6]||'').split(';').map(Number).filter(v=>v>0),kw=pc.length?Math.max(...pc):(+r[5]||0);
-  return [{f:kw>22?'DC':'AC',kw,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1}];
+  // sem dados por conector: um conector por cada potência conhecida (as baratas ao preço mais baixo; a máxima, se não for barata, ao preço mais alto)
+  const pc=[...new Set(String(r[6]||'').split(';').map(Number).filter(v=>v>0))],mx=+r[5]||0,L_=[];
+  pc.sort((a,b)=>b-a).forEach(kw=>L_.push({f:kw>22?'DC':'AC',kw,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1}));
+  if(mx&&!pc.includes(mx))L_.unshift({f:mx>22?'DC':'AC',kw:mx,p:pc.length&&r[8]!=null?r[8]*d:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
+  if(!L_.length)L_.push({f:'AC',kw:0,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
+  if(mx>22&&!L_.some(c=>c.f==='AC'))L_.push({f:'AC',kw:22,p:r[8]!=null?r[8]*d:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1,su:1});
+  return L_;
 }
 const isDC=c=>DCS.has(c.f)||c.f==='DC'||(c.f!=='T2'&&c.f!=='AC'&&c.kw>22);
 const cls=c=>!c.kw&&!DCS.has(c.f)?null:!isDC(c)?'ac':c.kw>=150?'hp':'dc';
