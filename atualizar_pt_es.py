@@ -767,9 +767,18 @@ X_HTML_F = """<!--xf--><span class="xk" role="group" aria-label="Potência"><but
   <button type="button" class="xfav" id="xfav" aria-pressed="false">★ Favoritos <span id="xfn">0</span></button>
   <label class="rg">Ordenar <select id="xord" aria-label="Ordenar a lista"><option value="p">Preço do kWh</option><option value="c">Custo do carregamento</option><option value="d">Mais perto de mim</option></select></label>
   <span class="xcf" role="group" aria-label="Carregamento para o custo estimado">⚡ <select id="xcar" aria-label="Carro"><option value="ford">Ford Explorer EV</option><option value="kia">Kia e-Niro 2019</option><option value="out">Outro carro</option></select> de <input type="number" id="xsa" min="0" max="99" step="5" inputmode="numeric" aria-label="Bateria ao chegar (%)"> a <input type="number" id="xsb" min="1" max="100" step="5" inputmode="numeric" aria-label="Carregar até (%)"> %</span>
+  <details class="xop xcfp" id="xcfp"><summary title="Preço em casa e perdas de carregamento">⚙️ Casa e perdas</summary><div class="xopp"><b>🏠 Carregar em casa</b><label>Preço <input type="number" id="xhp" min="0" max="2" step="0.005" inputmode="decimal"> €/kWh</label><label>Potência do carregador <input type="number" id="xhk" min="1" max="22" step="0.1" inputmode="decimal"> kW</label><b>Perdas do <span id="xlcn"></span></b><small>Energia que se perde entre a rede e a bateria, por velocidade de carga. Mudas o carro no ⚡.</small><div id="xll"></div><button type="button" id="xlr">Repor valores típicos</button></div></details>
+  <button type="button" class="xfav" id="xinst" hidden>📲 Instalar app</button>
   <!--/xf-->"""
-X_HTML_R = """<!--xr--><span class="xrt"><select id="xrs" aria-label="Rotas guardadas"><option value="">Rotas guardadas</option></select><button type="button" id="xrsv" class="cl">☆ Guardar rota</button><button type="button" id="xrdl" class="cl" title="Apagar a rota escolhida" aria-label="Apagar a rota escolhida" hidden>🗑</button></span><!--/xr-->"""
-X_NOTA = """<!--xn-->Potência: AC até 22 kW, DC rápido até 149 kW e DC ultra a partir de 150 kW, vistos conector a conector; com preço máximo, só conta um conector desse tipo abaixo desse preço. Custo estimado (⚡): simula a carga entre as percentagens escolhidas com a curva de carga típica do carro, limitada pela potência de cada ficha, e soma 5 % (DC) ou 10 % (AC) de perdas, a taxa de ativação e o custo por minuto; no posto podes escolher a ficha. É uma estimativa. Favoritos, rotas guardadas e filtros ficam só neste browser. A localização (◎ no mapa) só é usada no teu aparelho para ordenar os postos pela distância em linha reta. <!--/xn-->"""
+X_HTML_R = """<!--xr--><span class="xrt"><label class="rg">Paragens <select id="xpm" aria-label="Como escolher as paragens"><option value="c">Mais barato no total</option><option value="p">Mais perto da rota</option></select></label><label class="rg">O teu tempo vale <input type="number" id="xtv" min="0" max="100" step="1" inputmode="decimal" aria-label="Valor do tempo em euros por hora"> €/h</label><select id="xrs" aria-label="Rotas guardadas"><option value="">Rotas guardadas</option></select><button type="button" id="xrsv" class="cl">☆ Guardar rota</button><button type="button" id="xrdl" class="cl" title="Apagar a rota escolhida" aria-label="Apagar a rota escolhida" hidden>🗑</button></span><!--/xr-->"""
+X_ALERTAS = """<!--xal--><details class="rt" id="xal"><summary>⭐ Alertas dos favoritos <small id="xals"></small></summary><div class="xalb">
+<p>Avisos no telemóvel (app ntfy, o mesmo tópico das mudanças de preço) para os teus favoritos: quando o preço desce abaixo do limite que escolheres, quando sobe muito e quando o posto fica fora de serviço (ou volta a funcionar).</p>
+<div id="xall"></div>
+<p><button type="button" id="xalc" class="go">📋 Copiar alertas.csv</button> <small id="xalm"></small></p><textarea id="xalt" hidden rows="5" aria-label="Conteúdo do alertas.csv"></textarea>
+<p class="xalh">Para ativar: no GitHub abre o ficheiro <b>alertas.csv</b> (na primeira vez: Add file &gt; Create new file, com esse nome), apaga o que lá estiver, cola e carrega em Commit changes. Repete quando mudares os favoritos ou os limites: os favoritos ficam neste browser e o GitHub só vê o que colares lá.</p></div></details><!--/xal-->
+"""
+X_PWA = """<!--xpwa--><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f6feb"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><!--/xpwa-->"""
+X_NOTA = """<!--xn-->Potência: AC até 22 kW, DC rápido até 149 kW e DC ultra a partir de 150 kW, vistos conector a conector; com preço máximo, só conta um conector desse tipo abaixo desse preço. Custo estimado (⚡): simula a carga entre as percentagens escolhidas com a curva de carga típica do carro, limitada pela potência de cada ficha, e soma as perdas (por velocidade, editáveis em ⚙️), a taxa de ativação e o custo por minuto; no posto podes escolher a ficha e comparar com carregar em casa. Nas rotas, "Mais barato no total" escolhe as paragens com o custo total mais baixo (energia, ativação, minutos e o valor do teu tempo, descontando a energia que sobra à chegada a preço de casa). ⚠️ marca postos fora de serviço ou com preço muito acima do habitual do operador ou da recolha anterior. É uma estimativa. Favoritos, rotas guardadas e filtros ficam só neste browser. A localização (◎ no mapa) só é usada no teu aparelho para ordenar os postos pela distância em linha reta. <!--/xn-->"""
 X_CSS = """<style id="xcss">#op,#kw{display:none!important}
 .xk{display:inline-flex;flex-wrap:wrap;gap:6px}.xkc,.xfav,.xop summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .xkc small,.xop small{color:var(--mute);font-size:12px}.xkc[aria-pressed=true],.xfav[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xkc[aria-pressed=true] small{color:inherit;opacity:.75}
@@ -786,15 +795,20 @@ X_CSS = """<style id="xcss">#op,#kw{display:none!important}
 .xgeo{width:34px;height:34px;display:grid;place-items:center;font-size:20px;line-height:1;border:2px solid rgba(0,0,0,.2);border-radius:6px;background:var(--bg);color:#0b57d0;cursor:pointer;background-clip:padding-box}.xgeo.busy span{animation:xsp 1s linear infinite}@keyframes xsp{to{transform:rotate(360deg)}}
 .xtoast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;max-width:min(420px,90%);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 4px 14px #0004}.xtoast[hidden]{display:none}
 .xrt{display:inline-flex;gap:6px;flex-wrap:wrap}.xrt select{min-height:44px;max-width:280px}
-#xord{width:auto}.leaflet-popup-content{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
+#xord{width:auto}.xfav[hidden]{display:none}.xcfp .xopp{width:min(340px,92vw)}.xcfp label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}.xcfp input{width:5.5em;min-height:36px}.xcfp small{color:var(--mute)}#xll{display:flex;flex-direction:column;gap:4px}#xlr{min-height:36px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}
+.xalb{margin-top:10px;font-size:14px;max-width:900px}.xalb table{border-collapse:collapse;width:100%}.xalb td,.xalb th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.xalb input[type=number]{width:5.5em;min-height:40px}.xalb input[type=checkbox]{width:20px;height:20px;accent-color:var(--p)}.xalb textarea{width:100%;font:12px monospace}.xalh{color:var(--mute);font-size:13px}.leaflet-popup-content{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
 </style>"""
 X_JS = r"""/*xt*/
 const X=(()=>{
 const SK='ev-x1',CL={ac:'AC até 22 kW',dc:'DC rápido até 149 kW',hp:'DC ultra 150 kW+'};
-const S={ops:null,kc:{ac:true,dc:true,hp:true},fav:[],fo:false,ord:'p',car:'',sa:20,sb:80,rts:[]};
+const LD={ford:[15,10,9,6,8],kia:[15,12,12,6,8],out:[15,10,9,6,8]},LB=['até 3,7 kW (tomada)','AC até 11 kW','AC até 22 kW','DC até 50 kW','DC acima de 50 kW'];
+const S={ops:null,kc:{ac:true,dc:true,hp:true},fav:[],fo:false,ord:'p',car:'',sa:20,sb:80,rts:[],hp:0.15,hk:7.4,loss:{},pm:'c',tv:10,al:{}};
 try{const v=JSON.parse(localStorage.getItem(SK)||'{}');if(v&&typeof v==='object')Object.assign(S,v)}catch(e){}
 if(!S.kc||typeof S.kc!=='object')S.kc={ac:true,dc:true,hp:true};
 ['fav','rts'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
+['loss','al'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});
+for(const k in LD)if(!Array.isArray(S.loss[k])||S.loss[k].length!==5)S.loss[k]=LD[k].slice();
 const sv=()=>{S.fav=[...FAV];S.ops=OPS?[...OPS]:null;try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 const key=r=>r[0]+'|'+r[1]+'|'+r[2];
 let FAV=new Set(S.fav),OPS=Array.isArray(S.ops)?new Set(S.ops):null,ME=null,H=null,H0='',KM=new Map(),fitNx=false,meL=null,GB=null;
@@ -818,14 +832,18 @@ const isDC=c=>DCS.has(c.f)||c.f==='DC'||(c.f!=='T2'&&c.f!=='AC'&&c.kw>22);
 const cls=c=>!c.kw&&!DCS.has(c.f)?null:!isDC(c)?'ac':c.kw>=150?'hp':'dc';
 const serve=(c,V)=>!V.pl||c.f==='AC'||c.f==='DC'||V.pl.includes(c.f);
 // simula a carga de sa% a sb% com a curva do carro limitada pela potencia do conector
-function sim(c,V){
-  if(c.p==null)return null;
-  const a=Math.max(0,Math.min(99,S.sa)),b=Math.max(a+1,Math.min(100,S.sb)),dc=isDC(c),loss=dc?1.05:1.10;
-  let h=0,E=0;
-  for(let s=a;s<b;s+=1){const ds=Math.min(1,b-s),e=V.kwh*ds/100,pc=dc?curva(V.dc,s+ds/2):V.ac,pw=Math.max(1,Math.min(pc,c.kw||(dc?50:11)));h+=e*loss/pw;E+=e*loss}
-  const en=E*c.p,tm=c.mn*h*60;
+const lossP=(ck,dc,pw)=>{const l=S.loss[ck]||LD.ford;return (dc?(pw<=50?l[3]:l[4]):(pw<=3.7?l[0]:pw<=11?l[1]:l[2]))/100};
+// energia tirada da rede (com perdas, que dependem da velocidade) e horas, de a% a b%
+function carga(ck,dc,kwMax,a,b){const V=XV[ck];let h=0,E=0;
+  for(let s=a;s<b;s+=1){const ds=Math.min(1,b-s),e=V.kwh*ds/100,pc=dc?curva(V.dc,s+ds/2):V.ac,pw=Math.max(1,Math.min(pc,kwMax||(dc?50:11))),ei=e*(1+lossP(ck,dc,pw));h+=ei/pw;E+=ei}
+  return {E,h}}
+function sim(c,V,a,b,ck){
+  if(c.p==null)return null;ck=ck||carK();
+  if(a==null){a=Math.max(0,Math.min(99,S.sa));b=Math.max(a+1,Math.min(100,S.sb))}
+  const {E,h}=carga(ck,isDC(c),c.kw,a,b),en=E*c.p,tm=c.mn*h*60;
   return {kwh:E,h,en,fee:c.fee,tm,tot:en+c.fee+tm,kw:E/h};
 }
+const casa=(ck,a,b)=>{const {E,h}=carga(ck,false,S.hk,a,b);return {kwh:E,h,tot:E*S.hp}};
 function melhor(r){const V=XV[carK()];let best=null;
   conns(r).forEach((c,j)=>{if(!serve(c,V))return;const s=sim(c,V);if(s&&(!best||s.tot<best.s.tot-1e-9||(Math.abs(s.tot-best.s.tot)<1e-9&&s.h<best.s.h)))best={c,s,j}});return best}
 let CT='',CC=[];
@@ -841,7 +859,7 @@ const cmp=(x,y)=>{if(S.ord==='d'&&ME)return dist(x[0])-dist(y[0]);if(S.ord==='c'
 const fk=v=>v<1?Math.round(v*1000)+' m':v.toLocaleString('pt-PT',{maximumFractionDigits:v<10?1:0})+' km';
 const fmin=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
 const li=(r,i)=>{const o=[];if(S.ord==='c'){const b=custo(r,i);o.push(b?'≈ '+eur(b.s.tot):'sem custo')}if(ME)o.push('📍 '+fk(dist(r)));return o.length?'<small class="xli">'+o.join(' · ')+'</small>':''};
-const star=r=>FAV.has(key(r))?'<span class="xst" title="Favorito">★</span>':'';
+const star=r=>(FAV.has(key(r))?'<span class="xst" title="Favorito">★</span>':'')+(r[16]==='O'||(r[15]!=null&&anom(r))?'<span class="xwr" title="Fora de serviço ou preço fora do normal">⚠️</span>':'');
 // ---- histórico de preço (historico.csv): degraus com o preço mais baixo de tabela
 const pf=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.'));
 const csvl=l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===';'){o.push(c);c=''}else c+=ch}o.push(c);return o};
@@ -885,13 +903,15 @@ function custoHtml(r,sel){
       `<b>${!ok?'não serve':s?'≈ '+eur(s.tot):'—'}</b></label>`});
   h+='</div>';
   const c=cs[sel],s=c&&serve(c,V)?sim(c,V):null;
-  if(s)h+=`<div class="xcd">${esc(c.f)} ${c.kw?c.kw+' kW':''}: ~${s.kwh.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh pagos (com perdas), ~${fmin(s.h)} a ~${Math.round(s.kw)} kW de média · energia ${eur(s.en)}${s.fee?' + ativação '+eur(s.fee):''}${s.tm?' + tempo '+eur(s.tm):''} = <b>${eur(s.tot)}</b></div>`;
+  if(s){h+=`<div class="xcd">${esc(c.f)} ${c.kw?c.kw+' kW':''}: ~${s.kwh.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh pagos (com perdas), ~${fmin(s.h)} a ~${Math.round(s.kw)} kW de média · energia ${eur(s.en)}${s.fee?' + ativação '+eur(s.fee):''}${s.tm?' + tempo '+eur(s.tm):''} = <b>${eur(s.tot)}</b></div>`;
+    const a=Math.max(0,Math.min(99,S.sa)),cs_=casa(carK(),a,Math.max(a+1,Math.min(100,S.sb))),df=s.tot-cs_.tot;
+    h+=`<div class="xcd xcasa">🏠 Em casa (${eur(S.hp,3)}/kWh, ${String(S.hk).replace('.',',')} kW): ≈ ${eur(cs_.tot)} · <b class="${df>0.005?'xmais':'xmenos'}">${Math.abs(df)<0.005?'custa o mesmo':df>0?'aqui pagas mais '+eur(df):'aqui poupas '+eur(-df)}</b></div>`}
   if(cs[0]&&cs[0].ap)h+='<div class="xcd"><small>Fichas e preços por conector aparecem depois da próxima recolha diária; por agora a estimativa usa o preço mais baixo e a potência do posto.</small></div>';
   return h+'</div>';
 }
 function pop(r){
   const f=FAV.has(key(r)),d=dist(r);
-  return `<div class="xp">${custoHtml(r)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
+  return `<div class="xp">${aviso(r)}${custoHtml(r)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
     `<button type="button" class="xfb" data-k="${esc(key(r))}" aria-pressed="${f}">${f?'★ Nos favoritos (tocar para tirar)':'☆ Guardar nos favoritos'}</button></div>`;
 }
 // ---- localizacao
@@ -930,8 +950,9 @@ function init(){
   const kc={ac:0,dc:0,hp:0};P.forEach(r=>{const s=new Set(conns(r).map(cls));for(const k in kc)if(s.has(k))kc[k]++});
   document.querySelectorAll('.xkc').forEach(b=>{b.innerHTML=esc(CL[b.dataset.k])+' <small>'+kc[b.dataset.k].toLocaleString('pt-PT')+'</small>'});
   kSync();favSync();opFill();rtFill();
+  $('xpm').value=S.pm;$('xtv').value=S.tv;
   $('xord').value=S.ord==='d'?'p':S.ord;if(S.ord==='d')S.ord='p';
-  $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;
+  $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;cfgFill();alFill();
   const GC=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','xgeo');b.type='button';b.title='Mostrar onde estou e ordenar pelos postos mais perto';b.setAttribute('aria-label','Mostrar onde estou');b.innerHTML='<span>◎</span>';L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>locate(true));GB=b;return b}});
   new GC().addTo(map);
   fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
@@ -952,8 +973,20 @@ $('xfav').addEventListener('click',()=>{S.fo=!S.fo;favSync();sv();st.shown=60;re
 $('xord').addEventListener('change',e=>{S.ord=e.target.value;sv();if(S.ord==='d'&&!ME){locate(false);return}st.shown=60;render()});
 const cfg=()=>{S.car=$('xcar').value;S.sa=Math.max(0,Math.min(99,parseInt($('xsa').value)||0));S.sb=Math.max(S.sa+1,Math.min(100,parseInt($('xsb').value)||80));sv();if(S.ord==='c'){st.shown=60;render()}else list()};
 ['xcar','xsa','xsb'].forEach(k=>$(k).addEventListener('change',cfg));
+$('xcar').addEventListener('change',cfgFill);
+['xhp','xhk'].forEach(k=>$(k).addEventListener('change',cfgRead));$('xll').addEventListener('change',cfgRead);
+$('xlr').addEventListener('click',()=>{const ck=$('xcar').value;S.loss[ck]=LD[ck].slice();S.hp=0.15;S.hk=7.4;cfgFill();cfgRead()});
+document.addEventListener('click',e=>{const d=$('xcfp');if(d&&d.open&&!d.contains(e.target))d.open=false});
+$('xpm').addEventListener('change',e=>{S.pm=e.target.value;sv()});
+$('xtv').addEventListener('change',e=>{S.tv=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);sv()});
+$('xall').addEventListener('change',e=>{const i=e.target,k=i.dataset.ak;if(!k)return;const a=S.al[k]||(S.al[k]={});
+  if(i.dataset.f==='l'){const v=parseFloat(String(i.value).replace(',','.'));a.l=isNaN(v)?null:v}else a.o=i.checked;sv()});
+$('xalc').addEventListener('click',async()=>{const t=alCsv();try{await navigator.clipboard.writeText(t);$('xalm').textContent='Copiado. Agora cola no alertas.csv do GitHub.'}
+  catch(e){$('xalt').hidden=false;$('xalt').value=t;$('xalt').select();$('xalm').textContent='Seleciona o texto abaixo e copia-o.'}});
+$('xal').addEventListener('toggle',()=>{if($('xal').open)alFill()});
+$('xinst').addEventListener('click',instalar);
 document.addEventListener('click',e=>{const b=e.target.closest('.xfb');if(!b)return;const k=b.dataset.k;if(FAV.has(k))FAV.delete(k);else FAV.add(k);const f=FAV.has(k);
-  b.setAttribute('aria-pressed',f);b.textContent=f?'★ Nos favoritos (tocar para tirar)':'☆ Guardar nos favoritos';sv();favSync();if(S.fo)render();else list()});
+  b.setAttribute('aria-pressed',f);b.textContent=f?'★ Nos favoritos (tocar para tirar)':'☆ Guardar nos favoritos';sv();favSync();alFill();if(S.fo)render();else list()});
 document.addEventListener('change',e=>{const i=e.target;if(i.type!=='radio'||!i.closest('.xc'))return;const box=i.closest('.xc'),r=KM.get(box.dataset.k);if(!r)return;
   const tmp=document.createElement('div');tmp.innerHTML=custoHtml(r,+i.value);box.replaceWith(tmp.firstChild)});
 $('xrsv').addEventListener('click',()=>{const ro=$('ro').value.trim(),rd=$('rd').value.trim();
@@ -968,7 +1001,71 @@ $('xrs').addEventListener('change',e=>{const v=e.target.value;if(v===''){$('xrdl
   Object.entries(r.cfg||{}).forEach(([k,x])=>{if($(k)&&x!=null&&x!=='')$(k).value=x});
   {const c=CAR[$('rcar').value];['rb0','rbm','rbc','rcs'].forEach(k=>$(k).disabled=!c)}RT.dv=+$('rdv').value;$('xrdl').hidden=false;rota()});
 $('xrdl').addEventListener('click',()=>{const v=$('xrs').value;if(v==='')return;S.rts.splice(+v,1);sv();rtFill();msg('Rota apagada.')});
-return {opOk,kwOk,favOk,cmp,li,star,pop,init,fit:()=>{const f=fitNx;fitNx=false;return f}};
+// ---- casa e perdas (editáveis por carro)
+function cfgFill(){const ck=$('xcar').value||carK();$('xhp').value=S.hp;$('xhk').value=S.hk;$('xlcn').textContent=XV[ck].n;
+  $('xll').innerHTML=LB.map((t,k)=>`<label>${t} <input type="number" min="0" max="40" step="0.5" data-l="${k}" value="${S.loss[ck][k]}" inputmode="decimal"> %</label>`).join('')}
+function cfgRead(){const ck=$('xcar').value||carK(),n=(v,d)=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?d:x};
+  S.hp=Math.max(0,Math.min(2,n($('xhp').value,0.15)));S.hk=Math.max(1,Math.min(22,n($('xhk').value,7.4)));
+  $('xll').querySelectorAll('input').forEach(i=>{S.loss[ck][+i.dataset.l]=Math.max(0,Math.min(40,n(i.value,LD.ford[+i.dataset.l])))});
+  CT='';sv();if(S.ord==='c'){st.shown=60;render()}else list()}
+// ---- preço fora do normal: muito acima do habitual do operador, ou subida grande desde a recolha anterior
+let MED=null;
+function medianas(){MED=new Map();const g=new Map();P.forEach(r=>{if(r[7]!=null&&r[7]>0){if(!g.has(r[4]))g.set(r[4],[]);g.get(r[4]).push(r[7])}});
+  g.forEach((v,k)=>{if(v.length>=5){v.sort((a,b)=>a-b);MED.set(k,v[v.length>>1])}})}
+function anom(r){if(!MED)medianas();const p=r[7];if(p==null)return '';
+  const a=r[15];if(typeof a==='number'&&a>0&&p>=a*1.25&&p-a>=0.05)return `subiu ${Math.round((p/a-1)*100)} % desde a recolha anterior (era ${eur(a)})`;
+  const m=MED.get(r[4]);if(m&&p>=m*1.5&&p-m>=0.15)return `${Math.round((p/m-1)*100)} % acima do habitual da ${r[4]} (${eur(m)}/kWh)`;return ''}
+const aviso=r=>{const o=[],x=anom(r);if(r[16]==='O')o.push('⚠️ Posto fora de serviço na última leitura');if(x)o.push('⚠️ Preço fora do normal: '+x);return o.length?`<div class="xav">${o.map(esc).join('<br>')}</div>`:''};
+// ---- planeador: paragens que dão o custo total mais baixo (energia + ativação + minutos + valor do tempo − energia que sobra à chegada, a preço de casa)
+function pick(total,first,au){
+  if(S.pm!=='c')return null;const ck=$('rcar').value,V=XV[ck];if(!V)return null;
+  const b0=Math.min(100,Math.max(1,num('rb0',80))),bm=Math.min(60,Math.max(0,num('rbm',10))),bc=Math.min(100,Math.max(bm+10,num('rbc',80)));
+  const kp=au/(bc-bm),tv=Math.max(0,S.tv||0),mc=Math.min(15,(bc-bm)/2);// mc: carregar pelo menos isto em cada paragem
+  const C=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&RT.off[i]<=RT.dv).map(([r,i])=>{
+    const cs=conns(r).filter(c=>serve(c,V)&&c.p!=null).map(c=>{const dc=isDC(c),E=new Float64Array(101),H=new Float64Array(101);
+      for(let s=0;s<100;s++){const x=carga(ck,dc,c.kw,s,s+1);E[s+1]=E[s]+x.E;H[s+1]=H[s]+x.h}return {c,E,H}});
+    return {r,i,km:RT.at[i],off:RT.off[i],cs}}).filter(x=>x.cs.length).sort((a,b)=>a.km-b.km);
+  const at=(A,s)=>{const k=Math.max(0,Math.min(99,Math.floor(s)));return A[k]+(A[k+1]-A[k])*(Math.max(0,Math.min(100,s))-k)};
+  const custoEm=(x,soc)=>{let b=null;for(const q of x.cs){const e=at(q.E,bc)-at(q.E,soc),h=at(q.H,bc)-at(q.H,soc),v=q.c.p*e+q.c.fee+(q.c.mn*60+tv)*h+tv*(2*x.off/50+1/6);if(!b||v<b.v)b={v,q,e,h}}return b};
+  const sobra=soc=>soc/100*V.kwh*S.hp;
+  const N=C.length,best=new Float64Array(N).fill(Infinity),prv=new Int32Array(N).fill(-2),cho=new Array(N);
+  for(let j=0;j<N;j++){const x=C[j];
+    {const soc=b0-(x.km+x.off)/kp;if(soc>=bm&&soc<=bc-mc){const b=custoEm(x,soc);if(b.v<best[j]){best[j]=b.v;prv[j]=-1;cho[j]=b}}}
+    for(let i=j-1;i>=0;i--){const y=C[i];if(x.km-y.km>au)break;if(best[i]===Infinity)continue;const soc=bc-(x.km-y.km+y.off+x.off)/kp;
+      if(soc<bm||soc>bc-mc)continue;const b=custoEm(x,soc),v=best[i]+b.v;if(v<best[j]){best[j]=v;prv[j]=i;cho[j]=b}}}
+  let fim=-3,fv=Infinity;
+  if(total<=first){fim=-1;fv=-sobra(b0-total/kp)}
+  for(let i=0;i<N;i++){if(best[i]===Infinity)continue;const soc=bc-(total-C[i].km+C[i].off)/kp;if(soc<bm)continue;const v=best[i]-sobra(soc);if(v<fv-1e-9){fv=v;fim=i}}
+  if(fim===-3){let far=0;for(let i=0;i<N;i++)if(best[i]<Infinity)far=Math.max(far,C[i].km);const pos=far||0;return {stops:[],gap:[pos,pos+(far?au:first)]}}
+  const stops=[];for(let k=fim;k>=0;k=prv[k]){const x=C[k];stops.unshift({r:x.r,i:x.i,km:x.km,off:x.off,sc:0,xc:cho[k]})}
+  return {stops,gap:null};
+}
+function rsum(stops){
+  const ck=$('rcar').value,V=XV[ck];if(!V||!stops.length)return '';
+  const bc=Math.min(100,Math.max(10,num('rbc',80)));let tot=0,cas=0,hh=0;const L_=[];
+  const tv=Math.max(0,S.tv||0);
+  stops.forEach((x,k)=>{const a=Math.max(0,Math.min(99,x.ch==null?20:x.ch));let b=null;
+    conns(x.r).forEach(c=>{if(!serve(c,V)||(x.xc&&(x.xc.q.c.f!==c.f||x.xc.q.c.kw!==c.kw||x.xc.q.c.p!==c.p||x.xc.q.c.fee!==c.fee)))return;const s=sim(c,V,a,bc,ck);if(s&&(!b||s.tot+tv*s.h<b.s.tot+tv*b.s.h))b={c,s}});
+    if(!b)return;tot+=b.s.tot;hh+=b.s.h;cas+=casa(ck,a,bc).tot;L_.push(`${k+1}: ${esc(b.c.f)} ${b.c.kw||''} kW, ${Math.round(a)}→${bc} %, ~${fmin(b.s.h)}, ≈ ${eur(b.s.tot)}`)});
+  if(!L_.length)return '';
+  const df=tot-cas;
+  return `<div class="xrs2"><b>💶 Custo estimado das paragens: ≈ ${eur(tot)}</b> · ~${fmin(hh)} a carregar · em casa a mesma energia custaria ${eur(cas)} (${df>=0?'pagas mais '+eur(df):'poupas '+eur(-df)})${S.pm==='c'?' · paragens escolhidas pelo custo total':''}<br><small>${L_.join(' · ')}</small></div>`;
+}
+// ---- alertas dos favoritos (ficheiro alertas.csv no GitHub; o aviso vai pela ntfy)
+function alFill(){const ks=[...FAV].filter(k=>KM.has(k));$('xals').textContent=ks.length?`· ${ks.length} favoritos`:'· sem favoritos';
+  $('xall').innerHTML=ks.length?'<table><thead><tr><th>Posto</th><th>Agora</th><th>Avisar abaixo de (€/kWh)</th><th>Se avariar</th></tr></thead><tbody>'+ks.map(k=>{const r=KM.get(k),a=S.al[k]||{};
+    return `<tr><td><b>${esc(r[0])}</b><br><small>${esc(r[3])} · ${esc(r[4])}</small></td><td>${r[7]==null?'—':eur(r[7])}${r[16]==='O'?' ⚠️':''}</td><td><input type="number" min="0" max="1" step="0.01" inputmode="decimal" data-ak="${esc(k)}" data-f="l" value="${a.l??''}" placeholder="—"></td><td><input type="checkbox" data-ak="${esc(k)}" data-f="o" ${a.o===false?'':'checked'}></td></tr>`}).join('')+'</tbody></table>'
+    :'<p>Ainda não tens favoritos. Abre um posto no mapa e toca em ☆ Guardar nos favoritos.</p>'}
+function alCsv(){const q=v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
+  return 'nome;morada;codigo_postal;limite;avariado\n'+[...FAV].filter(k=>KM.has(k)).map(k=>{const r=KM.get(k),a=S.al[k]||{};return [r[0],r[1],r[2],a.l==null||a.l===''?'':String(a.l).replace('.',','),a.o===false?'0':'1'].map(q).join(';')}).join('\n')+'\n'}
+// ---- app instalável
+let BIP=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;const b=$('xinst');if(b)b.hidden=false});
+function instalar(){if(BIP){BIP.prompt();BIP.userChoice.finally(()=>{BIP=null;$('xinst').hidden=true});return}
+  toast(/iphone|ipad/i.test(navigator.userAgent)?'No iPhone: Safari > Partilhar > Adicionar ao ecrã principal.':'Usa o menu do browser > Instalar app (ou Adicionar ao ecrã principal).')}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('offline',()=>toast('Sem rede: estás a ver a última versão guardada. Os favoritos (★) continuam disponíveis.'));
+return {opOk,kwOk,favOk,cmp,li,star,pop,init,pick,rsum,fit:()=>{const f=fitNx;fitNx=false;return f}};
 })();
 /*/xt*/
 """
@@ -981,6 +1078,8 @@ X_HOOKS = [
     ('<div class="lv" data-p=', '${X.pop(r)}<div class="lv" data-p='),
     ("(st.loc||st.op)", "(st.loc||st.op||X.fit())"),
     ("  sync();render();\n  const dk=", "  X.init();/*xh*/sync();render();\n  const dk="),
+    ("function pickStops(total,first,au){", "function pickStops(total,first,au){const xp=X.pick(total,first,au);if(xp)return xp;"),
+    ("    if(fail)h+='<div class=\"err\">", "    h+=X.rsum(stops);\n    if(fail)h+='<div class=\"err\">"),
 ]
 
 
@@ -993,17 +1092,21 @@ def aplicar_extras_ui(html):
     s = re.sub(r"<!--xf-->.*?<!--/xf-->\n?", "", s, flags=re.S)
     s = re.sub(r"<!--xr-->.*?<!--/xr-->", "", s, flags=re.S)
     s = re.sub(r"<!--xn-->.*?<!--/xn-->", "", s, flags=re.S)
+    s = re.sub(r"<!--xal-->.*?<!--/xal-->\n?", "", s, flags=re.S)
+    s = re.sub(r"<!--xpwa-->.*?<!--/xpwa-->", "", s, flags=re.S)
     s = re.sub(r'<style id="xcss">.*?</style>', "", s, flags=re.S)
     s = re.sub(r"/\*xt\*/.*?/\*/xt\*/\n?", "", s, flags=re.S)
     try:
-        if "/*xh*/" not in s:
-            for a, b in X_HOOKS:
-                if s.count(a) != 1:
-                    raise ValueError(a)
-                s = s.replace(a, b)
+        for a, b in X_HOOKS:  # cada gancho entra uma so vez
+            if b in s:
+                continue
+            if s.count(a) != 1:
+                raise ValueError(a)
+            s = s.replace(a, b)
         for a, b in (('<label class="ck"><input type="checkbox" id="na">', X_HTML_F + '<label class="ck"><input type="checkbox" id="na">'),
                      ('<button type="button" id="rcl" class="cl">Limpar</button>', '<button type="button" id="rcl" class="cl">Limpar</button>' + X_HTML_R),
-                     ("</head>", X_CSS + "</head>"),
+                     ("</head>", X_CSS + X_PWA + "</head>"),
+                     ('<div class="wrap">', X_ALERTAS + '<div class="wrap">'),
                      ("// ---------- Rotas ----------", X_JS + "// ---------- Rotas ----------")):
             if s.count(a) != 1:
                 raise ValueError(a)
@@ -1014,6 +1117,167 @@ def aplicar_extras_ui(html):
     if s.count("Os preços na Electroverse mudam:") == 1:
         s = s.replace("Os preços na Electroverse mudam:", X_NOTA + "Os preços na Electroverse mudam:")
     return s
+
+
+def _ntfy(titulo, linhas, prioridade=3, tags=("electric_plug",), clique=None):
+    """Envia uma mensagem para a app ntfy (variavel NTFY_TOPIC). Devolve False se nao houver topico."""
+    topico = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topico:
+        print("Aviso: NTFY_TOPIC nao definido, nada enviado.")
+        return False
+    corpo = {"topic": topico, "title": titulo, "message": "\n".join(linhas) or "Ver no site.",
+             "tags": list(tags), "priority": prioridade, "click": clique or SITE_URL}
+    email = os.environ.get("NTFY_EMAIL", "").strip()
+    if email:
+        corpo["email"] = email
+    servidor = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
+    req = urllib.request.Request(servidor + "/", data=json.dumps(corpo).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        print(f"Aviso enviado ({resp.status}): {titulo}")
+    return True
+
+
+def ler_alertas():
+    """alertas.csv (na pasta do script, copiado do site): nome;morada;codigo_postal;limite;avariado."""
+    fich = os.path.join(AQUI, "alertas.csv")
+    if not os.path.exists(fich):
+        return {}
+    out = {}
+    with open(fich, encoding="utf-8-sig", newline="") as f:
+        for r in csv.reader(f, delimiter=";"):
+            if len(r) < 3 or r[0] == "nome":
+                continue
+            lim = None
+            try:
+                lim = float(r[3].replace(",", ".")) if len(r) > 3 and r[3].strip() else None
+            except ValueError:
+                pass
+            out[(r[0], r[1], r[2])] = {"limite": lim, "avariado": not (len(r) > 4 and r[4].strip() == "0")}
+    return out
+
+
+def _pts(fich):
+    html = open(fich, encoding="utf-8").read()
+    i = html.find("const PTS="); j = html.find("];</script>", i) + 1
+    return json.loads(html[i + len("const PTS="):j].replace("<\\/", "</"))
+
+
+def avisar_favoritos(L_hoje, site=None):
+    """Avisos dos favoritos com mudanca de preco hoje: abaixo do limite, acima do limite, subida grande."""
+    al = ler_alertas()
+    if not al:
+        return
+    if site:  # comparar diretamente com a versao do site antes da recolha de hoje (apanha todos os precos)
+        bak = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(site))), f"site_antes_{time.strftime('%Y-%m-%d')}.html")
+        if os.path.exists(bak) and os.path.exists(site):
+            try:
+                velho = {(x[0], x[1], x[2]): x[7] for x in _pts(bak)}
+                fmt = lambda v: "" if v is None else f"{v:.2f}".replace(".", ",")
+                L_hoje = [["", "preco", x[0], x[1], x[2], x[4], x[3], fmt(velho.get((x[0], x[1], x[2]))), fmt(x[7]), ""]
+                          for x in _pts(site) if (x[0], x[1], x[2]) in al and (x[0], x[1], x[2]) in velho]
+            except Exception as e:
+                print(f"  aviso: nao consegui comparar com {bak} ({e}); uso o historico.")
+    f = lambda v: float(v.replace(",", ".")) if v else None
+    e = lambda v: "sem preço" if v is None else f"{v:.2f}".replace(".", ",") + " €"
+    linhas, urg = [], False
+    for r in L_hoje:
+        a = al.get((r[2], r[3], r[4]))
+        if not a:
+            continue
+        antes, dep = f(r[7]), f(r[8])
+        lim, nome = a["limite"], f"{r[2][:32]} ({r[6]})"
+        if lim is not None and dep is not None and dep < lim and (antes is None or antes >= lim):
+            linhas.append(f"✅ {nome}: {e(antes)} → {e(dep)}, abaixo do teu limite de {e(lim)}"); urg = True
+        elif lim is not None and antes is not None and antes < lim and (dep is None or dep >= lim):
+            linhas.append(f"⬆️ {nome}: {e(antes)} → {e(dep)}, deixou de estar abaixo de {e(lim)}")
+        elif antes and dep is not None and dep >= antes * 1.25 and dep - antes >= 0.05:
+            linhas.append(f"⚠️ {nome}: subiu {round((dep / antes - 1) * 100)} % ({e(antes)} → {e(dep)})")
+        elif antes is not None and dep is not None and abs(dep - antes) >= 0.005:
+            linhas.append(f"{'⬇️' if dep < antes else '⬆️'} {nome}: {e(antes)} → {e(dep)}")
+    if linhas:
+        _ntfy(f"⭐ Favoritos: {len(linhas)} {'mudança' if len(linhas) == 1 else 'mudanças'} de preço", linhas,
+              prioridade=5 if urg else 4, tags=("star",))
+
+
+def avisar_estado(P, antes):
+    """Favoritos (alertas.csv) que ficaram fora de servico ou voltaram a funcionar desde a leitura anterior."""
+    al = ler_alertas()
+    if not al or not os.environ.get("NTFY_TOPIC", "").strip():
+        return
+    linhas = []
+    for x, est0 in zip(P, antes):
+        a = al.get((x[0], x[1], x[2]))
+        if not a or not a["avariado"]:
+            continue
+        est = x[16] if len(x) > 16 else None
+        if est == "O" and est0 != "O":
+            linhas.append(f"⚠️ {x[0][:32]} ({x[3]}): fora de serviço")
+        elif est0 == "O" and est in ("A", "C"):
+            linhas.append(f"✅ {x[0][:32]} ({x[3]}): voltou a funcionar")
+    if linhas:
+        try:
+            _ntfy("⭐ Favoritos: estado dos postos", linhas, prioridade=4, tags=("warning",))
+        except Exception as e:
+            print(f"Aviso de estado nao enviado: {e}")
+
+
+PWA_MANIFEST = {
+    "name": "Carregadores Electroverse", "short_name": "Carregadores", "lang": "pt-PT",
+    "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1f6feb",
+    "description": "Preços, estado e rotas dos carregadores da Electroverse",
+    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+              {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
+}
+PWA_SW = """// Guarda a pagina para abrir sem rede (os favoritos e os precos da ultima versao). Gerado por atualizar_pt_es.py
+const C='ev-v1';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png']).catch(()=>{})))});
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
+  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/estado'))return;
+  e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r})
+    .catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):undefined)).then(r=>r||Response.error())))});
+"""
+
+
+def _png(n):
+    """Icone: quadrado azul com um raio branco (sem bibliotecas externas)."""
+    import zlib
+    raio = [(0.56, 0.12), (0.26, 0.56), (0.47, 0.56), (0.40, 0.88), (0.74, 0.42), (0.53, 0.42), (0.62, 0.12)]
+    def dentro(x, y):
+        c, j = False, len(raio) - 1
+        for i in range(len(raio)):
+            xi, yi = raio[i]; xj, yj = raio[j]
+            if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+                c = not c
+            j = i
+        return c
+    linhas = bytearray()
+    for py in range(n):
+        linhas.append(0)
+        for px in range(n):
+            x, y = (px + 0.5) / n, (py + 0.5) / n
+            linhas += b"\xff\xff\xff" if dentro(x, y) else b"\x1f\x6f\xeb"
+    ch = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 2, 0, 0, 0)) +
+            ch(b"IDAT", zlib.compress(bytes(linhas), 9)) + ch(b"IEND", b""))
+
+
+def escrever_pwa(site):
+    """Ficheiros para instalar o site como app (manifest, service worker, icones), ao lado do index.html."""
+    pasta = os.path.dirname(os.path.abspath(site))
+    try:
+        with open(os.path.join(pasta, "manifest.webmanifest"), "w", encoding="utf-8") as f:
+            json.dump(PWA_MANIFEST, f, ensure_ascii=False, indent=1)
+        with open(os.path.join(pasta, "sw.js"), "w", encoding="utf-8") as f:
+            f.write(PWA_SW)
+        for n in (192, 512):
+            p = os.path.join(pasta, f"icon-{n}.png")
+            if not os.path.exists(p):
+                with open(p, "wb") as f:
+                    f.write(_png(n))
+    except OSError as e:
+        print(f"  aviso: ficheiros da app nao escritos ({e})")
 
 
 def avisar(site):
@@ -1031,6 +1295,10 @@ def avisar(site):
         L = [r for r in csv.reader(f, delimiter=";") if r and r[0] != "data"]
     dia = time.strftime("%Y-%m-%d")
     L = [r for r in L if r[0] == dia]
+    try:
+        avisar_favoritos(L, site)
+    except Exception as e:
+        print(f"Aviso dos favoritos nao enviado: {e}")
     if not L:
         print(f"Aviso: sem mudancas em {dia}, nada enviado.")
         return
@@ -1110,6 +1378,7 @@ def main():
         m = re.search(r'<meta name="ev-paises" content="([^"]*)">', html)
         pa = m.group(1).split(",") if m else ["PRT"]
         print(f"A ler o estado atual dos postos ({', '.join(pa)})...", flush=True)
+        antes = [x[16] if len(x) > 16 else None for x in P]
         n, tot = estados_no_pts(P, pa)
         from collections import Counter
         c = Counter(x[16] for x in P)
@@ -1119,7 +1388,9 @@ def main():
         html = html[:i] + "const PTS=" + pts + html[j:]
         html = garantir_estado_ui(html, time.strftime("%d/%m %H:%M"))
         open(a.site, "w", encoding="utf-8").write(html)
+        escrever_pwa(a.site)
         print(f"Site atualizado: {a.site}")
+        avisar_estado(P, antes)
         rows = None
     elif a.csv:
         rows = ler_csv(a.csv)
@@ -1193,6 +1464,7 @@ def refazer_site(a, rows, paises, stamp):
     if not os.path.exists(bak):  # copia fora da pasta site (para nao ser publicada)
         shutil.copyfile(a.site, bak)
     open(a.site, "w", encoding="utf-8").write(novo)
+    escrever_pwa(a.site)
     dia_iso = time.strftime("%Y-%m-%d")
     gravar_historico(P, [os.path.dirname(os.path.abspath(a.site)), os.path.join(AQUI, "cf", "site")], dia_iso)
     print(f"Site atualizado: {a.site} ({len(P)} postos; {nmud} mudaram desde {prev}; {morad} moradas cortadas repostas).")
