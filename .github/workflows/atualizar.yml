@@ -89,6 +89,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
+          SYNC_CODE: ${{ secrets.SYNC_CODE }}
         run: python atualizar_pt_es.py --avisar --site cf/site/index.html
 
   estado:
@@ -104,12 +105,13 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}   # aviso se um favorito (alertas.csv) avariar ou voltar a funcionar
           NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
+          SYNC_CODE: ${{ secrets.SYNC_CODE }}     # codigo pessoal do "Guardar no site" (favoritos e limites)
         run: python atualizar_pt_es.py --so-estado --site cf/site/index.html
       - name: Guardar o site atualizado no repositorio
         run: |
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
-          git add cf/site/index.html cf/site/historico.csv
+          git add cf/site/index.html cf/site/historico.csv cf/site/ocupacao.json
           git commit -m "Estado atualizado $(date -u +%Y-%m-%d_%H:%M)" || echo "Sem alteracoes"
           git pull --rebase origin main
           git push
