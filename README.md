@@ -31,3 +31,19 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 - **Favoritos e rotas guardadas:** ficam guardados no browser (☆ no posto; ☆ Guardar rota na secção das rotas).
 - **Localização:** botão ◎ no mapa; ordena a lista pelos postos mais perto.
 - As fichas e os preços por conector só aparecem depois da primeira recolha completa de preços com esta versão do script.
+
+## Planeador, casa, alertas e app (21/12, fase 2)
+
+- **⚙️ Casa e perdas:** preço da eletricidade em casa, potência do carregador de casa e perdas por velocidade de carga (por carro, editáveis). Cada posto mostra quanto pagas a mais ou poupas em relação a carregar em casa.
+- **Rotas, "Paragens: Mais barato no total":** escolhe as paragens com o custo total mais baixo (energia, ativação, minutos e o valor do teu tempo em €/h, descontando a energia que sobra à chegada a preço de casa). Mostra o custo de cada paragem.
+- **⭐ Alertas dos favoritos:** escolhe um limite por favorito e copia o `alertas.csv` para a raiz do repositório. Depois da recolha diária chega um aviso ntfy quando um favorito desce abaixo do limite, sobe acima dele ou sobe muito (25 % ou mais). Na atualização do estado (de 3 em 3 horas) chega um aviso quando um favorito fica fora de serviço ou volta a funcionar.
+- **⚠️ Avisos no mapa:** postos fora de serviço e preços fora do normal (50 % acima do habitual do operador, ou 25 % de subida desde a recolha anterior).
+- **📲 App:** o script escreve `manifest.webmanifest`, `sw.js` e os ícones ao lado do `index.html`; o site pode ser instalado no telemóvel e abre sem rede com a última versão (favoritos incluídos).
+
+## Ao vivo, registo, modo carro e dados no site (21/12, fase 3)
+
+- **Ao vivo por ficha:** no posto, "Agora" mostra cada ficha (CCS 120 kW: 1 livre, 1 a carregar…). Precisa da nova `cf/functions/estado.js`.
+- **⏰ Quando costuma estar livre / melhor hora:** a atualização do estado (de 3 em 3 horas) junta uma leitura por posto em `cf/site/ocupacao.json` (dias úteis e fim de semana, janelas de 3 horas). O posto mostra a tabela e a melhor janela. O preço é recolhido uma vez por dia e não muda com a hora.
+- **📒 Os meus carregamentos:** botão 🔌 Registar carregamento em cada posto (já preenchido com a estimativa) e registo de carregamentos em casa. Resumo por mês: kWh, pago, média €/kWh e poupança face à mesma energia em casa. Exportar/importar CSV.
+- **🚗 Modo carro:** ecrã grande com os 3 postos mais baratos perto (custo do carregamento com os filtros do mapa), estado ao vivo e botão Navegar. Mantém o ecrã ligado.
+- **☁️ Guardar no site:** favoritos, alertas, carregamentos, rotas e definições ficam no Cloudflare (KV), ligados a um código pessoal; o mesmo código no PC e no telemóvel dá os mesmos dados. Precisa de um KV namespace ligado ao projeto Pages com o nome `DADOS` (Settings > Bindings) e da função `cf/functions/dados.js`. Com o segredo `SYNC_CODE` (o mesmo código) no GitHub, os avisos usam esses favoritos e limites e o `alertas.csv` deixa de ser preciso.
