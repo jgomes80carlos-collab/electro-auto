@@ -859,7 +859,7 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=(v,d=2)=>Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
 const COL={p:'#1f6feb',a:'#e09400',g:'#d6336c',c:'#7a8494',s:'#b9c0ca'},LAB={p:'Pago, abaixo de 0,20',a:'0 €/kWh com ativação',g:'Gratuito',c:'0,20 €/kWh ou mais',s:'Sem preço na Electroverse'};
-const ESD='21/12 14:47',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
+const ESD='21/12 14:48',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
 const colorOf=r=>{const k=catOf(r),e=ep(r);return (k==='c'&&e!=null&&e<0.40)?(e<0.30?'#2a9d8f':'#e9c46a'):COL[k]};
 const MXA=0.8,ORD={s:0,c:1,p:2,a:3,g:4,x:5};
 const st={cat:{p:true,a:true,g:true,c:true,s:false},mx:MXA,op:'',loc:'',kw:0,na:false,ch:false,es:0,sub:{pd:false,io:false},shown:60};
@@ -1000,8 +1000,13 @@ const DCS=new Set(['CCS','CHAdeMO','CCS1']);
 function conns(r){
   const d=1-disc(r);
   if(Array.isArray(r[17])&&r[17].length)return r[17].map(c=>({f:c[0]||'?',kw:+c[1]||0,p:c[2]==null?null:c[2]*d,fee:+c[3]||0,mn:+c[4]||0,n:c[5]||1}));
-  const pc=String(r[6]||'').split(';').map(Number).filter(v=>v>0),kw=pc.length?Math.max(...pc):(+r[5]||0);
-  return [{f:kw>22?'DC':'AC',kw,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1}];
+  // sem dados por conector: um conector por cada potência conhecida (as baratas ao preço mais baixo; a máxima, se não for barata, ao preço mais alto)
+  const pc=[...new Set(String(r[6]||'').split(';').map(Number).filter(v=>v>0))],mx=+r[5]||0,L_=[];
+  pc.sort((a,b)=>b-a).forEach(kw=>L_.push({f:kw>22?'DC':'AC',kw,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1}));
+  if(mx&&!pc.includes(mx))L_.unshift({f:mx>22?'DC':'AC',kw:mx,p:pc.length&&r[8]!=null?r[8]*d:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
+  if(!L_.length)L_.push({f:'AC',kw:0,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
+  if(mx>22&&!L_.some(c=>c.f==='AC'))L_.push({f:'AC',kw:22,p:r[8]!=null?r[8]*d:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1,su:1});
+  return L_;
 }
 const isDC=c=>DCS.has(c.f)||c.f==='DC'||(c.f!=='T2'&&c.f!=='AC'&&c.kw>22);
 const cls=c=>!c.kw&&!DCS.has(c.f)?null:!isDC(c)?'ac':c.kw>=150?'hp':'dc';
