@@ -609,6 +609,7 @@ def garantir_estado_ui(html, quando):
     html = html.replace("/.netlify/functions/estado?p=", "/estado?p=")  # Cloudflare Pages: funcao em functions/estado.js
     html = aplicar_assinaturas(html)
     html = aplicar_vias(html)
+    html = aplicar_mudancas_ui(html)
     return html
 
 
@@ -677,6 +678,120 @@ def estados_no_pts(P, paises):
     return n, len(ESTADOS)
 
 
+
+SITE_URL = "https://electro-estado-carregadores.pages.dev/"
+
+MUD_HTML = """<!--mud--><details class="rt" id="mud"><summary>🔔 Mudanças de preço <small id="muds"></small></summary>
+<div class="mudb"><label>Dia <select id="mudd" aria-label="Dia das mudanças"></select></label> <small>Comparado com a recolha anterior. Só entram postos que estão ou estavam abaixo de 0,36 €/kWh. Toca num posto para o ver no mapa.</small><div id="mudl"></div></div></details><!--/mud-->
+"""
+MUD_CSS = """<style id="mudcss">#mud summary{flex-wrap:wrap;padding:6px 16px;max-width:100%;box-sizing:border-box}#mud summary small{font-weight:400;opacity:.85}.mudb{margin-top:10px;font-size:14px;max-width:1100px}.mudb h4{margin:14px 0 4px;font-size:15px}.mudb ul{list-style:none;margin:0;padding:0;columns:2 320px;column-gap:28px}.mudb li{padding:6px 0;border-bottom:1px solid var(--line);break-inside:avoid;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.mudb li>:first-child{min-width:0;flex:1 1 200px}.mudb li button{all:unset;cursor:pointer;text-decoration:underline dotted}.mudb .mpr{white-space:nowrap;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.mudb .mb{color:#1a7f37}.mudb .mc{color:#cf222e}.mudb select{font:inherit;min-height:36px;margin-right:8px}.mudb p{color:var(--mute)}</style>"""
+MUD_JS = r"""/*mud*/
+const MUD={L:[],d:'',ix:null};
+const mpf=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.'));
+const mfd=d=>d.split('-').reverse().slice(0,2).join('/');
+const mcsv=l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===';'){o.push(c);c=''}else c+=ch}o.push(c);return o};
+function mudIdx(){if(MUD.ix)return MUD.ix;const m=new Map();P.forEach((r,i)=>m.set(r[0]+'|'+r[1]+'|'+r[2],i));if(P.length)MUD.ix=m;return m}
+function mudCls(c){const t=c[1],a=mpf(c[7]),d=mpf(c[8]);if(t==='novo')return 'n';if(t==='saiu')return 's';if(a==null&&d!=null)return 'n';if(d==null)return 's';return d<a-0.0001?'b':d>a+0.0001?'c':null}
+function mudRender(){
+  const rows=MUD.L.filter(c=>c[0]===MUD.d),G={b:[],c:[],n:[],s:[]};
+  rows.forEach(c=>{const k=mudCls(c);if(k)G[k].push(c)});
+  G.b.sort((x,y)=>mpf(x[8])-mpf(y[8]));G.c.sort((x,y)=>(mpf(y[8])-mpf(y[7]))-(mpf(x[8])-mpf(x[7])));G.n.sort((x,y)=>(mpf(x[8])??9)-(mpf(y[8])??9));
+  const ix=mudIdx(),k2=v=>v==null?'sem preço':eur(v);
+  const item=(c,g)=>{const i=ix.get(c[2]+'|'+c[3]+'|'+c[4]),a=mpf(c[7]),p=mpf(c[8]);
+    const pr=g==='n'?(c[1]==='novo'?'novo · ':'passou a ter preço · ')+k2(p):(g==='s'&&c[1]==='saiu')?'saiu do mapa'+(a!=null?' (era '+eur(a)+')':''):k2(a)+' → '+k2(p);
+    const nm='<b>'+esc(c[2])+'</b> · '+esc(c[6])+' · '+esc(c[5]);
+    return `<li>${i!=null?`<button data-mi="${i}">${nm}</button>`:`<span>${nm}</span>`}<span class="mpr ${g==='b'?'mb':g==='c'?'mc':''}">${pr}</span></li>`};
+  const sec=(g,t)=>G[g].length?`<h4>${t} (${G[g].length})</h4><ul>${G[g].map(c=>item(c,g)).join('')}</ul>`:'';
+  $('mudl').innerHTML=rows.length?sec('b','⬇️ Ficaram mais baratos')+sec('c','⬆️ Ficaram mais caros')+sec('n','🆕 Novos ou passaram a ter preço')+sec('s','➖ Saíram ou ficaram sem preço'):'<p>Sem mudanças neste dia.</p>';
+  return G;
+}
+fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
+  MUD.L=t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).filter(Boolean).map(mcsv);
+  const D=[...new Set(MUD.L.map(c=>c[0]))].sort().reverse();
+  if(!D.length){$('mud').hidden=true;return}
+  MUD.d=D[0];
+  $('mudd').innerHTML=D.map(d=>`<option value="${d}">${mfd(d)}</option>`).join('');
+  $('mudd').addEventListener('change',e=>{MUD.d=e.target.value;mudRender()});
+  const G=mudRender();
+  $('muds').textContent=`· ${mfd(D[0])}: ${G.b.length} mais baratos, ${G.c.length} mais caros, ${G.n.length} novos`;
+  if(location.hash==='#mudancas'){$('mud').open=true;$('mud').scrollIntoView()}
+}).catch(()=>{$('mud').hidden=true});
+$('mudl').addEventListener('click',e=>{const b=e.target.closest('button[data-mi]');if(!b)return;const mk=marks[+b.dataset.mi];if(!mk)return;if(!map.hasLayer(mk))mk.addTo(map);map.setView(mk.getLatLng(),15);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
+/*/mud*/
+"""
+
+
+def aplicar_mudancas_ui(html):
+    """Seccao 'Mudancas de preco' (le historico.csv). Retira a versao anterior e volta a pôr a atual: idempotente."""
+    import re
+    html = re.sub(r"<!--mud-->.*?<!--/mud-->\n?", "", html, flags=re.S)
+    html = re.sub(r'<style id="mudcss">.*?</style>', "", html, flags=re.S)
+    html = re.sub(r"/\*mud\*/.*?/\*/mud\*/\n?", "", html, flags=re.S)
+    html = _rep(html, '<div class="wrap">', MUD_HTML + '<div class="wrap">')
+    html = _rep(html, "</head>", MUD_CSS + "</head>")
+    html = _rep(html, "// ---------- Rotas ----------", MUD_JS + "// ---------- Rotas ----------")
+    return html
+
+
+def avisar(site):
+    """Envia para o telemovel (ntfy) um resumo das mudancas de preco de hoje. Precisa da variavel NTFY_TOPIC."""
+    import csv
+    topico = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topico:
+        print("Aviso: NTFY_TOPIC nao definido, nada enviado.")
+        return
+    fich = os.path.join(os.path.dirname(os.path.abspath(site)), "historico.csv")
+    if not os.path.exists(fich):
+        print(f"Aviso: nao encontrei {fich}, nada enviado.")
+        return
+    with open(fich, encoding="utf-8-sig", newline="") as f:
+        L = [r for r in csv.reader(f, delimiter=";") if r and r[0] != "data"]
+    dia = time.strftime("%Y-%m-%d")
+    L = [r for r in L if r[0] == dia]
+    if not L:
+        print(f"Aviso: sem mudancas em {dia}, nada enviado.")
+        return
+    f = lambda v: float(v.replace(",", ".")) if v else None
+    e = lambda v: "sem preço" if v is None else f"{v:.2f}".replace(".", ",") + " €"
+    bar, car, nov, sai = [], [], [], []
+    for r in L:
+        a, d = f(r[7]), f(r[8])
+        if r[1] == "novo" or (r[1] == "preco" and a is None and d is not None):
+            nov.append((d if d is not None else 9, r, a, d))
+        elif r[1] == "saiu" or d is None:
+            sai.append(r)
+        elif d < a - 1e-4:
+            bar.append((d, r, a, d))
+        elif d > a + 1e-4:
+            car.append((a - d, r, a, d))
+    bar.sort(key=lambda t: t[0]); car.sort(key=lambda t: t[0]); nov.sort(key=lambda t: t[0])
+    linhas = []
+    nome = lambda r: f"{r[2][:32]} ({r[6]})"
+    for _, r, a, d in bar[:6]:
+        linhas.append(f"⬇️ {nome(r)}: {e(a)} → {e(d)}")
+    for _, r, a, d in [t for t in nov if t[3] is not None and t[3] < 0.20][:3]:
+        linhas.append(f"🆕 {nome(r)}: {e(d)}")
+    for _, r, a, d in car[:3]:
+        linhas.append(f"⬆️ {nome(r)}: {e(a)} → {e(d)}")
+    resto = len(L) - len(linhas)
+    if resto > 0:
+        linhas.append(f"+ {resto} outras mudanças no site.")
+    dd = dia[8:10] + "/" + dia[5:7]
+    titulo = f"Electroverse {dd}: {len(bar)} mais baratos, {len(car)} mais caros, {len(nov)} novos"
+    abaixo20 = any(t[3] is not None and t[3] < 0.20 for t in bar + nov)
+    corpo = {"topic": topico, "title": titulo, "message": "\n".join(linhas) or "Ver no site.",
+             "tags": ["electric_plug"], "priority": 4 if abaixo20 else 3,
+             "click": SITE_URL + "#mudancas"}
+    email = os.environ.get("NTFY_EMAIL", "").strip()
+    if email:
+        corpo["email"] = email
+    servidor = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
+    req = urllib.request.Request(servidor + "/", data=json.dumps(corpo).encode("utf-8"),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        print(f"Aviso enviado ({resp.status}): {titulo}")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Recolhe precos da Electroverse (Portugal e Espanha) e atualiza o site.")
     ap.add_argument("--paises", default="PRT", help="PRT (por omissao so Portugal)")
@@ -689,7 +804,12 @@ def main():
     ap.add_argument("--so-estado", action="store_true",
                     help="nao recolhe precos: so atualiza o estado (livre/fora de servico) dos postos do site (minutos)")
     ap.add_argument("--publicar", action="store_true", help="no fim publica no Cloudflare Pages (wrangler)")
+    ap.add_argument("--avisar", action="store_true",
+                    help="so envia para o telemovel (ntfy, variavel NTFY_TOPIC) o resumo das mudancas de hoje do historico.csv")
     a = ap.parse_args()
+    if a.avisar:
+        avisar(a.site)
+        return
     paises = [p.strip().upper() for p in a.paises.split(",") if p.strip()]
     for p in paises:
         if p not in PAISES:
