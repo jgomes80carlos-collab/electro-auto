@@ -323,16 +323,17 @@ const css=document.createElement('style');css.textContent=`.oc{margin:0 0 8px;pa
 const grupo=(t,el)=>{const d=document.createElement('div');d.className='xg';d.innerHTML=`<div class="xgt">${t}</div><div class="xgb"></div>`;d.lastChild.append(el);return d};
 function paineis(){
   const pf=$('xp-f'),pc=$('xp-c');
-  if(pf&&!$('oc-f')){const l=document.createElement('label');l.className='oc-f';l.innerHTML='<input type="checkbox" id="oc-f"> Só postos mais baratos com outro cartão';pf.append(grupo('Outros cartões',l));
+  if(pf&&!$('oc-f')){const l=document.createElement('label');l.className='oc-f';l.innerHTML='<input type="checkbox" id="oc-f"> Só postos mais baratos com outro cartão';($('xfm')?$('xfm').lastElementChild:pf).append(grupo('Outros cartões',l));
     const c=$('oc-f');c.checked=!!S.ocf;c.addEventListener('change',()=>{S.ocf=c.checked;sv();refaz()})}
   if(pc&&!$('oc-l')){const d=document.createElement('div');d.className='oc-p';
     d.innerHTML=`<div>Escolhe os cartões que tens ou podes pedir. Em cada posto comparo-os com a Electroverse.</div><input type="search" id="oc-q" placeholder="Procurar cartão" aria-label="Procurar cartão"><div class="oc-bt"><button type="button" data-a="p">Repor os recomendados</button><button type="button" data-a="n">Desmarcar todos</button></div><div class="oc-l" id="oc-l"></div><small>Marcados de início: os que qualquer pessoa pode pedir, sem mensalidade. Os outros pedem contrato, ser sócio, mensalidade ou ter um carro da marca. Tarifas da Plan2Charge de ${data()}. Quando o preço depende da tensão do posto, conto o mais alto.</small>`;
-    pc.append(grupo('Os meus cartões',d));lista();
-    $('oc-l').addEventListener('change',()=>{const vis=[...$('oc-l').querySelectorAll('input')];S.oc=vis.filter(i=>i.checked).map(i=>i.value);sv();if(S.ocf)refaz()});
+    const g=document.createElement('details');g.className='xsec';g.innerHTML='<summary><span>Os meus cartões</span><em></em></summary><div class="xsb"></div>';g.lastChild.append(d);pc.append(g);lista();
+    $('oc-l').addEventListener('change',()=>{const vis=[...$('oc-l').querySelectorAll('input')];S.oc=vis.filter(i=>i.checked).map(i=>i.value);sv();conta();if(S.ocf)refaz()});
     $('oc-q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('oc-l').querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))});
     d.querySelector('.oc-bt').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;if(a==='p')delete S.oc;else S.oc=[];sv();lista();if(S.ocf)refaz()})}
 }
-function lista(){$('oc-l').innerHTML=todos().map((c,i)=>[c,i]).sort((a,b)=>(a[0].r-b[0].r)||a[0].n.localeCompare(b[0].n,'pt')).map(([c])=>`<label><input type="checkbox" value="${esc(id(c))}" ${usa(c)?'checked':''}><span>${esc(c.n)} <small>${esc(c.p)}${c.sub?' · '+eur(c.sub)+'/mês':''}${c.idx?' · preço indexado, muda todos os dias':''}</small></span></label>`).join('')}
+function conta(){const e=$('oc-l').closest('.xsec');if(e)e.querySelector('em').textContent=$('oc-l').querySelectorAll('input:checked').length+' escolhidos'}
+function lista(){$('oc-l').innerHTML=todos().map((c,i)=>[c,i]).sort((a,b)=>(a[0].r-b[0].r)||a[0].n.localeCompare(b[0].n,'pt')).map(([c])=>`<label><input type="checkbox" value="${esc(id(c))}" ${usa(c)?'checked':''}><span>${esc(c.n)} <small>${esc(c.p)}${c.sub?' · '+eur(c.sub)+'/mês':''}${c.idx?' · preço indexado, muda todos os dias':''}</small></span></label>`).join('');conta()}
 fetch('outros.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(j=>{if(!j||!j.cartoes)return;D=j;R=new Map(Object.entries(j.postos));paineis();if(S.ocf)refaz();window.EVOC={precos,fichas,ev,ganho,melhorFicha,D,fixo,fracVazio}}).catch(()=>{});
 })();
 """
