@@ -931,7 +931,7 @@ input:focus,select:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 3px
 <p><button type="button" id="xxls" class="go">📊 Exportar tudo para Excel</button> <small>Um ficheiro .xlsx com um separador por carro (carregamentos), o resumo por mês (km, energia, custos), a manutenção e as datas.</small></p>
 </div></details>
 <details class="rt" id="xsch"><summary>🏠 Importar do carregador Schneider</summary><div class="xalb">
-<p>Traz para os teus carregamentos o histórico do carregador de casa (EVlink Home Smart). Na app <b>Wiser Home</b>: Controlo › Todos › EVlink Home Smart › Histórico › ícone de transferir. A app só exporta os últimos 30 dias, por isso importa pelo menos uma vez por mês. Os carregamentos já importados não se repetem.</p>
+<p>Traz para os teus carregamentos o histórico do carregador de casa (EVlink Home Smart). Na app <b>Wiser Home</b>: Controlo › Todos › EVlink Home Smart › Histórico › ícone de transferir. A app só exporta os últimos 30 dias, por isso importa pelo menos uma vez por mês. Os carregamentos já importados não se repetem, e os que escreveste à mão juntam-se aos do ficheiro.</p>
 <p><label class="go xlgil">📂 Escolher o ficheiro CSV <input type="file" id="xschf" accept=".csv,.txt,text/csv" hidden></label> <small id="xschm"></small></p>
 <div id="xschv"></div></div></details>
 <details class="rt" id="xlgp"><summary>📒 Os meus carregamentos <small id="xlgs"></small></summary><div class="xalb">
@@ -961,7 +961,7 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=(v,d=2)=>Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
 const COL={p:'#1f6feb',a:'#e09400',g:'#d6336c',c:'#7a8494',s:'#b9c0ca'},LAB={p:'Pago, abaixo de 0,20',a:'0 €/kWh com ativação',g:'Gratuito',c:'0,20 €/kWh ou mais',s:'Sem preço na Electroverse'};
-const ESD='22/12 10:35',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
+const ESD='22/12 10:36',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
 const colorOf=r=>{const k=catOf(r),e=ep(r);return (k==='c'&&e!=null&&e<0.40)?(e<0.30?'#2a9d8f':'#e9c46a'):COL[k]};
 const MXA=0.8,ORD={s:0,c:1,p:2,a:3,g:4,x:5};
 const st={cat:{p:true,a:true,g:true,c:true,s:false},mx:MXA,op:'',loc:'',kw:0,na:false,ch:false,es:0,sub:{pd:false,io:false},shown:60};
@@ -1473,11 +1473,11 @@ function schLer(t){t=t.replace(/^\uFEFF/,'');const ls=t.split(/\r?\n/).filter(l=
   return {H,R,d,ci,ki,ui,un,fi,mi}}
 function schFill(){const b=$('xschv');if(!b)return;if(!SCH){b.innerHTML='';return}const {H,R,ci,ki,ui,un}=SCH;
   const sel=(id,v,opc)=>`<select id="${id}">${opc?'<option value="-1">— nenhuma —</option>':''}${H.map((x,i)=>`<option value="${i}" ${i===v?'selected':''}>${esc(x||'coluna '+(i+1))}</option>`).join('')}</select>`;
-  const rows=schRows(),ok_=rows.filter(r=>r.ok&&!r.dup),okc=rows.filter(r=>r.ok&&r.c!=null),pk=okc.reduce((a,r)=>a+r.k,0),pc=pk?okc.reduce((a,r)=>a+r.c,0)/pk:null;
+  const rows=schRows(),ok_=rows.filter(r=>r.ok&&!r.dup),nm=ok_.filter(r=>r.mao),dv=ok_.filter(r=>r.dv),okc=rows.filter(r=>r.ok&&r.c!=null),pk=okc.reduce((a,r)=>a+r.k,0),pc=pk?okc.reduce((a,r)=>a+r.c,0)/pk:null;
   b.innerHTML=`<p class="xlgh"><label>Data / início ${sel('xschd',ci)}</label> <label>Energia ${sel('xschk',ki)}</label> <label>em <select id="xschu"><option value="kwh" ${un==='kwh'?'selected':''}>kWh</option><option value="wh" ${un==='wh'?'selected':''}>Wh</option></select></label> <label>Custo ${sel('xschc',ui,1)}</label></p>
 <p class="xlgh">🚗 Carro: <b>Kia e-Niro</b> <small>(o carregador de casa é só do Kia)</small> <small>${ui>=0?'Usa o custo do ficheiro.':`Sem custo no ficheiro: uso o preço de casa (${eur(hpOf('kia'),3)}/kWh, menu Custo).`}</small></p>
-<div class="xtw"><table><thead><tr><th>Data</th><th>kWh</th><th>Custo</th><th></th></tr></thead><tbody>${rows.filter(r=>r.ok).slice(-8).reverse().map(r=>`<tr><td>${r.d?esc(r.d.replace('T',' ')):'<b class="xmais">?</b>'}</td><td>${r.k==null?'<b class="xmais">?</b>':r.k.toLocaleString('pt-PT',{maximumFractionDigits:2})}</td><td>${r.c==null?'—':eur(r.c)}</td><td><small>${r.dup?'já importado':r.ok?'':esc(r.why)}</small></td></tr>`).join('')}</tbody></table></div>
-<p><small>${rows.length} linhas no ficheiro · <b>${ok_.length} sessões novas</b> · ${rows.filter(r=>r.ok&&r.dup).length} já importadas · ${rows.filter(r=>!r.ok).length} ignoradas (leituras acumuladas ou inválidas). Em cima, as últimas sessões válidas.</small></p>${pc!=null&&Math.abs(pc-hpOf('kia'))>=0.003?`<p class="xlgh">💡 No ficheiro pagas em média <b>${eur(pc,3)}/kWh</b> em casa; o site está a usar ${eur(hpOf('kia'),3)}. <button type="button" id="xschhp" class="cl" data-v="${pc.toFixed(3)}">Usar ${eur(pc,3)}</button></p>`:''}
+<div class="xtw"><table><thead><tr><th>Data</th><th>kWh</th><th>Custo</th><th></th></tr></thead><tbody>${rows.filter(r=>r.ok).slice(-8).reverse().map(r=>`<tr><td>${r.d?esc(r.d.replace('T',' ')):'<b class="xmais">?</b>'}</td><td>${r.k==null?'<b class="xmais">?</b>':r.k.toLocaleString('pt-PT',{maximumFractionDigits:2})}</td><td>${r.c==null?'—':eur(r.c)}</td><td><small>${r.dup?'já importado':r.mao?'junta ao teu registo':r.dv?'<b class="xmais">vê se repete</b>':r.ok?'':esc(r.why)}</small></td></tr>`).join('')}</tbody></table></div>
+<p><small>${rows.length} linhas no ficheiro · <b>${ok_.length-nm.length} sessões novas</b> · ${nm.length?`<b>${nm.length} que já tinhas escrito à mão</b> · `:''} ${rows.filter(r=>r.ok&&r.dup).length} já importadas · ${rows.filter(r=>!r.ok).length} ignoradas (leituras acumuladas ou inválidas). Em cima, as últimas sessões válidas.</small></p>${nm.length?`<p><small>Os que já tinhas escrito à mão não ficam a dobrar: passam a ter a hora, os kWh e o custo do carregador, e mantêm os km.</small></p>`:''}${dv.length?`<p><b class="xmais">Confirma ${dv.length===1?'este':'estes '+dv.length}:</b> <small>à mesma hora tens um registo teu com kWh muito diferentes. Se for o mesmo carregamento, apaga o teu em 📒 Carregamentos.</small></p><ul>${dv.slice(0,8).map(r=>`<li><small>ficheiro ${esc(r.d.replace('T',' '))}, ${r.k.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh · teu ${esc(r.dv.d.replace('T',' '))}, ${r.dv.kwh.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh</small></li>`).join('')}</ul>`:''}${pc!=null&&Math.abs(pc-hpOf('kia'))>=0.003?`<p class="xlgh">💡 No ficheiro pagas em média <b>${eur(pc,3)}/kWh</b> em casa; o site está a usar ${eur(hpOf('kia'),3)}. <button type="button" id="xschhp" class="cl" data-v="${pc.toFixed(3)}">Usar ${eur(pc,3)}</button></p>`:''}
 <p><button type="button" id="xschok" class="go">Importar ${ok_.length} carregamentos</button> <button type="button" id="xschno" class="cl">Cancelar</button></p>`}
 function schRows(){const {R,ci,ki,ui,un,fi,mi}=SCH,cap=XV.kia.kwh*1.35;
   const have=new Set(),hk=new Set();S.log.filter(s=>s.casa).forEach(s=>{hk.add(s.d.slice(0,16)+'|'+Math.round(s.kwh*100));if(s.fim)have.add(s.d.slice(0,16)+'|'+s.fim)});
@@ -1490,6 +1490,13 @@ function schRows(){const {R,ci,ki,ui,un,fi,mi}=SCH,cap=XV.kia.kwh*1.35;
   // sessões que se sobrepõem no mesmo carregador: fica a mais curta (a outra é uma leitura acumulada)
   const V=L_.filter(r=>r.ok&&r.t1).sort((a,b)=>a.t0-b.t0);
   for(let i=1;i<V.length;i++){const a=V[i-1],b=V[i];if(b.t0<a.t1&&a.ok&&b.ok){const x=(a.t1-a.t0)>(b.t1-b.t0)?a:b;x.ok=false;x.why='sobreposta a outra sessão'}}
+  // os que já estavam escritos à mão (casa, sem hora de fim): juntam-se à sessão mais próxima com energia parecida; os duvidosos ficam assinalados
+  const N=L_.filter(r=>r.ok&&!r.dup),pr=[];
+  S.log.forEach(s=>{if(!s.casa||s.solar||s.fim||s.src==='sch'||(s.car&&s.car!=='kia'))return;const t=Date.parse(s.d);if(!isFinite(t))return;
+    N.forEach(r=>{const a=r.t0,b=r.t1||r.t0,ds=t<a?a-t:t>b?t-b:0,dk=Math.abs(s.kwh-r.k),h=ds/36e5;if(h>12&&s.d.slice(0,10)!==r.d.slice(0,10))return;
+      if(dk<=Math.max(1,r.k*.15))pr.push([h+dk*2,s,r]);else if(h<=1)r.dv=s})});
+  const us=new Set();pr.sort((x,y)=>x[0]-y[0]).forEach(([,s,r])=>{if(r.mao||us.has(s))return;r.mao=s;us.add(s)});
+  N.forEach(r=>{if(r.dv&&(r.mao||us.has(r.dv)))delete r.dv});
   return L_}
 document.addEventListener('change',async e=>{const i=e.target;
   if(i.id==='xschf'){const f=i.files[0];i.value='';if(!f)return;SCH=schLer(await f.text());$('xschm').textContent=SCH?`Ficheiro ${f.name}: confirma as colunas e importa.`:'Não consegui ler este ficheiro. Envia-o como CSV.';schFill();return}
@@ -1497,9 +1504,9 @@ document.addEventListener('change',async e=>{const i=e.target;
   if(i.id==='xschd')SCH.ci=+i.value;else if(i.id==='xschk')SCH.ki=+i.value;else if(i.id==='xschc')SCH.ui=+i.value;else if(i.id==='xschu')SCH.un=i.value;else if(i.id==='xschcar'){S.schcar=i.value;sv()}else return;schFill()});
 document.addEventListener('click',e=>{if(e.target.id==='xschhp'){S.hpc.kia=+e.target.dataset.v;sv();cfgFill&&cfgFill();CT='';schFill();logFill();toast('Preço de casa atualizado para '+eur(hpOf('kia'),3)+' (Kia)'+'/kWh.');return}if(e.target.id==='xschno'){SCH=null;schFill();$('xschm').textContent='';return}if(e.target.id!=='xschok'||!SCH)return;
   const ck='kia',rows=schRows().filter(r=>r.ok&&!r.dup);
-  rows.forEach(r=>{const x={d:r.d,n:'Casa',casa:true,kwh:Math.round(r.k*100)/100,c:Math.round((r.c!=null?r.c:r.k*hpOf(ck))*100)/100,f:'Casa · Schneider',car:ck,src:'sch'};if(r.fim)x.fim=r.fim;S.log.push(x)});
+  rows.forEach(r=>{const x={d:r.d,n:'Casa',casa:true,kwh:Math.round(r.k*100)/100,c:Math.round((r.c!=null?r.c:r.k*hpOf(ck))*100)/100,f:'Casa · Schneider',car:ck,src:'sch'};if(r.fim)x.fim=r.fim;if(r.mao){if(r.c==null)x.c=r.mao.c;Object.assign(r.mao,x)}else S.log.push(x)});const jm=rows.filter(r=>r.mao).length;
   S.schm={h:SCH.H.join('|'),d:SCH.ci,k:SCH.ki,c:SCH.ui,u:SCH.un};S.schcar=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();SCH=null;schFill();
-  $('xschm').textContent=`${rows.length} carregamentos em casa importados para o ${CN[ck]}. Estão em 📒 Carregamentos.`;toast(`${rows.length} carregamentos importados.`)});
+  $('xschm').textContent=`${rows.length-jm} carregamentos em casa importados para o ${CN[ck]}${jm?` e ${jm} ${jm===1?'junto':'juntos'} aos que já tinhas`:''}. Estão em 📒 Carregamentos.`;toast(`${rows.length} carregamentos importados.`)});
 
 // ---- onde carregar o Kia hoje: casa (preço do Kia) contra o posto mais barato perto
 function ondeHtml(){const ck='kia',V=XV[ck],a=Math.max(0,Math.min(99,S.sa)),b=Math.max(a+1,Math.min(100,S.sb)),cs=casa(ck,a,b);
@@ -1765,7 +1772,7 @@ function instalar(){if(BIP){BIP.prompt();BIP.userChoice.finally(()=>{BIP=null;$(
   toast(/iphone|ipad/i.test(navigator.userAgent)?'No iPhone: Safari > Partilhar > Adicionar ao ecrã principal.':'Usa o menu do browser > Instalar app (ou Adicionar ao ecrã principal).')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // aviso de versão nova: compara a versão desta página com a publicada (versao.txt), ao voltar à janela e de 10 em 10 minutos
-const VER='60cf87df5cf6';let VERT=0;
+const VER='a6c44448f6a3';let VERT=0;
 async function verNova(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VERT<60000||$('xver'))return;VERT=Date.now();
   try{const r=await fetch('versao.txt',{cache:'no-store'});if(!r.ok)return;const e=(await r.text()).trim();if(!/^[0-9a-f]{12}$/.test(e)||e===VER)return;
     const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>🔄 Há uma versão nova do site.</span> <button type="button">Atualizar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}catch(e){}}
