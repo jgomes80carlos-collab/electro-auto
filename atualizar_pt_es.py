@@ -1602,10 +1602,10 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;const b=$('x
 function instalar(){if(BIP){BIP.prompt();BIP.userChoice.finally(()=>{BIP=null;$('xinst').hidden=true});return}
   toast(/iphone|ipad/i.test(navigator.userAgent)?'No iPhone: Safari > Partilhar > Adicionar ao ecrã principal.':'Usa o menu do browser > Instalar app (ou Adicionar ao ecrã principal).')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-// aviso de versão nova: compara o ETag da página com o de quando foi aberta (ao voltar à janela e de 10 em 10 minutos)
-let VER=null,VERT=0;
+// aviso de versão nova: compara a versão desta página com a publicada (versao.txt), ao voltar à janela e de 10 em 10 minutos
+const VER='__VERSAO__';let VERT=0;
 async function verNova(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VERT<60000||$('xver'))return;VERT=Date.now();
-  try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),e=r.ok&&r.headers.get('etag');if(!e)return;if(!VER){VER=e;return}if(e===VER)return;
+  try{const r=await fetch('versao.txt',{cache:'no-store'});if(!r.ok)return;const e=(await r.text()).trim();if(!/^[0-9a-f]{12}$/.test(e)||e===VER)return;
     const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>🔄 Há uma versão nova do site.</span> <button type="button">Atualizar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}catch(e){}}
 setTimeout(verNova,3000);setInterval(verNova,600000);document.addEventListener('visibilitychange',verNova);addEventListener('focus',verNova);
 addEventListener('offline',()=>toast('Sem rede: estás a ver a última versão guardada. Os favoritos (★) continuam disponíveis.'));
@@ -1855,6 +1855,13 @@ X_HOOKS = [
 NOME_SITE = "Poupar como um Xixaro"
 
 
+def versao_site():
+    """Identifica a versao do codigo do site: muda quando este ficheiro muda, nao quando so mudam os dados."""
+    import hashlib
+    with open(os.path.abspath(__file__), "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()[:12]
+
+
 def _nome_site(html):
     """Titulo da pagina e cabecalho com o nome do site (o endereco fica igual)."""
     import re
@@ -1944,7 +1951,7 @@ def aplicar_extras_ui(html):
                      ("</head>", X_CSS + X_PWA + "</head>"),
                      ('<div class="wrap">', X_ALERTAS + X_LOG + '<div class="wrap">'),
                      ('<button class="chip" id="tm"', X_MCB + '<button class="chip" id="tm"'),
-                     ("// ---------- Rotas ----------", X_JS + "// ---------- Rotas ----------")):
+                     ("// ---------- Rotas ----------", X_JS.replace("__VERSAO__", versao_site()) + "// ---------- Rotas ----------")):
             if s.count(a) != 1:
                 raise ValueError(a)
             s = s.replace(a, b)
@@ -2847,6 +2854,8 @@ def escrever_pwa(site):
             json.dump(PWA_MANIFEST, f, ensure_ascii=False, indent=1)
         with open(os.path.join(pasta, "sw.js"), "w", encoding="utf-8") as f:
             f.write(PWA_SW)
+        with open(os.path.join(pasta, "versao.txt"), "w", encoding="utf-8") as f:
+            f.write(versao_site())
         for n in (192, 512):
             p = os.path.join(pasta, f"icon-{n}.png")
             if not os.path.exists(p):
