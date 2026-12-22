@@ -28,6 +28,9 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 - **Operadores:** lista com caixas de seleção e pesquisa; dá para escolher vários.
 - **Custo estimado (⚡):** escolhe o carro e de que % a que % carregas. Usa a curva de carga típica do carro, limitada pela potência de cada ficha, mais perdas, ativação e custo por minuto. No posto aparecem todas as fichas (CCS, Type 2, CHAdeMO…) com o custo de cada uma; escolhe a ficha. "Ordenar: Custo do carregamento" ordena a lista por esse custo.
 - **Histórico:** no posto, gráfico do preço mais baixo ao longo dos dias (lê `historico.csv`).
+- **Mapa:** com o mapa afastado (zoom até 12) os postos juntam-se em bolhas; o anel mostra a proporção de cada cor. No telemóvel, a lista e os filtros sobem num painel.
+- **Navegar:** Google Maps ou Waze. O Waze só aceita um destino, por isso numa rota abre a primeira paragem.
+- **Plano B:** com uma rota traçada e a página aberta no ecrã, a tomada de cada paragem é vista de 90 em 90 segundos; se ficar ocupada ou avariar, propõe outra livre.
 - **Favoritos e rotas guardadas:** ficam guardados no browser (☆ no posto; ☆ Guardar rota na secção das rotas).
 - **Localização:** botão ◎ no mapa; ordena a lista pelos postos mais perto.
 - As fichas e os preços por conector só aparecem depois da primeira recolha completa de preços com esta versão do script.

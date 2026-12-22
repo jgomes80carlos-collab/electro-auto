@@ -2439,8 +2439,10 @@ function agrupa(on){const nova=!!on;if(on)bolOn=on;on=bolOn;if(!on||!marks.lengt
   ord.forEach(i=>{const mk=marks[i],v=on.has(i)&&(!junta||so.has(i)),h=map.hasLayer(mk);if(v&&!h)mk.addTo(map);else if(!v&&h&&!(mk.isPopupOpen()&&(on.has(i)||!nova)))mk.remove()})}
 // ---- «Ruas»: no modo noturno usa um mapa escuro próprio em vez de inverter as cores
 function ruas(at){const E='https://server.arcgisonline.com/ArcGIS/rest/services/',t=(s,o)=>L.tileLayer(E+s+'/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'&copy; Esri, HERE, Garmin, '+at,...o}),
-  dia=[t('World_Street_Map')],noi=[t('Canvas/World_Dark_Gray_Base',{maxNativeZoom:16}),t('Canvas/World_Dark_Gray_Reference',{maxNativeZoom:16})],g=L.layerGroup();
-  const po=()=>{const n=document.documentElement.dataset.theme==='dark';(n?dia:noi).forEach(l=>g.removeLayer(l));(n?noi:dia).forEach(l=>g.hasLayer(l)||g.addLayer(l))};po();
+  dia=[t('World_Street_Map')],noi=[t('Canvas/World_Dark_Gray_Base',{maxNativeZoom:16}),t('Canvas/World_Dark_Gray_Reference',{maxNativeZoom:16})],inv=[t('World_Street_Map',{className:'xinv'})],g=L.layerGroup();let ok=false,mau=false;
+  // se o mapa escuro não responder, volta às ruas com as cores invertidas
+  const po=()=>{const q=document.documentElement.dataset.theme!=='dark'?dia:mau?inv:noi;[dia,noi,inv].forEach(x=>{if(x!==q)x.forEach(l=>g.removeLayer(l))});q.forEach(l=>g.hasLayer(l)||g.addLayer(l))};
+  noi[0].on('tileload',()=>ok=true);noi[0].on('tileerror',()=>{if(!ok&&!mau){mau=true;setTimeout(po,0)}});po();
   new MutationObserver(po).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});return g}
 // ---- telemóvel: a lista e os filtros sobem num painel por cima do mapa (p espreita, h meio, f inteiro)
 const TEL=matchMedia('(max-width:700px)');
