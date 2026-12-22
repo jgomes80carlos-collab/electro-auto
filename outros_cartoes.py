@@ -41,10 +41,21 @@ def euros(t):
     return float(m.group(0).replace(",", ".")) if m else None
 
 
+def raiz(xml):
+    """Le o XML; se vier outra coisa (pagina de erro ou de bloqueio), diz o que veio."""
+    try:
+        return ET.fromstring(xml)
+    except ET.ParseError as e:
+        t = xml.decode("utf-8", "replace")
+        titulo = re.search(r"<title[^>]*>([^<]*)", t, re.I)
+        txt = re.sub(r"\s+", " ", re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I)).strip()
+        raise RuntimeError(f"a Plan2Charge nao devolveu a tabela ({e}; {len(xml)} bytes; titulo: {titulo.group(1).strip() if titulo else '-'}; texto: {txt[:200]})")
+
+
 def ler_ceme(xml):
     """Tarifas CEME, sem IVA: energia (com acesso as redes), IEC e ativacao. Junta BT e MT do mesmo cartao."""
     grupos = {}
-    for e in ET.fromstring(xml).iter("Entry"):
+    for e in raiz(xml).iter("Entry"):
         g = lambda k: (e.findtext(k) or "").strip()
         nome, plano, ciclo = g("CEME"), g("Tarifario"), g("Ciclo")
         if not nome or FORA.search(nome + " " + plano):
