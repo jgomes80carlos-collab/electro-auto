@@ -777,36 +777,44 @@ X_ALERTAS = """<!--xal--><details class="rt" id="xal"><summary>⭐ Alertas dos f
 <div id="xall"></div>
 <div id="xlmx" class="xnbx"><b>🔴 Limite máximo nos favoritos</b><p><label><input type="checkbox" id="xlmo"> Avisar no telemóvel quando um favorito passar de</label> <input type="number" id="xlmv" min="0" max="2" step="0.01" inputmode="decimal"> €/kWh</p><small id="xlms"></small></div>
 <div id="xnbx" class="xnbx"><b>💚 Preço baixo perto de mim</b><p class="xlgh"><label class="ck"><input type="checkbox" id="xnbo"> Avisar</label> quando um posto novo ou que baixou ficar abaixo de <input type="number" id="xnbl" min="0" max="1" step="0.01" inputmode="decimal"> €/kWh a menos de <input type="number" id="xnbr" min="1" max="200" step="1" inputmode="numeric"> km de <span id="xnbs"></span> <button type="button" id="xnbg" class="cl">📍 Usar a minha localização</button></p><p class="xlgh"><label class="ck"><input type="checkbox" id="xdiao"> 💶 Todos os dias, o posto mais barato</label> a menos de <input type="number" id="xdiar" min="1" max="100" step="1" inputmode="numeric"> km do mesmo local, com o custo para o carro escolhido no ⚡ (a notificação de cada dia substitui a do dia anterior).</p><small>Os avisos chegam no telemóvel depois da recolha diária de preços. Precisam do ☁️ Guardar no site ligado e do segredo SYNC_CODE no GitHub.</small></div>
-<p><button type="button" id="xalc" class="go">📋 Copiar alertas.csv</button> <small id="xalm"></small></p><textarea id="xalt" hidden rows="5" aria-label="Conteúdo do alertas.csv"></textarea>
-<p class="xalh"><b>Com ☁️ Guardar no site ligado e o segredo SYNC_CODE no GitHub, não precisas de mais nada.</b> Sem isso: no GitHub abre o ficheiro <b>alertas.csv</b> (na primeira vez: Add file &gt; Create new file, com esse nome), apaga o que lá estiver, cola e carrega em Commit changes. Repete quando mudares os favoritos ou os limites: os favoritos ficam neste browser e o GitHub só vê o que colares lá.</p></div></details><!--/xal-->
+<details class="xaj"><summary>Avisos sem o ☁️ Sincronizar (ficheiro alertas.csv)</summary><p><button type="button" id="xalc" class="cl">📋 Copiar alertas.csv</button> <small id="xalm"></small></p><textarea id="xalt" hidden rows="5" aria-label="Conteúdo do alertas.csv"></textarea>
+<p class="xalh"><b>Com ☁️ Guardar no site ligado e o segredo SYNC_CODE no GitHub, não precisas de mais nada.</b> Sem isso: no GitHub abre o ficheiro <b>alertas.csv</b> (na primeira vez: Add file &gt; Create new file, com esse nome), apaga o que lá estiver, cola e carrega em Commit changes. Repete quando mudares os favoritos ou os limites: os favoritos ficam neste browser e o GitHub só vê o que colares lá.</p></details></div></details><!--/xal-->
 """
 X_LOG = """<!--xlg--><details class="rt" id="xsyp"><summary>☁️ Guardar no site <small id="xsys"></small></summary><div class="xalb">
 <p>Guarda os favoritos, alertas, carregamentos, rotas e definições no site, ligados a um código pessoal. Usa o mesmo código no PC e no telemóvel para teres tudo igual nos dois. Guarda o código num sítio seguro: quem o tiver vê e muda estes dados.</p>
 <p class="xlgh"><label>Código pessoal <input type="text" id="xsyc" autocomplete="off" spellcheck="false" style="width:16em"></label> <button type="button" id="xsyg" class="cl">Gerar código</button> <button type="button" id="xsyl" class="go">Ligar</button> <button type="button" id="xsyd" class="cl" hidden>Desligar neste aparelho</button></p>
 <h4>💾 Cópia de segurança</h4><p>Guarda num ficheiro todos os teus dados (carregamentos, favoritos, alertas, rotas e definições), para teres uma cópia ou passares para outro aparelho.</p>
 <p><button type="button" id="xbkg" class="go">💾 Guardar cópia</button> <label class="cl xlgil">📂 Repor de um ficheiro <input type="file" id="xbki" accept=".json,application/json" hidden></label></p><p id="xbkm" class="xalh"></p>
-<p class="xalh">Para os avisos do telemóvel usarem estes favoritos e limites (sem o alertas.csv), põe o mesmo código no GitHub: Settings &gt; Secrets and variables &gt; Actions &gt; New repository secret, com o nome SYNC_CODE.</p></div></details>
+<details class="xaj"><summary>Ligar os avisos do telemóvel (só uma vez)</summary><p class="xalh">Para os avisos do telemóvel usarem estes favoritos e limites (sem o alertas.csv), põe o mesmo código no GitHub: Settings &gt; Secrets and variables &gt; Actions &gt; New repository secret, com o nome SYNC_CODE.</p></details></div></details>
 <details class="rt" id="xcarp"><summary>🚗 O meu carro</summary><div class="xalb">
-<p><label>Carro <select id="xcck"><option value="kia">Kia e-Niro</option><option value="ford">Ford Explorer</option></select></label> <label>Conta-quilómetros hoje <input type="number" id="xodo" min="0" step="1" inputmode="numeric" placeholder="km"></label></p>
-<h4>📏 Km por mês</h4><div id="xkgl"></div>
-<h4>🧾 Compra do carro</h4><div id="xaql"></div>
-<h4>🏠 Carregador em casa</h4><div id="xwbl"></div>
-<div id="xdtx" class="xnbx"><b>📅 Seguro, IUC e inspeção</b><div id="xdtl"></div><small>Recebes um aviso no telemóvel 30 dias, 7 dias, 1 dia antes e no próprio dia (precisa do ☁️ Guardar no site e do segredo SYNC_CODE).</small></div>
+<p class="xlgh xhd"><label>Carro <select id="xcck"><option value="kia">Kia e-Niro</option><option value="ford">Ford Explorer</option></select></label> <label>Conta-quilómetros hoje <input type="number" id="xodo" min="0" step="1" inputmode="numeric" placeholder="km"></label> <label>Tenho o carro desde <input type="month" id="xpam"></label> <label>Km nessa altura <input type="number" id="xpak" min="0" step="1" inputmode="numeric" placeholder="0"></label></p>
+<div class="xsub" data-p="xcarp"><button type="button" data-t="cus"><i>💰</i> Custos</button><button type="button" data-t="km"><i>📏</i> Km</button><button type="button" data-t="pou"><i>🌱</i> Poupança</button><button type="button" data-t="man"><i>🛠️</i> Manutenção</button></div>
+<div data-s="cus"><div id="xdtx" class="xnbx"><b>📅 Seguro, IUC e inspeção</b><div id="xdtl"></div><small>Repetem-se todos os anos. Recebes um aviso no telemóvel 30, 7 e 1 dia antes e no próprio dia, com o ☁️ Sincronizar ligado.</small></div>
 <h4>💰 Custo total do carro</h4><div id="xctl"></div>
-<h4>⛽ Comparação com um carro a gasóleo</h4><div id="xpal"></div>
-<div id="xmtx" class="xnbx"><b>🛞 Pneus e manutenção</b><div id="xmtl"></div></div>
+<h4>🧾 Compra do carro</h4><div id="xaql"></div>
+</div>
+<div data-s="km"><h4>📏 Km por mês</h4><div id="xkgl"></div>
+</div>
+<div data-s="pou"><h4>⛽ Comparação com um carro a gasóleo</h4><div id="xpal"></div>
+<h4>🏠 Carregador em casa</h4><div id="xwbl"></div>
+</div>
+<div data-s="man"><div id="xmtx" class="xnbx"><b>🛞 Pneus e manutenção</b><div id="xmtl"></div></div>
 <div class="xnbx"><b>🧾 Faturas de manutenção</b> <small>(o seguro não é aqui: é em 📅 Seguro, IUC e inspeção)</small><div id="xmff" class="xlge"><input type="date" id="xmfd"><input type="number" id="xmfk" min="0" step="1" inputmode="numeric" placeholder="km"><select id="xmft"><option value="rev">Revisão</option><option value="pn">Pneus novos</option><option value="rot">Rodar pneus</option><option value="out" selected>Outra</option></select><input type="text" id="xmfx" placeholder="Descrição (oficina, o que foi feito)"><input type="number" id="xmfc" min="0" step="0.01" inputmode="decimal" placeholder="€"><label class="cl xlgil">📷 Foto <input type="file" id="xmfi" accept="image/*" hidden></label><button type="button" id="xmfs" class="go">Guardar fatura</button><small id="xmfm"></small></div><div id="xmfl"></div></div>
-<p><button type="button" id="xxls" class="go">📊 Exportar tudo para Excel</button> <small>Um ficheiro .xlsx com um separador por carro (carregamentos), o resumo por mês (km, energia, custos), a manutenção e as datas.</small></p>
+</div>
 </div></details>
-<details class="rt" id="xsch"><summary>🏠 Importar do carregador Schneider</summary><div class="xalb">
+<details class="rt" id="xlgp"><summary>📒 Os meus carregamentos <small id="xlgs"></small></summary><div class="xalb">
+<div class="xsub" data-p="xlgp"><button type="button" data-t="reg"><i>📋</i> Registos</button><button type="button" data-t="mes"><i>📅</i> Por mês</button><button type="button" data-t="ana"><i>📊</i> Análises</button><button type="button" data-t="imp"><i>📂</i> Ficheiros</button></div>
+<div data-s="reg"><h4>➕ Registar carregamento em casa</h4><p class="xlgh xhd"><label>Data <input type="datetime-local" id="xlgcd"></label> <label>Carro <select id="xlgcr"><option value="kia">Kia e-Niro</option><option value="ford">Ford Explorer</option><option value="out">Outro carro</option></select></label> <label>km <input type="number" id="xlgckm" min="0" step="1" inputmode="numeric" placeholder="opcional" style="width:7em"></label> <label>kWh <input type="number" id="xlgck" min="0" step="0.1" inputmode="decimal"></label> <label class="ck"><input type="checkbox" id="xlgcso"> ☀️ Solar (custo 0)</label> <label>Custo € <input type="number" id="xlgcc" min="0" step="0.01" inputmode="decimal" placeholder="kWh × preço de casa"></label> <button type="button" id="xlgcs" class="go">Registar</button></p>
+</div>
+<div id="xlgl"></div>
+<div data-s="reg"><details class="xaj"><summary>Como funciona</summary><p>Regista cada carregamento num posto (botão ⚡ Carreguei aqui, no posto: só pede os kWh) ou em casa (aqui; marca ☀️ Solar para a energia dos painéis, a custo 0), sempre com o carro. Se escreveres os km de cada carro em cada mês (🚗 Carro › 📏 Km), o site calcula o consumo, a autonomia e o custo por km reais. Fica guardado neste browser e, se ligares ☁️ Sincronizar, também no site; podes ainda exportar para CSV. O resumo de cada mês mostra a poupança fora de casa: quanto pagarias pela mesma energia em casa (⚙️ Casa e perdas) menos o que pagaste fora. Pode ser positiva ou negativa.</p></details>
+</div>
+<div data-s="imp"><div id="xsch"><h4>🏠 Carregador de casa (Schneider)</h4>
 <p>Traz para os teus carregamentos o histórico do carregador de casa (EVlink Home Smart). Na app <b>Wiser Home</b>: Controlo › Todos › EVlink Home Smart › Histórico › ícone de transferir. A app só exporta os últimos 30 dias, por isso importa pelo menos uma vez por mês. Os carregamentos já importados não se repetem, e os que escreveste à mão juntam-se aos do ficheiro.</p>
 <p><label class="go xlgil">📂 Escolher o ficheiro CSV <input type="file" id="xschf" accept=".csv,.txt,text/csv" hidden></label> <small id="xschm"></small></p>
-<div id="xschv"></div></div></details>
-<details class="rt" id="xlgp"><summary>📒 Os meus carregamentos <small id="xlgs"></small></summary><div class="xalb">
-<p>Regista cada carregamento num posto (botão ⚡ Carreguei aqui, no posto: só pede os kWh) ou em casa (aqui em baixo; marca ☀️ Solar para a energia dos painéis, a custo 0), sempre com o carro. Se escreveres os km de cada carro em cada mês (no resumo), o site calcula o consumo, a autonomia e o custo por km reais. Fica guardado neste browser e, se ligares ☁️ Guardar no site, também no site; podes ainda exportar para CSV. O resumo de cada mês mostra a poupança fora de casa: quanto pagarias pela mesma energia em casa (⚙️ Casa e perdas) menos o que pagaste fora. Pode ser positiva ou negativa.</p>
-<div id="xlgl"></div>
-<h4>🏠 Carregamento em casa</h4><p class="xlgh"><label>Data <input type="datetime-local" id="xlgcd"></label> <label>Carro <select id="xlgcr"><option value="kia">Kia e-Niro</option><option value="ford">Ford Explorer</option><option value="out">Outro carro</option></select></label> <label>km <input type="number" id="xlgckm" min="0" step="1" inputmode="numeric" placeholder="opcional" style="width:7em"></label> <label>kWh <input type="number" id="xlgck" min="0" step="0.1" inputmode="decimal"></label> <label class="ck"><input type="checkbox" id="xlgcso"> ☀️ Solar (custo 0)</label> <label>Custo € <input type="number" id="xlgcc" min="0" step="0.01" inputmode="decimal" placeholder="kWh × preço de casa"></label> <button type="button" id="xlgcs" class="go">Registar</button></p>
-<p><button type="button" id="xlge" class="cl">⬇️ Exportar CSV</button> <label class="cl xlgil">⬆️ Importar CSV <input type="file" id="xlgi" accept=".csv,text/csv" hidden></label></p></div></details>
+<div id="xschv"></div></div>
+<h4>📊 Excel e CSV</h4><p><button type="button" id="xxls" class="go">📊 Exportar tudo para Excel</button> <small>Um ficheiro .xlsx com um separador por carro (carregamentos), o resumo por mês (km, energia, custos), a manutenção e as datas.</small></p>
+<p><button type="button" id="xlge" class="cl">⬇️ Exportar CSV</button> <label class="cl xlgil">⬆️ Importar CSV <input type="file" id="xlgi" accept=".csv,text/csv" hidden></label></p></div></div></details>
 <div id="xmc" hidden role="dialog" aria-label="Modo carro"><div class="xmch"><b>🚗 Modo carro</b><span id="xmcs"></span><button type="button" id="xmcx" aria-label="Sair do modo carro">✕</button></div><div id="xmcl"></div><p class="xmcm">Não mexas no telemóvel a conduzir: pede a quem vai contigo ou para o carro.</p></div><!--/xlg-->
 """
 X_MCB = """<!--xmcb--><button type="button" id="xmcb" class="xmcbt">🚗 Modo carro</button><!--/xmcb-->"""
@@ -847,6 +855,14 @@ header button,header .xfav,header .xmcbt{min-height:40px;border-radius:20px}
 .xnav .xbadge{background:#fff;color:var(--p)}
 .xq{padding-top:10px;gap:8px}
 .xq select,.xq input[type=search]{border-radius:22px}
+.xnav i{font-style:normal}
+/* separadores dentro de um menu */
+.xsub{display:flex;gap:4px;overflow-x:auto;margin:0 0 14px;padding:4px;border-radius:14px;background:var(--card);scrollbar-width:none;scroll-margin-top:70px}.xsub::-webkit-scrollbar{display:none}
+.xsub button{flex:1 0 auto;min-height:42px;padding:0 14px;border:0;border-radius:11px;background:none;color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.xsub button[aria-pressed=true]{background:var(--bg);box-shadow:var(--sh)}
+.xalb{max-width:none}.xalb p,.xaj{max-width:900px}[data-s][hidden]{display:none!important}
+.xarea :is(input[type=date],input[type=month],input[type=datetime-local],input[type=text],input:not([type])){border:1px solid var(--line,#d5d9e0);border-radius:10px;padding:0 8px;min-height:38px;background:var(--card,transparent);color:var(--ink);font:inherit;box-sizing:border-box}.xsub i{font-style:normal}.xlgil{display:inline-flex!important;align-items:center;gap:6px}.xaj{margin:12px 0}.xarea details.xaj>summary{all:revert;cursor:pointer;color:var(--mute);font-size:14px;padding:8px 0}.xlge label.xlgil{padding:0 14px;min-height:38px}
+#xlgl details.xrm>summary{background:none;color:var(--ink);border:0;border-radius:0;padding:4px 0;min-height:0;box-shadow:none;font-size:15px;font-weight:400;cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline;list-style:none}details.xrm>summary::-webkit-details-marker{display:none}details.xrm>summary::before{content:'▸';color:var(--mute);width:.8em}details.xrm[open]>summary::before{content:'▾'}details.xrm>summary .xrt{margin:0;flex:1}
 /* painéis como cartões */
 .xarea{padding-top:4px}
 .xpanel,.xarea>details.xin>.xalb,.xarea>details.rt.xin>*:not(summary){border-radius:var(--r)}
@@ -898,8 +914,13 @@ input:focus,select:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 3px
   header{gap:4px 10px;padding:12px 14px 6px}
   header h1{font-size:22px}
   .sub{font-size:13px}
-  .xnav{padding:8px 12px}
-  .xnav button{min-height:40px;padding:0 12px;font-size:14px}
+  .xnav{position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 12px;overflow:visible}
+  .xnav button{min-height:52px;padding:4px 2px;font-size:12px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;white-space:nowrap}
+  .xnav i{font-size:18px;line-height:1}.xnav .xbadge{position:absolute;top:4px;right:6px}
+  .xsub{position:sticky;top:0;z-index:20;scroll-margin-top:0}.xsub button{padding:0 6px;font-size:13.5px}.xsub i{display:none}
+  .xhd{display:grid!important;grid-template-columns:1fr 1fr;gap:10px 12px;align-items:end}.xhd label{display:flex!important;flex-direction:column;align-items:stretch!important;gap:4px;font-size:13px;color:var(--mute);min-width:0}.xhd label.ck{flex-direction:row;align-items:center!important}.xhd input:not([type=checkbox]),.xhd select{flex:none!important;height:44px;width:100%!important;box-sizing:border-box;min-height:42px;font-size:16px;color:var(--ink)}
+  #xmtl input{width:6em!important}#xlgl details.xrm>summary>span{flex:1 0 100%;padding-left:1.4em}
+  #xdtl table,#xmtl table,#xdtl tbody,#xmtl tbody{display:block}#xdtl tr,#xmtl tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:8px;border-bottom:1px solid var(--line)}#xdtl td,#xmtl td{border:0;padding:2px 0}#xdtl td:first-child,#xmtl td:first-child{flex:1 0 100%;font-weight:600}
   .xq{padding:8px 12px 10px}
   .xq{display:grid;grid-template-columns:1fr 1fr auto;align-items:center}
   .xq .xsrch{grid-column:1/-1;max-width:none}
@@ -1260,6 +1281,7 @@ function wbHtml(ck){const A=wbOf(ck),D=A.d||'',L_=S.log.filter(s=>ckOf(s)===ck),
   const pou=ca.reduce((a,s)=>a+s.kwh*pf_-s.c,0),d0=new Date(Date.now()-90*864e5).toISOString().slice(0,10),
     r3=ca.filter(s=>s.d>=d0).reduce((a,s)=>a+s.kwh*pf_-s.c,0)/3,falta=A.c-pou;
   const mes=m=>new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
+  if(pou<=0)return h+`<p>${D?`Desde ${mes(D)}, f`:'F'}ora de casa tens pago em média <b>${eur(pf_,3)}/kWh</b>, menos do que em casa (${eur(ca.reduce((a,s)=>a+s.c,0)/ca.reduce((a,s)=>a+s.kwh,0),3)}/kWh). Com estes preços, carregar em casa não poupa em relação aos postos, por isso não dá para calcular quando o carregador fica pago.</p>`;
   h+=`<p>${D?`Desde ${mes(D)}, a`:'A'} carregar este carro em casa já poupaste <b>${eur(pou)}</b> em relação ao que ${fc.length?'pagas com ele':'pagas'} em média fora (${eur(pf_,3)}/kWh).`;
   h+=falta<=0?` <b class="xmenos">O carregador de ${eur(A.c)} já está pago.</b></p>`:` Faltam <b>${eur(falta)}</b> para pagar o carregador de ${eur(A.c)}${r3>0.5?`: ao ritmo dos últimos 3 meses (~${eur(r3)}/mês), cerca de <b>${Math.ceil(falta/r3)} ${Math.ceil(falta/r3)===1?'mês':'meses'}</b>`:''}.</p>`;
   // meses entre a compra e o primeiro registo: só estimativa, à parte da conta feita com registos
@@ -1435,11 +1457,13 @@ document.addEventListener('change',e=>{const i=e.target;if(i.id==='xdiao'){S.dia
 // ---- datas dos carros: seguro, IUC e inspeção (com custo)
 if(!S.dt||typeof S.dt!=='object')S.dt={};
 const DTN={seg:'🛡️ Seguro',iuc:'🧾 IUC',ipo:'🔧 Inspeção'};
+// a data repete-se todos os anos: passados 30 dias, conta a do ano seguinte
+function dtProx(d){const x=new Date(d+'T12:00'),h=Date.now()-31*864e5;while(x.getTime()<h)x.setFullYear(x.getFullYear()+1);return loc16(x).slice(0,10)}
 function dtFill(){const b=$('xdtl');if(!b)return;const hoje=new Date(new Date().toDateString());
   b.innerHTML=[ckC()].map(ck=>{const D=S.dt[ck]||{};let tot=0;
-    const rows=Object.keys(DTN).map(k=>{const x=D[k]||{},dd=x.d?Math.round((new Date(x.d+'T00:00')-hoje)/864e5):null;if(typeof x.c==='number')tot+=x.c;
+    const rows=Object.keys(DTN).map(k=>{const x=D[k]||{},px=x.d&&x.d>'2000'?dtProx(x.d):null,dd=px?Math.round((new Date(px+'T00:00')-hoje)/864e5):null,dt_=px&&px!==x.d?`<small>${new Date(px+'T12:00').toLocaleDateString('pt-PT')}</small> · `:'';if(typeof x.c==='number')tot+=x.c;
       const est=dd==null?'':dd<0?`<b class="xmais">passou há ${-dd} ${dd===-1?'dia':'dias'}</b> <button type="button" class="cl xdt1" data-c="${ck}" data-k="${k}">+1 ano</button>`:dd<=30?`<b class="xmais">faltam ${dd} ${dd===1?'dia':'dias'}</b>`:`<small>faltam ${dd} dias</small>`;
-      return `<tr><td>${DTN[k]}</td><td><input type="date" class="xdtd" data-c="${ck}" data-k="${k}" value="${x.d||''}"></td><td><input type="number" class="xdtc" data-c="${ck}" data-k="${k}" min="0" step="1" inputmode="decimal" value="${x.c??''}" placeholder="€ por ano" aria-label="Custo por ano"></td><td>${est}</td></tr>`}).join('');
+      return `<tr><td>${DTN[k]}</td><td><input type="date" class="xdtd" data-c="${ck}" data-k="${k}" value="${x.d||''}"></td><td><input type="number" class="xdtc" data-c="${ck}" data-k="${k}" min="0" step="1" inputmode="decimal" value="${x.c??''}" placeholder="€ por ano" aria-label="Custo por ano"></td><td>${dt_}${est}</td></tr>`}).join('');
     return `<p><b>${esc(XV[ck].n.replace(/ \(.*/,''))}</b>${tot?` <small>· ${eur(tot)} por ano</small>`:''}</p><div class="xtw"><table><tbody>${rows}</tbody></table></div>`}).join('')}
 document.addEventListener('change',e=>{const i=e.target;if(!i.classList||!(i.classList.contains('xdtd')||i.classList.contains('xdtc')))return;const ck=i.dataset.c,k=i.dataset.k;S.dt[ck]=S.dt[ck]||{};const x=S.dt[ck][k]=S.dt[ck][k]||{};
   if(i.classList.contains('xdtd'))x.d=i.value||undefined;else{const v=nf(i.value);x.c=v==null?undefined:v}sv();setTimeout(()=>{const f=document.activeElement,c=f&&f.classList&&['xdtd','xdtc'].find(q=>f.classList.contains(q)),q=c&&f.dataset.k;carFill();const n=c&&document.querySelector(`.${c}[data-k="${q}"]`);if(n)n.focus()},0)});
@@ -1485,7 +1509,7 @@ function aqHtml(ck){const A=S.aq[ck]||{},T=A.t||'',D=S.desde[ck]||{},K=credito(c
   else if(T==='k')h+=num('e','Entrada','€')+num('p','Prestação por mês','€')+`<label>1.ª prestação <input type="month" class="xaq" data-k="i" value="${A.i||''}"></label> `+num('n','Número de prestações','meses','1')+num('f','Valor final','€, se houver')+'</p>';
   else h+='</p>';
   const mes=m=>new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'long',year:'numeric'});
-  if(T==='c'&&A.v>0){const n=D.m?Math.max(1,mDif(D.m,hojeD().slice(0,7))+1):null;h+=`<div class="xano"><p>💶 Custo inicial: <b>${eur(A.v)}</b>${n?` · dá ${eur(A.v/n)} por mês nos ${n} ${n===1?'mês':'meses'} que já tens o carro`:' <small>(escreve em baixo desde quando tens o carro para veres o valor por mês)</small>'}</p></div>`}
+  if(T==='c'&&A.v>0){const n=D.m?Math.max(1,mDif(D.m,hojeD().slice(0,7))+1):null;h+=`<div class="xano"><p>💶 Custo inicial: <b>${eur(A.v)}</b>${n?` · dá ${eur(A.v/n)} por mês nos ${n} ${n===1?'mês':'meses'} que já tens o carro`:' <small>(escreve em cima desde quando tens o carro para veres o valor por mês)</small>'}</p></div>`}
   if(T==='k')h+=K?`<div class="xano"><p>💳 ${K.pg} de ${K.n} prestações · já pagaste <b>${eur(K.pago)}</b>${K.e?' com a entrada':''}</p><p>${K.acabou?'✅ Prestações terminadas em '+mes(K.fim)+(K.f?`. Valor final: ${eur(K.f)}`:''):`Faltam <b>${eur(K.falta)}</b>${K.f?' com o valor final':''} · termina em ${mes(K.fim)}`}</p><p>Total do crédito: ${eur(K.tot)}</p></div>`:'<p><small>Escreve a prestação, o mês da primeira e o número de prestações.</small></p>';
   return h}
 // tudo o que o carro já custou: compra + o que está registado
@@ -1504,23 +1528,27 @@ function ctHtml(ck){const M=custoMeses(ck),ms=Object.keys(M).sort().reverse().sl
 if(!S.die||typeof S.die!=='object')S.die={};if(!S.die.l||typeof S.die.l!=='object')S.die.l={};
 const dieOf=ck=>{const f=S.fuel.t==='d'?S.fuel:{};return {t:'d',p:dpM(hojeD().slice(0,7)),l:S.die.l[ck]||(f.t?flOf(ck):6)}};
 const CBT='Preço vazio: usa a média de cada mês em Portugal (Comissão Europeia, Weekly Oil Bulletin, via DataHub). Se escreveres um preço, conta esse para todos os meses.';
-function dieHtml(ck){const F=dieOf(ck),c=consumo(ck),ekF=F.l/100*F.p,ekE=c.ek!=null?c.ek:consUse(ck)/100*hpOf(ck)*1.1;
+// € por km em elétrico: real (com km); senão, consumo estimado × preço médio que pagaste por kWh; sem registos, preço de casa + 10 %
+function ekOf(ck){const c=consumo(ck);if(c.ek!=null)return {v:c.ek,t:' reais, pelos teus carregamentos',n:''};const L=S.log.filter(s=>ckOf(s)===ck),b=L.reduce((a,s)=>a+bat(s),0),q=consUse(ck),qt=q.toLocaleString('pt-PT',{maximumFractionDigits:1})+' kWh/100 km';
+  if(L.length>=5&&b>50){const p=L.reduce((a,s)=>a+s.c,0)/b;return {v:q/100*p,t:`, estimado: ${qt} × ${eur(p,3)}/kWh, a média do que pagaste com as perdas`,n:' <small>(com o preço médio que pagaste)</small>'}}
+  return {v:q/100*hpOf(ck)*1.1,t:`, estimado: ${qt} × ${eur(hpOf(ck),3)}/kWh de casa + 10 % de perdas`,n:' <small>(estimado com o preço de casa)</small>'}}
+function dieHtml(ck){const F=dieOf(ck),c=consumo(ck),ekF=F.l/100*F.p,EK=ekOf(ck),ekE=EK.v;
   const M=custoMeses(ck),y=String(new Date().getFullYear()),ok=Object.entries(M).filter(([,o])=>o.km>0).map(([m,o])=>[m,{...o,...(o.b>0?{}:{e:o.km*ekE,ee:1}),g:o.km*F.l/100*dpM(m)}]).sort((a,b)=>a[0]<b[0]?1:-1);
   const dif=v=>`<b class="${v>=0?'xmenos':'xmais'}">${v>=0?'+':'−'}${eur(Math.abs(v))}</b>`,lin=(n,km,e,ap,ee,g)=>`<tr><td>${n}</td><td>${ap?'~':''}${kmF(km)}</td><td>${ee?'~':''}${eur(e)}</td><td>${eur(g)}</td><td>${dif(g-e)}</td></tr>`;
   const Y=ok.filter(([m])=>m.startsWith(y)).map(x=>x[1]),so=k=>Y.reduce((a,o)=>a+o[k],0),mes=m=>new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'short',year:'2-digit'});
   return `<p><label>Gasóleo a <input type="number" id="xdip" min="0.5" max="4" step="0.001" inputmode="decimal" value="${S.die.px||''}" placeholder="${dpM(hojeD().slice(0,7)).toFixed(3).replace('.',',')}"> €/L</label> <label>carro equivalente com <input type="number" id="xdil" min="2" max="20" step="0.1" inputmode="decimal" value="${F.l}"> L/100 km</label><br><small>${CBT}</small></p>
-<div class="xano"><p>⚡ Elétrico: <b>${eur(ekE*100)}/100 km</b>${c.ek!=null?'':' <small>(estimado com o preço de casa)</small>'} · ⛽ Gasóleo: <b>${eur(ekF*100)}/100 km</b> <small>(a ${eur(F.p,3)}/L, este mês)</small></p><p>💶 ${ekF>=ekE?'Poupas':'Pagas a mais'} <b class="${ekF>=ekE?'xmenos':'xmais'}">${eur(Math.abs(ekF-ekE)*100)}</b> em cada 100 km</p></div>
-${ok.length?`<div class="xtw"><table><thead><tr><th></th><th>Km</th><th>Elétrico</th><th>Gasóleo</th><th>Poupança</th></tr></thead><tbody>${Y.length?lin('<b>'+y+'</b>',so('km'),so('e'),Y.some(o=>!o.kr),Y.some(o=>o.ee),so('g')):''}${ok.slice(0,12).map(([m,o])=>lin(mes(m)+`<br><small>${eur(dpM(m),3)}/L</small>`,o.km,o.e,!o.kr,o.ee,o.g)).join('')}</tbody></table></div><p><small>Só energia, sem seguro, IUC nem manutenção. Os valores com ~ são estimados: os km pela energia carregada, ou o custo pelos km quando não há carregamentos nesse mês.</small></p>`:'<p><small>Escreve os km por mês (lá em cima) ou regista carregamentos para veres a comparação por mês.</small></p>'}`}
+<div class="xano"><p>⚡ Elétrico: <b>${eur(ekE*100)}/100 km</b>${EK.n} · ⛽ Gasóleo: <b>${eur(ekF*100)}/100 km</b> <small>(a ${eur(F.p,3)}/L, este mês)</small></p><p>💶 ${ekF>=ekE?'Poupas':'Pagas a mais'} <b class="${ekF>=ekE?'xmenos':'xmais'}">${eur(Math.abs(ekF-ekE)*100)}</b> em cada 100 km</p></div>
+${ok.length?`<div class="xtw"><table><thead><tr><th></th><th>Km</th><th>Elétrico</th><th>Gasóleo</th><th>Poupança</th></tr></thead><tbody>${Y.length?lin('<b>'+y+'</b>',so('km'),so('e'),Y.some(o=>!o.kr),Y.some(o=>o.ee),so('g')):''}${ok.slice(0,12).map(([m,o])=>lin(mes(m)+`<br><small>${eur(dpM(m),3)}/L</small>`,o.km,o.e,!o.kr,o.ee,o.g)).join('')}</tbody></table></div><p><small>Só energia, sem seguro, IUC nem manutenção. Os valores com ~ são estimados: os km pela energia carregada, ou o custo pelos km quando não há carregamentos nesse mês.</small></p>`:'<p><small>Escreve os km em 📏 Km ou regista carregamentos para veres a comparação por mês.</small></p>'}`}
 // poupança desde a compra
 function paHtml(ck){const D=S.desde[ck]=S.desde[ck]||{},F=dieOf(ck),c=consumo(ck),odo=odoOf(ck);
-  const ekE=c.ek!=null?c.ek:consUse(ck)/100*hpOf(ck)*1.1,km=D.km0!=null&&odo?odo-D.km0:null;
-  let h=`<p><label>Tenho o carro desde <input type="month" id="xpam" value="${D.m||''}"></label> <label>com <input type="number" id="xpak" min="0" step="1" inputmode="numeric" value="${D.km0??''}" placeholder="0"> km</label></p>`;
+  const EK=ekOf(ck),ekE=EK.v,km=D.km0!=null&&odo?odo-D.km0:null;
+  let h='<h4>💶 Desde que tens o carro</h4>';
   if(km==null||km<=0)return h+'<p><small>Escreve os km que o carro tinha quando o compraste (0 se era novo) e o conta-quilómetros de hoje, lá em cima.</small></p>';
   // km por mês desde a compra: os conhecidos, e o resto repartido por igual pelos outros meses
   const h0=hojeD().slice(0,7),ms=D.m&&D.m<=h0?Array.from({length:mDif(D.m,h0)+1},(_,i)=>mAdd(D.m,i)):[h0],KQ=kmMes(ck),kn=ms.map(m=>(KQ[m]||{}).km||0),sk=kn.reduce((a,v)=>a+v,0),nz=kn.filter(v=>!v).length;
   const kq=sk<km&&nz?kn.map(v=>v||(km-sk)/nz):kn.map(v=>v*km/(sk||1)),pm=ms.reduce((a,m,i)=>a+kq[i]*dpM(m),0)/km,cg=km*F.l/100*pm;
   const pou=cg-km*ekE,mo=D.m?Math.max(1,(new Date().getFullYear()-+D.m.slice(0,4))*12+new Date().getMonth()+1-+D.m.slice(5,7)):null;
-  return h+`<div class="xano"><p>🚗 ${kmF(km)} km${mo?` em ${mo} ${mo===1?'mês':'meses'}`:''}</p><p>⛽ Em ${FN[F.t]} (${String(F.l).replace('.',',')} L/100 km a ${eur(pm,3)}/L${S.die.px||ms.length<2?'':', média destes meses'}): ${eur(cg)}</p><p>⚡ Em elétrico (${eur(ekE*100)}/100 km${c.ek!=null?' reais, pelos teus carregamentos':`, estimado: ${consUse(ck).toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh/100 km × ${eur(hpOf(ck),3)}/kWh de casa + 10 % de perdas`}): ${eur(km*ekE)}</p><p>💶 Poupança acumulada: <b class="${pou>=0?'xmenos':'xmais'}">${pou>=0?'':'−'}${eur(Math.abs(pou))}</b>${mo?` <small>(≈ ${eur(pou/mo)} por mês)</small>`:''}</p></div><p><small>Só energia, com o consumo escrito aqui em cima. ${S.die.px?'':'Nos meses sem km escritos, reparte os km por igual e aplica o preço médio do gasóleo de cada mês. '}O preço de casa muda-se no menu Custo.</small></p>`}
+  return h+`<div class="xano"><p>🚗 ${kmF(km)} km${mo?` em ${mo} ${mo===1?'mês':'meses'}`:''}</p><p>⛽ Em ${FN[F.t]} (${String(F.l).replace('.',',')} L/100 km a ${eur(pm,3)}/L${S.die.px||ms.length<2?'':', média destes meses'}): ${eur(cg)}</p><p>⚡ Em elétrico (${eur(ekE*100)}/100 km${EK.t}): ${eur(km*ekE)}</p><p>💶 Poupança acumulada: <b class="${pou>=0?'xmenos':'xmais'}">${pou>=0?'':'−'}${eur(Math.abs(pou))}</b>${mo?` <small>(≈ ${eur(pou/mo)} por mês)</small>`:''}</p></div><p><small>Só energia, com o consumo escrito aqui em cima. ${S.die.px?'':'Nos meses sem km escritos, reparte os km por igual e aplica o preço médio do gasóleo de cada mês. '}O preço de casa muda-se no menu Custo.</small></p>`}
 function mtHtml(ck){const m=mtOf(ck),odo=odoOf(ck),pr=m.pr||{},ro=m.rot||{},rv=m.rev||{};
   const st=(f,n,u)=>f==null?'<small>ainda sem registo</small>':f<0?`<b class="xmais">passou ${kmF(-f)} ${u}</b>`:f<=n?`<b class="xmais">faltam ${kmF(f)} ${u}</b>`:`<small>faltam ${kmF(f)} ${u}</small>`;
   const fpr=pr.d?(pr.n||MTD.pr)-diasDe(pr.d):null,fro=ro.km!=null&&odo?ro.km+(ro.n||MTD.rot)-odo:null;
@@ -1534,7 +1562,7 @@ ${row('🔧 Revisão',`a cada <input type="number" class="xmtn" data-k="rev.nd" 
 function mfHtml(ck){const L_=S.mf.map((x,i)=>[x,i]).filter(([x])=>x.car===ck).sort((a,b)=>a[0].d<b[0].d?1:-1);if(!L_.length)return '<p><small>Ainda sem faturas deste carro.</small></p>';
   const TN={rev:'Revisão',pn:'Pneus novos',rot:'Rodar pneus',out:'Outra'};
   return `<ul class="xlgu">${L_.map(([x,i])=>`<li><span>${new Date(x.d+'T12:00').toLocaleDateString('pt-PT')}${x.km?' · '+kmF(x.km)+' km':''} · <b>${TN[x.t]||''}</b> ${esc(x.x||'')}</span><span><b>${eur(x.c||0)}</b>${x.img?` <button type="button" class="xmfv" data-i="${i}">📷</button>`:''}<button type="button" data-mfdel="${i}">✕</button></span>${x.img?`<img class="xmfimg" data-i="${i}" hidden alt="Fatura">`:''}</li>`).join('')}</ul>`}
-function carFill(){if(!$('xcarp'))return;const ck=ckC();if($('xodo'))$('xodo').value=mtOf(ck).odo||'';
+function carFill(){if(!$('xcarp'))return;const ck=ckC();if($('xodo'))$('xodo').value=mtOf(ck).odo||'';{const D=S.desde[ck]||{},a=document.activeElement;if(a!==$('xpam'))$('xpam').value=D.m||'';if(a!==$('xpak'))$('xpak').value=D.km0??''}subs();
   $('xkgl').innerHTML=kgHtml(ck);$('xaql').innerHTML=aqHtml(ck);$('xwbl').innerHTML=wbHtml(ck);$('xctl').innerHTML=ctHtml(ck);$('xpal').innerHTML=dieHtml(ck)+paHtml(ck);$('xmtl').innerHTML=mtHtml(ck);$('xmfl').innerHTML=mfHtml(ck);if(!$('xmfd').value)$('xmfd').value=hojeD();if(typeof dtFill==='function')dtFill();lmFill()}
 function lmFill(){const b=$('xlmx');if(!b)return;$('xlmo').checked=S.lmax.on!==false;$('xlmv').value=S.lmax.v;const v=S.lmax.v,ac=[...FAV].map(k=>KM.get(k)).filter(r=>r&&r[7]!=null&&r[7]>v);
   $('xlms').textContent=(ac.length?`Agora acima de ${eur(v)}: ${ac.map(r=>r[0]+' ('+eur(r[7],3)+')').join(', ')}. `:'Nenhum favorito está acima agora. ')+'O aviso chega no dia em que um favorito passa para cima do limite (recolha da manhã; precisa do SYNC_CODE).'}
@@ -1707,21 +1735,21 @@ function regSave(box){const q=regCalc(box);if(!q)return;const {r,c,ck,kwh,x}=q,c
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b&&!e.target.classList.contains('xlgc'))regCalc(b)});
 document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b)regCalc(b)});
 function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').textContent=L_.length?`· ${L_.length} registos`:'';
-  if(!L_.length){el.innerHTML='<p>Ainda sem registos. Abre um posto no mapa e toca em 🔌 Registar carregamento, ou regista um carregamento em casa aqui em baixo.</p>';return}
+  if(!L_.length){el.innerHTML='<p>Ainda sem registos. Abre um posto no mapa e toca em 🔌 Registar carregamento, ou regista um carregamento em casa aqui em cima.</p>';subs();return}
   const M=new Map();L_.forEach(s=>{const m=s.d.slice(0,7),ck=s.car||'?';if(!M.has(m))M.set(m,new Map());const G=M.get(m);if(!G.has(ck))G.set(ck,{nf:0,kf:0,cf:0,h:0,nc:0,kc:0,cc:0,b:0,ns:0,ks:0});const o=G.get(ck);
     o.b+=bat(s);if(s.solar){o.ns++;o.ks+=s.kwh}else if(s.casa){o.nc++;o.kc+=s.kwh;o.cc+=s.c}else{o.nf++;o.kf+=s.kwh;o.cf+=s.c;o.h+=emCasa(s)}});
   const mes=m=>new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'long',year:'numeric'}),k1=v=>v.toLocaleString('pt-PT',{maximumFractionDigits:1});
   const sg=v=>v>=0?`<b class="xmenos">+${eur(v)}</b>`:`<b class="xmais">−${eur(-v)}</b>`,F=S.fuel;
   // consumo real por carro
-  let h='<h4>🚗 Consumo real</h4><div class="xcons">'+['kia','ford'].concat(L_.some(s=>s.car==='out')?['out']:[]).map(ck=>{const c=consumo(ck),nm=esc(XV[ck].n.replace(/ \(.*/,''));
-    if(!c.cb)return `<p><b>${nm}:</b> <small>ainda sem quilómetros. Escreve os km do mês no resumo aqui em baixo. Até lá uso ${String(CSD[ck]).replace('.',',')} kWh/100 km.</small></p>`;
+  const hc='<h4>🚗 Consumo real</h4><div class="xcons">'+['kia','ford'].concat(L_.some(s=>s.car==='out')?['out']:[]).map(ck=>{const c=consumo(ck),nm=esc(XV[ck].n.replace(/ \(.*/,''));
+    if(!c.cb)return `<p><b>${nm}:</b> <small>ainda sem quilómetros. Escreve os km em 🚗 Carro › 📏 Km. Até lá uso ${String(CSD[ck]).replace('.',',')} kWh/100 km.</small></p>`;
     const n=x=>x.toLocaleString('pt-PT',{maximumFractionDigits:1});
     return `<p><b>${nm}:</b> ${n(c.cb)} kWh/100 km na bateria <small>(${n(c.cw)} com as perdas do carregamento)</small> · autonomia real ≈ <b>${Math.round(c.aut)} km</b> com ${XV[ck].kwh} kWh <small>· ${k1(c.km)} km${c.mes?' (km por mês)':''}, ${c.n} ${c.n===1?'carregamento':'carregamentos'}</small><br>💶 Custo real: <b>${eur(c.ek*100)}/100 km</b> <small>(casa, solar e postos juntos)</small> · em ${FN[F.t]}: ${eur(flOf(ck)*fpM(hojeD().slice(0,7)))}/100 km <button type="button" class="cl xcu" data-ck="${ck}">Usar nas rotas</button></p>`}).join('')+
-    '<small>Para ser certo, regista todos os carregamentos (também os de casa). Escreve os km de cada carro em cada mês, no resumo por mês aqui em baixo (o conta-quilómetros em «Mais» é opcional).</small>'+'</div>';
-  h+=mesHtml()+ondeHtml()+solHtml()+prevHtml()+esHtml()+anoHtml();
+    '<small>Para ser certo, regista todos os carregamentos (também os de casa). Escreve os km de cada mês em 🚗 Carro › 📏 Km.</small>'+'</div>';
+  let h=`<div data-s="ana">${prevHtml()+anoHtml()+ondeHtml()+hc+esHtml()+solHtml()}</div><div data-s="mes">${mesHtml()}`;
   h+=`<h4>Resumo por mês</h4><p class="xlgh"><small>Poupança fora de casa = o que pagarias pela mesma energia em casa (preço de casa de cada carro, com as perdas da tomada; menu Custo) menos o que pagaste fora. Positivo: ficou mais barato fora. Negativo: teria sido mais barato em casa.</small></p>
-<p class="xlgh xfuel">⛽ Comparar com <select id="xfut"><option value="g" ${F.t==='g'?'selected':''}>gasolina</option><option value="d" ${F.t==='d'?'selected':''}>gasóleo</option></select> a <input type="number" id="xfup" min="0.5" max="4" step="0.001" inputmode="decimal" style="width:6.5em" value="${F.px||''}" placeholder="média"> €/L, carro a combustível equivalente ${['kia','ford'].map(c=>`${c==='kia'?'ao':'e ao'} ${esc(CN[c])}: <input type="number" class="xful" data-c="${c}" min="2" max="20" step="0.1" inputmode="decimal" aria-label="L/100 km, ${esc(CN[c])}" value="${flOf(c)}">`).join(' ')} L/100 km<br><small>${CBT}</small></p>`;
-  [...M].sort((a,b)=>a[0]<b[0]?1:-1).forEach(([m,G])=>{h+=`<div class="xrm"><b class="xrt">${mes(m).replace(/^./,c=>c.toUpperCase())}</b>`;let tk=0,tc=0,tf=0;
+<details class="xaj" id="xfuc" ${FUC?'open':''}><summary>⛽ Mudar a comparação com ${FN[F.t]} (preço e consumo)</summary><p class="xlgh xfuel">⛽ Comparar com <select id="xfut"><option value="g" ${F.t==='g'?'selected':''}>gasolina</option><option value="d" ${F.t==='d'?'selected':''}>gasóleo</option></select> a <input type="number" id="xfup" min="0.5" max="4" step="0.001" inputmode="decimal" style="width:6.5em" value="${F.px||''}" placeholder="média"> €/L, carro a combustível equivalente ${['kia','ford'].map(c=>`${c==='kia'?'ao':'e ao'} ${esc(CN[c])}: <input type="number" class="xful" data-c="${c}" min="2" max="20" step="0.1" inputmode="decimal" aria-label="L/100 km, ${esc(CN[c])}" value="${flOf(c)}">`).join(' ')} L/100 km<br><small>${CBT}</small></p></details>`;
+  [...M].sort((a,b)=>a[0]<b[0]?1:-1).forEach(([m,G],mi)=>{const h0=h;h='';let tk=0,tc=0,tf=0;
     [...G].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([ck,o])=>{const car=XV[ck];h+=`<div class="xrc"><b>🚗 ${car?esc(car.n.replace(/ \(.*/,'')):'Sem carro indicado <small>(edita com ✏️)</small>'}</b>`;
       if(o.nf)h+=`<div>🔌 <b>Fora de casa:</b> ${o.nf} ${o.nf===1?'carregamento':'carregamentos'} · ${k1(o.kf)} kWh · pagaste <b>${eur(o.cf)}</b> (${eur(o.cf/o.kf,3)}/kWh). Em casa pagarias ${eur(o.h)}.</div><div class="xrp">Poupança fora de casa: ${sg(o.h-o.cf)}</div>`;
       if(o.nc)h+=`<div>🏠 <b>Em casa:</b> ${o.nc} ${o.nc===1?'carregamento':'carregamentos'} · ${k1(o.kc)} kWh · pagaste <b>${eur(o.cc)}</b></div>`;
@@ -1729,8 +1757,9 @@ function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const 
       const kx=car&&kmMes(ck)[m],kr=kx?kx.km:null,km=kr||o.b/consUse(car?ck:carK())*100,fu=km*flOf(car?ck:carK())/100*fpM(m),pg=o.cf+o.cc;tk+=o.kf+o.kc+o.ks;tc+=pg;tf+=fu;
       if(car)h+=`<div class="xkmr">📏 Km feitos neste mês: <input type="number" class="xkmi" data-c="${ck}" data-m="${m}" min="0" step="1" inputmode="numeric" value="${kx&&!kx.lido?kr:''}" placeholder="${kr||'km'}"> ${kr?`<small>${kx.lido?'(lidos no conta-quilómetros dos carregamentos) ':''}· ${(o.b/kr*100).toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh/100 km · ${eur(pg/kr*100)}/100 km</small>`:''}</div>`;
       h+=`<div>⛽ ${kr?'Os ':'Os ~'}${Math.round(km)} km em ${FN[F.t]} custariam ${eur(fu)} → ${sg(fu-pg)}</div></div>`});
-    h+=`<div class="xrtot">Total do mês: ${k1(tk)} kWh · pagaste <b>${eur(tc)}</b>${G.size>1?` · em ${FN[F.t]} ${eur(tf)} → ${sg(tf-tc)}`:''}</div></div>`});
-  h+='<h4>Carregamentos</h4>';
+    const ab=LGR.has(m)?LGR.get(m):mi===0;
+    h=h0+`<details class="xrm" data-rm="${m}" ${ab?'open':''}><summary><b class="xrt">${mes(m).replace(/^./,c=>c.toUpperCase())}</b> <span>${k1(tk)} kWh · <b>${eur(tc)}</b> · vs ${FN[F.t]} ${sg(tf-tc)}</span></summary>${h}</details>`});
+  h+='</div><div data-s="reg"><h4>Os meus carregamentos</h4>';
   const G=new Map();L_.forEach((s,i)=>{const m=s.d.slice(0,7);if(!G.has(m))G.set(m,[]);G.get(m).push(i)});
   const ms=[...G.keys()].sort().reverse();
   ms.forEach((m,mi)=>{const ix=G.get(m).slice().reverse(),kk=ix.reduce((a,i)=>a+L_[i].kwh,0),cc=ix.reduce((a,i)=>a+L_[i].c,0);
@@ -1741,7 +1770,13 @@ function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const 
 <label>kWh <input type="number" class="xe-k" min="0" step="0.01" inputmode="decimal" value="${s.kwh}"></label><label>Custo € <input type="number" class="xe-c" min="0" step="0.01" inputmode="decimal" value="${s.c}"></label>
 <label>Carro ${carSel('xe-car',s.car||'')}</label><label>km <input type="number" class="xe-km" min="0" step="1" inputmode="numeric" value="${s.km??''}" placeholder="—"></label><label class="ck"><input type="checkbox" class="xe-h" ${s.casa?'checked':''}> Em casa</label><span><button type="button" class="go" data-sv="${i}">Guardar</button> <button type="button" class="cl" data-cx="1">Cancelar</button></span></li>`;
         return `<li><span>${esc(s.d.slice(8,10)+'/'+s.d.slice(5,7)+' '+s.d.slice(11,16))} · <b>${esc(s.solar?'☀️ Solar':s.casa?'🏠 Casa':s.n)}</b>${s.l?' · '+esc(s.l):''}${s.f&&!s.casa?' · '+esc(s.f):''} · <small>${s.car?esc(CN[s.car]||s.car):'carro?'}${s.km?' · '+s.km.toLocaleString('pt-PT')+' km':''}</small></span><span>${s.kwh.toLocaleString('pt-PT')} kWh · ${eur(s.c)} · ${eur(s.c/s.kwh,3)}/kWh <button type="button" data-ed="${i}" title="Editar" aria-label="Editar este registo">✏️</button><button type="button" data-del="${i}" title="Apagar" aria-label="Apagar este registo">✕</button></span></li>`}).join('')+'</ul></details>'});
-  el.innerHTML=h}
+  el.innerHTML=h+'</div>';subs()}
+// separadores dentro de Carregamentos e de Carro: lembra o último de cada um
+const SUB={};
+function subs(){document.querySelectorAll('.xsub').forEach(b=>{const p=b.dataset.p,B=[...b.querySelectorAll('button')];if(!SUB[p]){let v=null;try{v=sessionStorage.getItem('ev-sub-'+p)}catch(e){}SUB[p]=B.some(x=>x.dataset.t===v)?v:B[0].dataset.t}
+  B.forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===SUB[p]));$(p).querySelectorAll('[data-s]').forEach(x=>x.hidden=x.dataset.s!==SUB[p])})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.xsub button');if(!b)return;const p=b.parentNode.dataset.p;SUB[p]=b.dataset.t;try{sessionStorage.setItem('ev-sub-'+p,b.dataset.t)}catch(_){}subs();if(b.parentNode.getBoundingClientRect().top<60)b.parentNode.scrollIntoView({block:'start'})});
+let FUC=false;const LGR=new Map();document.addEventListener('toggle',e=>{const d=e.target;if(d.id==='xfuc')FUC=d.open;if(d.dataset&&d.dataset.rm)LGR.set(d.dataset.rm,d.open)},true);
 let LGE=-1;const LGO=new Map();
 function logCsv(){const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   return 'data;posto;localidade;operador;ficha;kwh;custo;casa;carro;km;solar\n'+S.log.map(s=>[s.d,s.casa?'Casa':s.n,s.l||'',s.o||'',s.f||'',String(s.kwh).replace('.',','),String(s.c).replace('.',','),s.casa?1:0,s.car||'',s.km||'',s.solar?1:''].map(q).join(';')).join('\n')+'\n'}
@@ -1805,7 +1840,7 @@ function layout(){
   const q=s=>f.querySelector(s),par=el=>el&&el.closest('label')||el;
   const grp=(t,els)=>{const d=document.createElement('div');d.className='xg';d.innerHTML=`<div class="xgt">${t}</div><div class="xgb"></div>`;els.filter(Boolean).forEach(e=>d.lastChild.appendChild(e));return d};
   const area=document.createElement('div');area.id='xarea';area.className='xarea';f.before(area);
-  const E={};['es','na','subpd','subio','ch','hd','xop','xcfp','xord','xfav','loc','mx','xinst','rt','xal','mud','xlgp','xcarp','xsch','xsyp'].forEach(k=>E[k]=$(k));
+  const E={};['es','na','subpd','subio','ch','hd','xop','xcfp','xord','xfav','loc','mx','xinst','rt','xal','mud','xlgp','xcarp','xsyp'].forEach(k=>E[k]=$(k));
   const chips=[...f.querySelectorAll('.chip[data-c]')];
   const mx=E.mx&&E.mx.closest('.rg'),pre=q('.pre');
   const pF=document.createElement('div');pF.className='xpanel';pF.id='xp-f';pF.hidden=true;
@@ -1819,9 +1854,9 @@ function layout(){
   const quick=document.createElement('div');quick.className='xq';const bs=document.createElement('div');bs.className='xsrch';bs.innerHTML='<input type="search" id="xsq" placeholder="🔎 Procurar posto ou morada" aria-label="Procurar posto por nome ou morada" autocomplete="off"><div id="xsr" class="xsr" hidden role="listbox"></div>';quick.append(bs,E.loc,par(E.xord),E.xfav);
   {const tm=$('tm');if(tm&&!$('xaa')){const b=document.createElement('button');b.type='button';b.id='xaa';b.className=tm.className;b.title='Letra maior';b.setAttribute('aria-pressed',document.documentElement.dataset.letra==='g');b.textContent='A+';b.addEventListener('click',()=>{const g=document.documentElement.dataset.letra!=='g';document.documentElement.dataset.letra=g?'g':'';b.setAttribute('aria-pressed',g);try{localStorage.setItem('ev-letra',g?'g':'')}catch(e){}});tm.after(b)}}
   // menus
-  const M=[['f','🔎 Filtros',pF],['c','⚡ Custo',pC],['rt','🧭 Rota',E.rt],['xal','⭐ Alertas',E.xal],['mud','🔔 Mudanças',E.mud],['xlgp','📒 Carregamentos',E.xlgp],['xcarp','🚗 Carro',E.xcarp],['xsch','🏠 Schneider',E.xsch],['xsyp','☁️ Sincronizar',E.xsyp]].filter(m=>m[2]);
+  const M=[['f','🔎 Filtros',pF],['c','⚡ Custo',pC],['rt','🧭 Rota',E.rt],['xal','⭐ Alertas',E.xal],['mud','🔔 Mudanças',E.mud],['xlgp','📒 Carregamentos',E.xlgp],['xcarp','🚗 Carro',E.xcarp],['xsyp','☁️ Sincronizar',E.xsyp]].filter(m=>m[2]);
   const nav=document.createElement('nav');nav.id='xnav';nav.className='xnav';nav.setAttribute('aria-label','Menus');
-  nav.innerHTML=M.map(([k,t])=>`<button type="button" data-m="${k}" aria-expanded="false">${t}${k==='f'?' <span id="xfc" class="xbadge" hidden></span>':''}</button>`).join('');
+  nav.innerHTML=M.map(([k,t])=>`<button type="button" data-m="${k}" aria-expanded="false"><i>${t.split(' ')[0]}</i> ${t.split(' ').slice(1).join(' ')}${k==='f'?' <span id="xfc" class="xbadge" hidden></span>':''}</button>`).join('');
   area.before(nav);nav.after(quick);
   f.hidden=true;area.appendChild(f); // fica escondido (guarda os seletores antigos)
   M.forEach(([k,,el])=>{area.appendChild(el);if(el.tagName==='DETAILS'){el.classList.add('xin');const s=el.querySelector(':scope>summary');if(s)s.hidden=true;el.hidden=!el.open}else el.hidden=true});
@@ -2683,6 +2718,8 @@ def avisar_datas():
                 dia = datetime.date.fromisoformat(str(x.get("d") or ""))
             except ValueError:
                 continue
+            while (dia - hoje).days < -30:  # repete-se todos os anos
+                dia = dia.replace(year=dia.year + 1) if (dia.month, dia.day) != (2, 29) else datetime.date(dia.year + 1, 2, 28)
             falta = (dia - hoje).days
             if falta in (30, 7, 1, 0):
                 custo = x.get("c")
