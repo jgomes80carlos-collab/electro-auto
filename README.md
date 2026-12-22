@@ -12,7 +12,7 @@ Em cada atualização, o site fica guardado em `cf/site/index.html` e é publica
 - `cf/functions/estado.js`: a função que devolve o estado ao vivo.
 - `.github/workflows/atualizar.yml`: os agendamentos.
 
-Para correr à mão: "Actions" > "Atualizar carregadores" > "Run workflow", e escolha `estado` ou `precos`.
+Para correr à mão: "Actions" > "Atualizar carregadores" > "Run workflow", e escolha `rapido` (preços dos favoritos e dos postos abaixo de 0,20 €/kWh, uns 10 minutos), `estado` ou `precos` (recolha completa).
 
 Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 

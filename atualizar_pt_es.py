@@ -385,6 +385,7 @@ def recolher(paises, lim, workers, pasta, stamp):
             row = linha_posto(pk, L, lim) if L.get("country") in paises else None
             if row:
                 row["estado"] = ESTADOS.get(pk, ("",))[0]
+                row["lido"] = int(time.time() // 60)
             feitos[pk] = row
             out.write(json.dumps({"pk": pk, "row": row}, ensure_ascii=False) + "\n"); out.flush()
             if n % 250 == 0:
@@ -397,6 +398,58 @@ def recolher(paises, lim, workers, pasta, stamp):
         if r and pk in ESTADOS:
             r["estado"] = ESTADOS[pk][0]
     return [r for r in feitos.values() if r]
+
+
+def recolher_rapido(paises, workers, lim, pasta, site):
+    """Rele so os favoritos, os postos com alguma tomada abaixo do limite e os que faltam na ultima recolha; os
+    outros ficam com o ultimo preco lido. Acrescenta ao ficheiro da ultima recolha, sem criar o de hoje: assim a
+    recolha completa do dia nao se da por feita."""
+    global BOXES
+    import glob
+    BOXES = [b for p in paises for b in PAISES[p]["boxes"]]
+    fichs = sorted(glob.glob(os.path.join(pasta, f"recolha_{'_'.join(paises).lower()}_[0-9]*.jsonl")))
+    feitos = {}
+    for fich in fichs:  # do mais antigo para o mais recente
+        with open(fich, encoding="utf-8") as f:
+            for ln in f:
+                try:
+                    d = json.loads(ln); feitos[d["pk"]] = d["row"]
+                except Exception:
+                    pass
+    if not feitos:
+        raise SystemExit("Sem uma recolha completa guardada: corre primeiro o modo precos.")
+    ids = sorted(collect_ids())
+    fav = set(ler_alertas())
+    e_fav = lambda r: (r["nome"] or "", r["morada"] or "", r["codigo_postal"] or "") in fav
+    favs = {pk for pk in ids if feitos.get(pk) and e_fav(feitos[pk])}
+    baratos = {pk for pk in ids if feitos.get(pk) and feitos[pk]["abaixo_limite"]}
+    novos = {pk for pk in ids if pk not in feitos}
+    if len(novos) > 0.2 * len(ids):
+        raise SystemExit(f"A ultima recolha esta incompleta (faltam {len(novos)} postos): corre o modo precos.")
+    alvo = sorted(favs | baratos | novos)
+    print(f"Atualizacao rapida: {len(alvo)} postos a reler ({len(favs)} favoritos, {len(baratos)} abaixo de {lim:.2f} EUR/kWh, {len(novos)} por ler).", flush=True)
+    t0, lidos, mud = time.time(), 0, 0
+    with open(fichs[-1], "a", encoding="utf-8") as out, ThreadPoolExecutor(workers) as ex:
+        for pk, L in zip(alvo, ex.map(fetch_location, alvo)):
+            if L is None:
+                continue  # sem resposta: fica o preco anterior
+            row, ant = (linha_posto(pk, L, lim) if L.get("country") in paises else None), feitos.get(pk)
+            if row:
+                row["lido"] = int(time.time() // 60); lidos += 1
+                if ant and ant.get("conectores") != row["conectores"]:
+                    mud += 1
+                    print(f"  mudou: {row['nome']} ({row['cidade']}): {ant['preco_kwh_min']} -> {row['preco_kwh_min']}", flush=True)
+            feitos[pk] = row
+            out.write(json.dumps({"pk": pk, "row": row}, ensure_ascii=False) + "\n"); out.flush()
+    print(f"  {lidos} postos relidos em {(time.time() - t0) / 60:.0f} min; {mud} com precos ou tomadas diferentes.")
+    rows = [feitos[pk] for pk in ids if feitos.get(pk)]
+    for pk in ids:
+        if feitos.get(pk):
+            feitos[pk]["estado"] = ESTADOS[pk][0]
+    antes = len(_pts(site))
+    if len(rows) < 0.95 * antes:
+        raise SystemExit(f"So {len(rows)} postos, quando o site tem {antes}: nao mexo no site.")
+    return rows
 
 
 def gravar_csv(rows, lim, pasta, stamp, tag):
@@ -457,13 +510,14 @@ def para_pts(rows, lim):
         P.append([r["nome"] or "", r["morada"] or "", r["codigo_postal"] or "", r["cidade"] or "", r["operador"] or "",
                   pk, r["potencias_abaixo_limite_kw"] or "", rd(p), rd(px), rd(a), rd(t), cat,
                   float(r["lat"]), float(r["lon"]), 1 if r["funciona_com_electroverse"] else 0,
-                  cj, COD.get(r.get("estado") or "", None), r.get("pais") or "PRT"])
+                  cj, COD.get(r.get("estado") or "", None), r.get("lido"), r.get("pais") or "PRT"])
     return P
 
 
 def marcar_mudancas(P, antigos, paises_antes):
     """Indice 15: None = igual; preco antigo; -1 = antes sem preco; 'novo' = posto novo barato.
-    Indice 16: estado; indice 17: conectores [ficha, kW, EUR/kWh, ativacao, EUR/min, quantos]."""
+    Indice 16: estado; indice 17: conectores [ficha, kW, EUR/kWh, ativacao, EUR/min, quantos];
+    indice 18: quando o preco foi lido (minutos desde 1970, UTC; None se nao se sabe)."""
     key = lambda la, lo: (round(la, 5), round(lo, 5))
     porc = {}
     for o in antigos:
@@ -471,6 +525,7 @@ def marcar_mudancas(P, antigos, paises_antes):
     usados, n, morad = set(), 0, 0
     for x in P:
         pais = x.pop()  # tira o pais (o mapa nao o usa)
+        lido = x.pop()
         est = x.pop()   # estado: volta a entrar no fim (indice 16)
         cj = x.pop() if len(x) > 15 else None  # conectores: indice 17
         cand = porc.get(key(x[12], x[13]), [])
@@ -490,6 +545,7 @@ def marcar_mudancas(P, antigos, paises_antes):
         x.append(ant)
         x.append(est)
         x.append(cj)
+        x.append(lido)
         n += ant is not None
     return n, morad
 
@@ -642,6 +698,7 @@ def garantir_estado_ui(html, quando):
     html = aplicar_extras_ui(html)
     html = aplicar_tomadas(html)
     html = aplicar_rota_lista(html)
+    html = aplicar_rota_cartao(html)
     html = aplicar_obd_ui(html)
     return html
 
@@ -710,6 +767,23 @@ def aplicar_rota_lista(html):
     for a, b in trocas:
         if s.count(a) != 1:
             print(f"  aviso: lista da rota nao aplicada (falta o trecho {a[:60]!r}); o resto foi atualizado.")
+            return html
+        s = s.replace(a, b)
+    return s
+
+
+def aplicar_rota_cartao(html):
+    """Resultado da rota num cartao simples (X.rotaCard)."""
+    if "X.rotaCard(" in html:
+        return html
+    trocas = [
+        ("const fim=ul?", "const fim=RT.fim=ul?"),
+        ("    msg(h);\n", "    msg(X.rotaCard(h,{stops,car,gap,gm,fim:RT.fim,km:fkm(tot),seg:fin.duration}));\n"),
+    ]
+    s = html
+    for a, b in trocas:
+        if s.count(a) != 1:
+            print(f"  aviso: cartao da rota nao aplicado (falta o trecho {a[:60]!r}); o resto foi atualizado.")
             return html
         s = s.replace(a, b)
     return s
@@ -939,7 +1013,10 @@ X_CSS = """<style id="xcss">#op,#kw{display:none!important}
 .xtoast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;max-width:min(420px,90%);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 4px 14px #0004}.xtoast[hidden]{display:none}
 .xrt{display:inline-flex;gap:6px;flex-wrap:wrap}.xrt select{min-height:44px;max-width:280px}
 #xver{position:fixed;width:max-content;box-sizing:border-box;left:50%;bottom:16px;transform:translateX(-50%);z-index:3000;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--p);color:#fff;font-size:15px;box-shadow:0 6px 20px #0006;max-width:calc(100vw - 32px)}#xver button{flex:none;width:auto;min-width:max-content;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-weight:700;cursor:pointer}#xord{width:auto}header #tm{margin-left:0!important}.xlgm{border-bottom:1px solid var(--line)}.xlgm>summary{cursor:pointer;padding:8px 0;font-size:15px}.xlgm .xlgu{margin-bottom:8px}.xlgu button[data-ed]{margin-left:10px}.xlgu .xdel{color:#cf222e;font-weight:700}.xlge{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);padding:8px!important;border-radius:8px}.xlge input{min-height:38px;font:inherit;font-size:14px}.xlge input[type=number]{width:6em}.xlge input[type=text]{width:12em}.xlge .go,.xlge .cl{all:revert;min-height:38px;padding:0 14px;font:inherit;border-radius:8px;cursor:pointer}.xlge .go{background:var(--p);color:#fff;border:0}.xrm{padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;line-height:1.5}.xrm .xrt{display:block;font-size:16px;margin-bottom:4px}.xrm ul{margin:2px 0 6px;padding-left:20px}.xsrch{position:relative;flex:1 1 240px;max-width:420px}.xsrch input{width:100%;min-height:44px;font:inherit;font-size:15px;padding:0 12px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);box-sizing:border-box}.xsr{position:absolute;z-index:1300;top:48px;left:0;right:0;max-height:60vh;overflow-y:auto;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px #0003}.xsr[hidden]{display:none}.xsr button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.xsr button:hover,.xsr button:focus{background:var(--card)}.xsr small{color:var(--mute)}.xsr p{margin:8px 12px}.xshb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xshw{margin:-4px 0 8px;font-size:13px}.xsht{width:100%;font:inherit;font-size:12px}.xnbx{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.xnbx input[type=number]{width:5em;min-height:36px}.xnbx small,#xnbs{color:var(--mute);font-size:13px}#xwbc{width:6.5em}html[data-letra=g] body{font-size:18px}html[data-letra=g] header,html[data-letra=g] .xnav,html[data-letra=g] .xq,html[data-letra=g] .xarea,html[data-letra=g] #ls,html[data-letra=g] .leaflet-popup-content{zoom:1.15}#xaa[aria-pressed=true]{font-weight:800}#xsch label.go{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;border-radius:10px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}#xschv select{min-height:38px;font:inherit;max-width:14em}#xsolk,#xsolp{width:5em}.xkmd{all:unset;cursor:pointer;color:var(--mute);margin-left:2px}#xkmm{min-height:36px;font:inherit}.xkmr input{width:6.5em;min-height:34px;font:inherit}#xdtl .xdtc{width:8em}.xano{padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#1f6feb22,#1a7f3722);border:1px solid var(--line);font-size:15px}.xano p{margin:4px 0}#xanos{min-height:40px;margin-top:8px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xwat{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid #1a7f37;border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xwxm{display:block;flex-basis:100%;font-size:13px}#xdiar{width:4.5em;min-height:36px}#xdtl input[type=date]{min-height:36px;font:inherit}#xdtl input[type=number]{width:5.5em;min-height:36px}#xdtl td{padding:4px 6px}#xdtl p{margin:8px 0 4px}#xcarp input[type=number]{width:6.5em;min-height:36px;font:inherit}#xcarp input[type=month],#xcarp select{min-height:36px;font:inherit}#xmtl td,#xctl td{padding:5px 8px;vertical-align:top}.xmtok{min-height:36px!important;padding:0 10px!important;font-size:13px!important}#xmff{margin:6px 0}#xmfx{flex:1 1 14em}.xmfimg{flex-basis:100%;max-width:100%;border-radius:8px;margin-top:6px}#xlmv{width:5em;min-height:36px}#xcarp h4{margin:14px 0 6px}.xkgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-width:640px}.xkgg label{display:flex;align-items:center;justify-content:space-between;gap:6px}.xkgg input{width:6em!important}#xkgl button{min-width:44px}#xaql label,#xwbl label,#xpal label{display:inline-flex;align-items:center;gap:6px;margin:3px 10px 3px 0;white-space:nowrap}.xvlb{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;flex-basis:100%;padding:6px 10px;border:1.5px dashed var(--bd);border-radius:10px}.xvlb input[type=number]{width:5em;min-height:36px}.xvlb small{flex-basis:100%;color:var(--mute)}.xrc{padding:4px 0 6px;border-bottom:1px dashed var(--line)}.xrc:last-of-type{border-bottom:0}.xcons p{margin:4px 0}.xcons .cl{min-height:34px;padding:0 10px;font:inherit;font-size:13px;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xfuel input[type=number]{width:5.5em}.xlgv{font-size:14px;min-height:1.3em}.xlgx summary{cursor:pointer;color:var(--mute);font-size:13px}.xlgx label{margin-top:5px}.xlge select{min-height:38px;font:inherit}.xrp{font-size:16px;margin:2px 0 4px}.xrp .xmenos{color:#1a7f37}.xrp .xmais{color:#cf222e}#xlgl details.xlgm>summary{background:none!important;color:var(--ink)!important;border:0!important;border-radius:0!important;font-weight:400}.xrtot{border-top:1px solid var(--line);padding-top:4px;margin-top:4px}.xtw{overflow-x:auto}.xtw th{font-size:12px;vertical-align:bottom}.xtw th small{font-weight:400;color:var(--mute)}.xtw td,.xtw th{white-space:nowrap;padding:6px 8px}#xref{width:5.5em}.xin>summary{display:none!important}.xnav{display:flex;gap:6px;padding:0 max(3vw,14px) 8px;overflow-x:auto;scrollbar-width:thin}.xnav button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}.xnav button[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--p);color:#fff;font-size:12px}.xbadge[hidden]{display:none}.xq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(3vw,14px) 10px}.xarea{padding:0 max(3vw,14px)}.xarea>details.rt{padding:0 0 12px}.xarea>details.rt[hidden],.xpanel[hidden]{display:none}.xpanel{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.xg{display:flex;flex-direction:column;gap:6px;min-width:0}.xgt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.xgb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xgh{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}.xin>.xopp{position:static;box-shadow:none;width:auto;max-height:none;border:0;padding:0;background:none}.xarea .xalb{margin-top:0}#xarea details.rt>.rtf{margin-top:0}.xvf{display:flex;flex-direction:column;gap:2px;margin-top:4px}.xvf i{font-style:normal}.xsA{color:#1a7f37;font-weight:700}.xsC{color:#9a6700}.xsO{color:#cf222e}.xoc{font-size:12px;margin:0 0 8px}.xoc table{border-collapse:separate;border-spacing:2px;margin:3px 0;width:100%}.xoc th{font-weight:600;font-size:10px;color:var(--mute);text-align:center}.xoc tr th:first-child{text-align:left;white-space:nowrap}.xoc td{text-align:center;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:2px 0}.xoc td.xna{background:var(--line);color:var(--mute)}.xoc td.xnow{outline:2px solid var(--ink)}.xlgb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--p);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xlg{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.xlg[hidden]{display:none}.xlg label{display:flex;justify-content:space-between;align-items:center;gap:6px}.xlg input,.xlg select{min-height:34px;font:inherit;font-size:14px;max-width:60%}.xlg small{color:var(--mute)}.xlg .go{min-height:40px;border:0;border-radius:8px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer}.xlgu{list-style:none;margin:0;padding:0}.xlgu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line)}.xlgu button{all:unset;cursor:pointer;margin-left:8px;color:var(--mute)}.xlgh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xlgh input{min-height:40px;font:inherit;font-size:15px}.xlgh input[type=number]{width:6.5em}.xlgil{display:inline-flex;align-items:center;cursor:pointer}.xalb .go{min-height:44px;padding:0 18px;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--p);color:#fff;cursor:pointer}.xalb .cl{min-height:44px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xmcbt{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-left:auto}#xmc{position:fixed;inset:0;z-index:5000;background:#0b0d12;color:#fff;overflow-y:auto;padding:14px;font-size:20px}#xmc[hidden]{display:none}.xmcon{overflow:hidden}.xmch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.xmch b{font-size:26px}.xmch span{color:#9aa4b2;font-size:15px;flex:1}.xmch button{width:56px;height:56px;border-radius:50%;border:2px solid #9aa4b2;background:none;color:#fff;font-size:26px;cursor:pointer}.xmcc{margin:14px 0;padding:14px;border-radius:16px;background:#151b24}.xmcn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:24px;font-weight:700}.xmcn span{overflow:hidden;text-overflow:ellipsis}.xmcn b{font-size:34px;color:#58a6ff;white-space:nowrap}.xmcn small{font-size:16px;color:#9aa4b2}.xmci{color:#c9d1d9;font-size:17px;margin:6px 0}.xmcv{font-size:18px;min-height:1.2em}.xok{color:#3fb950}.xko{color:#f85149}.xmcg{display:block;margin-top:10px;padding:16px;border-radius:12px;background:#1f6feb;color:#fff;text-align:center;font-size:24px;font-weight:800;text-decoration:none}.xmcm{color:#9aa4b2;font-size:16px}.xfav[hidden]{display:none}.xcfp .xopp{width:min(340px,92vw)}.xcfp label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}.xcfp input{width:5.5em;min-height:36px}.xcfp small{color:var(--mute)}#xll{display:flex;flex-direction:column;gap:4px}#xlr{min-height:36px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
-.xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}.xalt{display:block;opacity:.8}.xrlh{padding:12px 14px 6px;font-weight:700;font-size:14px}.xrlh small{font-weight:400;color:var(--mute)}.xrlp{background:color-mix(in srgb,var(--bt) 10%,transparent)}.xrln{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0b57d0;color:#fff;font-size:12px;margin-right:6px}
+.xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}.xalt{display:block;opacity:.8}.xld{display:block;color:var(--mute);font-size:12.5px;margin:2px 0 6px}.xldv{color:#b3261e;font-weight:600}
+.xrc{max-width:640px;margin-top:10px;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}.xrc p{margin:0}.xrct{padding:14px 16px;display:flex;flex-wrap:wrap;gap:6px 22px}.xrct span{display:flex;flex-direction:column;color:var(--mute);font-size:13px}.xrct b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.xrcp{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}.xrcp .xrln{width:26px;height:26px;font-size:14px;margin:0}.xrcp button{all:unset;cursor:pointer;font-weight:700;text-decoration:underline dotted;min-width:0;overflow-wrap:anywhere}.xrcp button:focus-visible{outline:3px solid var(--casa);border-radius:6px}.xrcp div{min-width:0}.xrcp small{display:block;color:var(--mute);font-size:13.5px}.xrcp em{font-style:normal;font-weight:600;display:block;margin-top:2px}
+.xrc a.xrn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}.xrc a.xrg{background:var(--bt);border-color:var(--bt);color:#fff;display:flex;margin:12px 16px 16px;min-height:48px;font-size:16px}.xrc+.xrd{max-width:640px;margin-top:4px}.xrlh{padding:12px 14px 6px;font-weight:700;font-size:14px}.xrlh small{font-weight:400;color:var(--mute)}.xrlp{background:color-mix(in srgb,var(--bt) 10%,transparent)}.xrln{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0b57d0;color:#fff;font-size:12px;margin-right:6px}
 .xalb{margin-top:10px;font-size:14px;max-width:900px}.xalb table{border-collapse:collapse;width:100%}.xalb td,.xalb th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.xalb input[type=number]{width:5.5em;min-height:40px}.xalb input[type=checkbox]{width:20px;height:20px;accent-color:var(--p)}.xalb textarea{width:100%;font:12px monospace}.xalh{color:var(--mute);font-size:13px}.leaflet-popup-content{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
 /*des*/
 :root{--r:14px;--sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06);--pl:light-dark(#e8f0fe,#132038);--ok:light-dark(#1a7f37,#3fb950);--ko:light-dark(#cf222e,#f85149)}
@@ -1302,19 +1379,24 @@ function popF(html){const w=document.createElement('div');w.innerHTML=html;const
   const q=s=>w.querySelector(s),tb=p.querySelector(':scope>table'),lk=q('.lk'),lv=q('.lv'),xc=q('.xc'),T=(t,v,els)=>{els=els.filter(Boolean);if(!els.length)return;const d=document.createElement('details');d.className='xsec';d.innerHTML=`<summary><span>${t}</span><em></em></summary><div class="xsb"></div>`;d.querySelector('em').textContent=v||'';d.lastChild.append(...els);x.append(d);return d};
   const val=t=>{const l=tb&&[...tb.rows].find(l=>l.cells[0].textContent.startsWith(t));return l?l.cells[1].firstChild.textContent.trim():''};
   const g=document.createElement('div');g.className='xpg';const at=val('Taxa'),mi=val('Por minuto');g.innerHTML='<b></b><small></small>';g.firstChild.textContent=val('Preço mais baixo');g.lastChild.textContent=[at&&at!=='nenhuma'?'+ '+at+' de ativação':'',mi&&mi!=='nada'?'+ '+mi:'',val('Operador')].filter(Boolean).join(' · ');
-  {const t=q('.tag'),e=parseFloat(g.firstChild.textContent.replace(',','.')),n=isNaN(e)?['Sem preço','s']:e<0.20?[e?'Barato':'Grátis por kWh','b']:e<0.45?['Preço médio','m']:['Caro','c'];if(t){t.textContent=n[0];t.style.background=COR[n[1]];if(n[1]==='m'||n[1]==='s')t.style.color='#1d1500'}}
+  {const t=q('.tag'),e=parseFloat(g.firstChild.textContent.replace(',','.')),n=isNaN(e)?['Sem preço','s']:e<0.20?(e?['Barato','b']:['0 €/kWh','g']):e<0.45?['Preço médio','m']:['Caro','c'];if(t){t.textContent=n[0];t.style.background=COR[n[1]];if(n[1]==='m'||n[1]==='s')t.style.color='#1d1500'}}
   const ac=document.createElement('div');ac.className='xpa';const fb=q('.xfb'),cb=q('.xlgb');if(lk)ac.append(lk.lastElementChild);if(cb){cb.textContent='Carreguei aqui';ac.append(cb)}if(fb)ac.append(fb);
   const cus=()=>{const c=x.querySelector('.xc input:checked');return c?c.closest('label').querySelector('b').textContent:''},oc=q('.oc'),av=[...x.children].find(e=>e.classList.contains('xav')),rf=q('.xlg'),xd=q('.xd'),om=oc&&oc.querySelector('.oc-m');
-  x.prepend(...[g,av,lv,ac,rf].filter(Boolean));
+  x.prepend(...[g,q('.xld'),av,lv,ac,rf].filter(Boolean));
   const dc=T('Custo do carregamento',cus(),[xc]);if(dc)dc.addEventListener('change',()=>setTimeout(()=>dc.querySelector('em').textContent=cus(),0));
   T('Outros cartões',om?(om.classList.contains('oc-v')?'há mais barato':''):'',[oc]);
   T('Horas e histórico de preço','',[q('.xocw'),q('.xh')]);
   T('Todos os dados','',[xd,tb,q('.xwat'),q('.xshb'),lk]);
   return w}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('xsec')&&d.closest('.leaflet-popup')&&map._popup)try{map._popup._updateLayout();map._popup._updatePosition();map._popup._adjustPan()}catch(_){}},true);
+// quando o preço deste posto foi lido (índice 18); sem essa hora, vale o dia da recolha completa
+function lidoTxt(r){const hm=d=>d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),dia=d=>Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5),nd=n=>n<=0?'hoje':n===1?'ontem':`há ${n} dias`;let n,t='';
+  if(r[18]){const d=new Date(r[18]*6e4);n=dia(d);t=nd(n)+' às '+hm(d)}
+  else{const m=(document.querySelector('.cnt')||document.body).textContent.match(/preços recolhidos a (\d\d)\/(\d\d)\/(\d{4})/);if(!m)return '';n=dia(new Date(+m[3],m[2]-1,+m[1]));t=nd(n)}
+  return `<small class="xld${n>2?' xldv':''}">Preço lido ${t}${n>2?': confirma antes de ires':''}</small>`}
 function pop(r){
   const f=FAV.has(key(r)),d=dist(r);
-  return `<div class="xp">${aviso(r)}${custoHtml(r)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xocw" data-k="${esc(key(r))}">${ocHtml(r)}</div><div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
+  return `<div class="xp">${lidoTxt(r)}${aviso(r)}${custoHtml(r)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xocw" data-k="${esc(key(r))}">${ocHtml(r)}</div><div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
     `<button type="button" class="xfb" data-k="${esc(key(r))}" aria-pressed="${f}">${f?'★ Favorito':'☆ Favorito'}</button><button type="button" class="xlgb">⚡ Carreguei aqui</button><button type="button" class="xwat" data-k="${esc(key(r))}">${WAT.has(key(r))?'🔔 À espera que fique livre… (tocar para parar)':'🔔 Avisar quando ficar livre'}</button><button type="button" class="xshb" data-k="${esc(key(r))}">📤 Partilhar este posto</button>${regForm(r)}</div>`;
 }
 // ---- perto de ti: os 3 postos que mais compensam (custo da carga + energia e tempo da ida e volta), com os filtros ativos
@@ -1384,7 +1466,7 @@ function init(){
   kSync();favSync();opFill();rtFill();
   $('xpm').value=S.pm;$('xrff').checked=!!S.rf;$('xtv').value=S.tv;
   $('xord').value=S.ord==='d'?'p':S.ord;if(S.ord==='d')S.ord='p';
-  $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;cfgFill();alFill();logFill();sySync();syPull();setTimeout(consRota,500);nbFill();vlFill();dtFill();carFill();diaFill();try{document.documentElement.dataset.letra=localStorage.getItem('ev-letra')||'';if(!localStorage.getItem('ev-tema')&&matchMedia('(prefers-color-scheme: dark)').matches&&$('tm'))$('tm').click()}catch(_){}vistaIni();abrirLink();addEventListener('hashchange',abrirLink);{const LG=L.Control.extend({options:{position:'bottomleft'},onAdd(){const d=L.DomUtil.create('div','xleg');d.innerHTML=`<b>€/kWh</b> <span><i style="background:${COR.b}"></i>até 0,20</span> <span><i style="background:${COR.m}"></i>0,20 a 0,45</span> <span><i style="background:${COR.c}"></i>mais de 0,45</span>`;return d}});new LG().addTo(map)}$('xlgcr')&&($('xlgcr').value=carK());
+  $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;cfgFill();alFill();logFill();sySync();syPull();setTimeout(consRota,500);nbFill();vlFill();dtFill();carFill();diaFill();try{document.documentElement.dataset.letra=localStorage.getItem('ev-letra')||'';if(!localStorage.getItem('ev-tema')&&matchMedia('(prefers-color-scheme: dark)').matches&&$('tm'))$('tm').click()}catch(_){}vistaIni();abrirLink();addEventListener('hashchange',abrirLink);{const LG=L.Control.extend({options:{position:'bottomleft'},onAdd(){const d=L.DomUtil.create('div','xleg');d.innerHTML=`<b>€/kWh</b> <span><i style="background:${COR.g}"></i>0</span> <span><i style="background:${COR.b}"></i>até 0,20</span> <span><i style="background:${COR.m}"></i>0,20 a 0,45</span> <span><i style="background:${COR.c}"></i>mais de 0,45</span>`;return d}});new LG().addTo(map)}$('xlgcr')&&($('xlgcr').value=carK());
   const GC=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','xgeo');b.type='button';b.title='Mostrar onde estou e ordenar pelos postos mais perto';b.setAttribute('aria-label','Mostrar onde estou');b.innerHTML='<span>◎</span>';L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>locate(true));GB=b;return b}});
   new GC().addTo(map);
   fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
@@ -1544,6 +1626,13 @@ async function rotaFim(stops,vivo){RT.mos=null;RT.todos=false;RT.nt=cur.length;R
   const tk={...RT.tk},tv=Math.max(0,S.tv||0),ord=x=>x.tk.s.tot+tv*x.tk.s.h+x.off*(.3+tv*.065)+(S.pm==='p'?5*x.off:0);tomar(A);Object.assign(RT.tk,tk);
   RT.alts=(RT.alts||[]).map(g=>g.filter(x=>x.tk&&!RT.bad.has(x.i)).sort((x,y)=>ord(x)-ord(y)));
   RT.mos=[...new Set([...stops,...RT.alts.flat()].map(x=>x.i))]}
+// resultado da rota num cartão: onde parar, quanto tempo, quanto custa e «Navegar»; o resto fica em «Pormenores da rota»
+function rotaCard(h,o){const er=(h.match(/<div class="err">.*?<\/div>/g)||[]).join(''),ps=(RT.par||[]).filter(x=>x.tk&&o.stops.includes(x)),so=(k,f)=>ps.reduce((a,x)=>a+f(x),0),hh=so(0,x=>x.tk.s.h),eu=so(0,x=>x.tk.s.tot),q=(b,t)=>`<span><b>${b}</b>${t}</span>`;
+  h=h.replace(/<div class="err">.*?<\/div>/g,'').replace(/<div><a href="https:\/\/www\.google[^>]*>[^<]*<\/a><\/div>/,'');
+  if(!o.car||o.gap)return er+h+`<div class="xrc"><a class="xrn xrg" style="margin-top:16px" href="${o.gm}" target="_blank" rel="noopener">Navegar</a></div>`;
+  return er+`<div class="xrc"><p class="xrct">${q(o.km,'distância')}${q(fmin(o.seg/3600+hh),ps.length?`com ${fmin(hh)} a carregar`:'de viagem')}${ps.length?q('≈ '+eur(eu),ps.length>1?`em ${ps.length} paragens`:'1 paragem'):q('Sem paragens','a bateria chega')}${q(Math.round(o.fim)+' %','à chegada')}</p>`+
+    ps.map((x,k)=>`<div class="xrcp"><b class="xrln">${k+1}</b><div><button type="button" data-s="${x.i}">${esc(x.r[0])}</button><small>${esc(x.r[3])} · km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</small><em>${fmin(x.tk.s.h)} · ≈ ${eur(x.tk.s.tot)}</em><small>${tomN(x.tk.c)}, de ${Math.round(x.ch)} a ${Math.round(x.L)} %</small></div><a class="xrn" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${x.r[12]},${x.r[13]}" target="_blank" rel="noopener" aria-label="Navegar até ${esc(x.r[0])}">Navegar</a></div>`).join('')+
+    `<a class="xrn xrg" href="${o.gm}" target="_blank" rel="noopener">${ps.length?'Navegar a viagem toda':'Navegar'}</a></div><details class="xsec xrd"><summary><span>Pormenores da rota</span><em></em></summary><div class="xsb">${h}</div></details>`}
 function rotaLs(){if(!RT.off||!RT.mos)return null;if(RT.todos)return `<li class="xrlh"><button type="button" class="more" data-rtd="0">Mostrar só as paragens e alternativas</button></li>`;
   const li=(x,n,s)=>{const d=s&&s.tk?x.tk.s.tot-s.tk.s.tot:0;return `<li class="${n?'xrlp':''}"><button data-i="${x.i}"><i style="background:${colorOf(x.r)}"></i><span class="nm">${n?`<b class="xrln">${n}</b>`:''}${star(x.r)}${esc(x.r[0])}</span><span class="pr">${eur(x.tk.s.tot)}<small class="xli">${n?'~'+fmin(x.tk.s.h):Math.abs(d)<.005?'o mesmo':(d>0?'mais ':'menos ')+eur(Math.abs(d))}</small></span><span class="mt"><span><span class="rk">km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</span> · ${esc(x.r[3])}<br>${tomN(x.tk.c)}, ${eur(x.tk.c.p)}/kWh · ${n?'':'~'+fmin(x.tk.s.h)+', '}de ${Math.round(x.ch)} a ${Math.round(x.L)} %</span></span></button></li>`};
   return RT.par.map((s,k)=>s.tk?`<li class="xrlh">${RT.par.length>1?`Paragem ${k+1}`:'Paragem'}</li>`+li(s,k+1)+(RT.alts[k]&&RT.alts[k].length?`<li class="xrlh">Alternativas${RT.par.length>1?' à paragem '+(k+1):''} <small>se preferires parar noutro sítio</small></li>`+RT.alts[k].map(x=>li(x,0,s)).join(''):''):'').join('')+
@@ -2253,12 +2342,12 @@ function layout(){
 }
 function fCount(){setTimeout(()=>{const b=$('xfc');if(!b)return;const n=filtN();
   b.hidden=!n;b.textContent=n},0)}
-return {obd:{S,sv,XV,curva},opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,rotaF,rotaFim,rotaLs,filtrada:()=>!!S.rf,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
+return {obd:{S,sv,XV,curva},opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,rotaF,rotaFim,rotaLs,rotaCard,filtrada:()=>!!S.rf,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
 })();
 window.EVX=X;
 /*/xt*/
 """
-X_COR = "const COR={b:'#0c7a9e',m:'#eda320',c:'#c2372b',s:'#a9b2ba'},NIV=r=>{const e=ep(r);return e==null?'s':e<0.20?'b':e<0.45?'m':'c'},colorOf=r=>COR[NIV(r)];"
+X_COR = "const COR={g:'#22a06b',b:'#1d5fd1',m:'#eda320',c:'#c2372b',s:'#a9b2ba'},NIV=r=>{const e=ep(r);return e==null?'s':e===0?'g':e<0.20?'b':e<0.45?'m':'c'},colorOf=r=>COR[NIV(r)];"
 X_HOOKS = [
     (".bindPopup(()=>pop(r),", ".bindPopup(()=>X.pf(pop(r)),"),
     (".bindPopup(()=>pop(x.r),", ".bindPopup(()=>X.pf(pop(x.r)),"),
@@ -2383,10 +2472,11 @@ def aplicar_extras_ui(html):
     except ValueError as e:
         print(f"  aviso: extras do site nao aplicados (falta o trecho {str(e)[:60]!r}); o resto foi atualizado.")
         return html
-    # tres cores por preco do kWh (e cinzento sem preco); o tamanho destaca os baratos
+    # quatro cores por preco do kWh (e cinzento sem preco); o tamanho destaca os baratos
     s = re.sub(r"^const (?:colorOf|COR)=.*$", lambda _: X_COR, s, flags=re.M)
     s = re.sub(r"radius:(?:r\[15\]|ep\(r\))!=null[^}]*?,fillColor:colorOf\(r\),fillOpacity:[^}]*?\}", "radius:ep(r)!=null&&ep(r)<.2?7:4.5,weight:1,color:'#fff',fillColor:colorOf(r),fillOpacity:.9}", s)
-    s = re.sub(r"Azul, âmbar e magenta têm.*?abaixo de 0,36 €/kWh;", "Cores: azul até 0,20 €/kWh, amarelo de 0,20 a 0,45 €/kWh e vermelho a partir de 0,45 €/kWh; os pontos maiores são os baratos;", s, count=1, flags=re.S)
+    s = s.replace("Cores: azul até 0,20 €/kWh, amarelo", "Cores: verde a 0 €/kWh (pode haver ativação), azul até 0,20 €/kWh, amarelo")
+    s = re.sub(r"Azul, âmbar e magenta têm.*?abaixo de 0,36 €/kWh;", "Cores: verde a 0 €/kWh (pode haver ativação), azul até 0,20 €/kWh, amarelo de 0,20 a 0,45 €/kWh e vermelho a partir de 0,45 €/kWh; os pontos maiores são os baratos;", s, count=1, flags=re.S)
     if s.count("Os preços na Electroverse mudam:") == 1:
         s = s.replace("Os preços na Electroverse mudam:", X_NOTA + "Os preços na Electroverse mudam:")
     s = s.replace("radius:r[15]!=null?10:big(r[11])?7:5,weight:r[15]!=null?4:big(r[11])?2:1,color:r[15]!=null?'#111':'#fff'",
@@ -3397,6 +3487,8 @@ def main():
     ap.add_argument("--sem-site", action="store_true", help="so recolhe e grava os CSV")
     ap.add_argument("--so-estado", action="store_true",
                     help="nao recolhe precos: so atualiza o estado (livre/fora de servico) dos postos do site (minutos)")
+    ap.add_argument("--rapido", action="store_true",
+                    help="rele so os favoritos e os postos abaixo do limite, a partir da ultima recolha guardada em --out")
     ap.add_argument("--publicar", action="store_true", help="no fim publica no Cloudflare Pages (wrangler)")
     ap.add_argument("--semanal", action="store_true",
                     help="so envia para o telemovel o resumo da semana (carregamentos por carro e favoritos)")
@@ -3450,6 +3542,8 @@ def main():
             print(f"  aviso: ocupacao nao atualizada ({e})")
         avisar_estado(P, antes)
         rows = None
+    elif a.rapido:
+        rows = recolher_rapido(paises, a.workers, a.max, a.out, a.site)
     elif a.csv:
         rows = ler_csv(a.csv)
         print(f"{len(rows)} postos lidos de {a.csv}")
@@ -3515,6 +3609,9 @@ def refazer_site(a, rows, paises, stamp):
     m = re.search(r"preços recolhidos a (\d\d/\d\d)/\d{4}", html)
     prev = m.group(1) if m else "?"
     hoje = time.strftime("%d/%m/%Y")
+    if a.rapido:  # a data geral continua a ser a da recolha completa; cada posto mostra a sua
+        m = re.search(r"preços recolhidos a (\d\d/\d\d/\d{4})", html)
+        hoje = m.group(1) if m else hoje
     P = para_pts(rows, a.max)
     nmud, morad = marcar_mudancas(P, antigos, paises_antes)
     novo = atualizar_pagina(html, P, paises, prev, hoje, nmud)
