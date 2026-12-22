@@ -641,6 +641,7 @@ def garantir_estado_ui(html, quando):
     html = aplicar_mudancas_ui(html)
     html = aplicar_extras_ui(html)
     html = aplicar_tomadas(html)
+    html = aplicar_rota_lista(html)
     html = aplicar_obd_ui(html)
     return html
 
@@ -681,6 +682,34 @@ async function vivo(stops,lv){let j=[];try{j=await getJ('/estado?p='+stops.slice
     for a, b in trocas:
         if min(i, j, k, m) < 0 or s.count(a) != 1:
             print(f"  aviso: rota tomada a tomada nao aplicada (falta o trecho {a[:60]!r}); o resto foi atualizado.")
+            return html
+        s = s.replace(a, b)
+    return s
+
+
+def aplicar_rota_lista(html):
+    """Rota: conta com todos os postos (os filtros do mapa so a pedido), carrega so o necessario
+    e mostra na lista e no mapa as paragens e as alternativas."""
+    if "X.rotaF(" in html:
+        return html
+    trocas = [
+        ("function filt(){\n", "function filt(){\n  const xr=X.rotaF();if(xr)return xr;\n"),
+        ("  const ls=$('ls');\n", "  const ls=$('ls'),xl=X.rotaLs();\n  if(xl&&!RT.todos){ls.innerHTML=xl;return}\n"),
+        ("RT.fs=new Map();RT.tk={};", "RT.fs=new Map();RT.tk={};RT.mos=null;RT.alts=[];RT.todos=false;"),
+        ("    stops.forEach((x,k)=>RT.si[x.i]=k+1);", "    await X.rotaFim(stops,vivo);cur=filt();\n    stops.forEach((x,k)=>RT.si[x.i]=k+1);"),
+        ("${cur.length.toLocaleString('pt-PT')} postos a menos de ${RT.dv} km da rota com os filtros de cima (lista ao lado, por ordem do caminho).",
+         "${RT.nt===1?'1 posto':RT.nt.toLocaleString('pt-PT')+' postos'} a menos de ${RT.dv} km do caminho${X.filtrada()?', com os filtros do mapa':''}."),
+        ("carregas até ${pc(bc)} e paras antes de baixar de ${pc(bm)}.", "chegas sempre com pelo menos ${pc(bm)} e carregas só o necessário${stops.length?` (no máximo até ${pc(bc)})`:''}."),
+        ("let pk=0,pb=b0;stops.forEach(x=>{x.ch=pb-(x.km-pk)/kmPct;pk=x.km;pb=bc});", "const ul=stops[stops.length-1];"),
+        ("const fim=pb-(c.km-pk)/kmPct;", "const fim=ul?ul.L-(c.km-ul.km+1.3*ul.off)/kmPct:b0-c.km/kmPct;"),
+        (" · km ${Math.round(x.km)}, a ${fkm(x.off)} da rota · chegas com ~${pc(x.ch)}${X.parTxt(x)}", " · km ${Math.round(x.km)}, a ${fkm(x.off)} do caminho${X.parTxt(x)}"),
+        ("não há tomadas a funcionar com estes filtros a menos de ${RT.dv} km da rota. Aumenta o desvio, o preço máximo ou a bateria à saída.",
+         "não há tomadas a funcionar${X.filtrada()?' com os filtros do mapa':''} a menos de ${RT.dv} km do caminho. Aumenta o desvio ou a bateria à saída${X.filtrada()?', ou desliga «Usar os filtros do mapa»':''}."),
+    ]
+    s = html
+    for a, b in trocas:
+        if s.count(a) != 1:
+            print(f"  aviso: lista da rota nao aplicada (falta o trecho {a[:60]!r}); o resto foi atualizado.")
             return html
         s = s.replace(a, b)
     return s
@@ -842,7 +871,7 @@ X_HTML_F = """<!--xf--><span class="xk" role="group" aria-label="Potência"><but
   <details class="xop xcfp" id="xcfp"><summary title="Preço em casa e perdas de carregamento">⚙️ Casa e perdas</summary><div class="xopp"><b>🏠 Carregar em casa: <span class="xlcn2"></span></b><small>Cada carro tem o seu preço, carregador e perdas. </small><label>Preço <input type="number" id="xhp" min="0" max="2" step="0.005" inputmode="decimal"> €/kWh</label><label>Potência do carregador <input type="number" id="xhk" min="1" max="22" step="0.1" inputmode="decimal"> kW</label><b>Perdas do <span id="xlcn"></span></b><small>Energia que se perde entre a rede e a bateria, por velocidade de carga. </small><div id="xll"></div><button type="button" id="xlr">Repor valores típicos</button></div></details>
   <button type="button" class="xfav" id="xinst" hidden>📲 Instalar app</button>
   <!--/xf-->"""
-X_HTML_R = """<!--xr--><span class="xrt"><label class="rg">Paragens <select id="xpm" aria-label="Como escolher as paragens"><option value="c">Mais barato no total</option><option value="p">Mais perto da rota</option></select></label><label class="rg">O teu tempo vale <input type="number" id="xtv" min="0" max="100" step="1" inputmode="decimal" aria-label="Valor do tempo em euros por hora"> €/h</label><select id="xrs" aria-label="Rotas guardadas"><option value="">Rotas guardadas</option></select><button type="button" id="xrsv" class="cl">☆ Guardar rota</button><button type="button" id="xrdl" class="cl" title="Apagar a rota escolhida" aria-label="Apagar a rota escolhida" hidden>🗑</button><button type="button" id="xrsh" class="cl">📤 Partilhar rota</button><button type="button" id="xwxb" class="cl">🌦️ Ajustar ao tempo</button><small id="xwxm" class="xwxm"></small><span class="xvlb"><label><input type="checkbox" id="xvl"> 🛣️ <b>Viagem longa</b></label> <label>só postos de <input type="number" id="xvlk" min="22" max="400" step="10" inputmode="numeric" aria-label="Potência mínima em kW"> kW ou mais</label> <small id="xvlm"></small></span></span><!--/xr-->"""
+X_HTML_R = """<!--xr--><span class="xrt"><label class="rg">Paragens <select id="xpm" aria-label="Como escolher as paragens"><option value="c">Mais barato no total</option><option value="p">Mais perto da rota</option></select></label><label class="ck"><input type="checkbox" id="xrff"> Usar os filtros do mapa</label><label class="rg">O teu tempo vale <input type="number" id="xtv" min="0" max="100" step="1" inputmode="decimal" aria-label="Valor do tempo em euros por hora"> €/h</label><select id="xrs" aria-label="Rotas guardadas"><option value="">Rotas guardadas</option></select><button type="button" id="xrsv" class="cl">☆ Guardar rota</button><button type="button" id="xrdl" class="cl" title="Apagar a rota escolhida" aria-label="Apagar a rota escolhida" hidden>🗑</button><button type="button" id="xrsh" class="cl">📤 Partilhar rota</button><button type="button" id="xwxb" class="cl">🌦️ Ajustar ao tempo</button><small id="xwxm" class="xwxm"></small><span class="xvlb"><label><input type="checkbox" id="xvl"> 🛣️ <b>Viagem longa</b></label> <label>só postos de <input type="number" id="xvlk" min="22" max="400" step="10" inputmode="numeric" aria-label="Potência mínima em kW"> kW ou mais</label> <small id="xvlm"></small></span></span><!--/xr-->"""
 X_ALERTAS = """<!--xal--><details class="rt" id="xal"><summary>⭐ Alertas dos favoritos <small id="xals"></small></summary><div class="xalb">
 <h4>Os teus favoritos</h4><details class="xaj"><summary>Quando é que recebo um aviso?</summary><p>Avisos no telemóvel (app ntfy, o mesmo tópico das mudanças de preço) para os teus favoritos: sempre que o preço sobe (o preço mais baixo ou o de qualquer ficha: kWh, ativação ou minuto, comparado com a recolha anterior), quando desce abaixo do limite que escolheres e quando o posto fica fora de serviço (ou volta a funcionar), quando fica livre (se marcares «Quando ficar livre»; o estado é lido de 3 em 3 horas).</p></details>
 <div id="xall"></div>
@@ -910,7 +939,7 @@ X_CSS = """<style id="xcss">#op,#kw{display:none!important}
 .xtoast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;max-width:min(420px,90%);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 4px 14px #0004}.xtoast[hidden]{display:none}
 .xrt{display:inline-flex;gap:6px;flex-wrap:wrap}.xrt select{min-height:44px;max-width:280px}
 #xver{position:fixed;width:max-content;box-sizing:border-box;left:50%;bottom:16px;transform:translateX(-50%);z-index:3000;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--p);color:#fff;font-size:15px;box-shadow:0 6px 20px #0006;max-width:calc(100vw - 32px)}#xver button{flex:none;width:auto;min-width:max-content;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-weight:700;cursor:pointer}#xord{width:auto}header #tm{margin-left:0!important}.xlgm{border-bottom:1px solid var(--line)}.xlgm>summary{cursor:pointer;padding:8px 0;font-size:15px}.xlgm .xlgu{margin-bottom:8px}.xlgu button[data-ed]{margin-left:10px}.xlgu .xdel{color:#cf222e;font-weight:700}.xlge{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);padding:8px!important;border-radius:8px}.xlge input{min-height:38px;font:inherit;font-size:14px}.xlge input[type=number]{width:6em}.xlge input[type=text]{width:12em}.xlge .go,.xlge .cl{all:revert;min-height:38px;padding:0 14px;font:inherit;border-radius:8px;cursor:pointer}.xlge .go{background:var(--p);color:#fff;border:0}.xrm{padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;line-height:1.5}.xrm .xrt{display:block;font-size:16px;margin-bottom:4px}.xrm ul{margin:2px 0 6px;padding-left:20px}.xsrch{position:relative;flex:1 1 240px;max-width:420px}.xsrch input{width:100%;min-height:44px;font:inherit;font-size:15px;padding:0 12px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);box-sizing:border-box}.xsr{position:absolute;z-index:1300;top:48px;left:0;right:0;max-height:60vh;overflow-y:auto;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px #0003}.xsr[hidden]{display:none}.xsr button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.xsr button:hover,.xsr button:focus{background:var(--card)}.xsr small{color:var(--mute)}.xsr p{margin:8px 12px}.xshb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xshw{margin:-4px 0 8px;font-size:13px}.xsht{width:100%;font:inherit;font-size:12px}.xnbx{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.xnbx input[type=number]{width:5em;min-height:36px}.xnbx small,#xnbs{color:var(--mute);font-size:13px}#xwbc{width:6.5em}html[data-letra=g] body{font-size:18px}html[data-letra=g] header,html[data-letra=g] .xnav,html[data-letra=g] .xq,html[data-letra=g] .xarea,html[data-letra=g] #ls,html[data-letra=g] .leaflet-popup-content{zoom:1.15}#xaa[aria-pressed=true]{font-weight:800}#xsch label.go{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;border-radius:10px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}#xschv select{min-height:38px;font:inherit;max-width:14em}#xsolk,#xsolp{width:5em}.xkmd{all:unset;cursor:pointer;color:var(--mute);margin-left:2px}#xkmm{min-height:36px;font:inherit}.xkmr input{width:6.5em;min-height:34px;font:inherit}#xdtl .xdtc{width:8em}.xano{padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#1f6feb22,#1a7f3722);border:1px solid var(--line);font-size:15px}.xano p{margin:4px 0}#xanos{min-height:40px;margin-top:8px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xwat{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid #1a7f37;border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xwxm{display:block;flex-basis:100%;font-size:13px}#xdiar{width:4.5em;min-height:36px}#xdtl input[type=date]{min-height:36px;font:inherit}#xdtl input[type=number]{width:5.5em;min-height:36px}#xdtl td{padding:4px 6px}#xdtl p{margin:8px 0 4px}#xcarp input[type=number]{width:6.5em;min-height:36px;font:inherit}#xcarp input[type=month],#xcarp select{min-height:36px;font:inherit}#xmtl td,#xctl td{padding:5px 8px;vertical-align:top}.xmtok{min-height:36px!important;padding:0 10px!important;font-size:13px!important}#xmff{margin:6px 0}#xmfx{flex:1 1 14em}.xmfimg{flex-basis:100%;max-width:100%;border-radius:8px;margin-top:6px}#xlmv{width:5em;min-height:36px}#xcarp h4{margin:14px 0 6px}.xkgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-width:640px}.xkgg label{display:flex;align-items:center;justify-content:space-between;gap:6px}.xkgg input{width:6em!important}#xkgl button{min-width:44px}#xaql label,#xwbl label,#xpal label{display:inline-flex;align-items:center;gap:6px;margin:3px 10px 3px 0;white-space:nowrap}.xvlb{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;flex-basis:100%;padding:6px 10px;border:1.5px dashed var(--bd);border-radius:10px}.xvlb input[type=number]{width:5em;min-height:36px}.xvlb small{flex-basis:100%;color:var(--mute)}.xrc{padding:4px 0 6px;border-bottom:1px dashed var(--line)}.xrc:last-of-type{border-bottom:0}.xcons p{margin:4px 0}.xcons .cl{min-height:34px;padding:0 10px;font:inherit;font-size:13px;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xfuel input[type=number]{width:5.5em}.xlgv{font-size:14px;min-height:1.3em}.xlgx summary{cursor:pointer;color:var(--mute);font-size:13px}.xlgx label{margin-top:5px}.xlge select{min-height:38px;font:inherit}.xrp{font-size:16px;margin:2px 0 4px}.xrp .xmenos{color:#1a7f37}.xrp .xmais{color:#cf222e}#xlgl details.xlgm>summary{background:none!important;color:var(--ink)!important;border:0!important;border-radius:0!important;font-weight:400}.xrtot{border-top:1px solid var(--line);padding-top:4px;margin-top:4px}.xtw{overflow-x:auto}.xtw th{font-size:12px;vertical-align:bottom}.xtw th small{font-weight:400;color:var(--mute)}.xtw td,.xtw th{white-space:nowrap;padding:6px 8px}#xref{width:5.5em}.xin>summary{display:none!important}.xnav{display:flex;gap:6px;padding:0 max(3vw,14px) 8px;overflow-x:auto;scrollbar-width:thin}.xnav button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}.xnav button[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--p);color:#fff;font-size:12px}.xbadge[hidden]{display:none}.xq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(3vw,14px) 10px}.xarea{padding:0 max(3vw,14px)}.xarea>details.rt{padding:0 0 12px}.xarea>details.rt[hidden],.xpanel[hidden]{display:none}.xpanel{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.xg{display:flex;flex-direction:column;gap:6px;min-width:0}.xgt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.xgb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xgh{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}.xin>.xopp{position:static;box-shadow:none;width:auto;max-height:none;border:0;padding:0;background:none}.xarea .xalb{margin-top:0}#xarea details.rt>.rtf{margin-top:0}.xvf{display:flex;flex-direction:column;gap:2px;margin-top:4px}.xvf i{font-style:normal}.xsA{color:#1a7f37;font-weight:700}.xsC{color:#9a6700}.xsO{color:#cf222e}.xoc{font-size:12px;margin:0 0 8px}.xoc table{border-collapse:separate;border-spacing:2px;margin:3px 0;width:100%}.xoc th{font-weight:600;font-size:10px;color:var(--mute);text-align:center}.xoc tr th:first-child{text-align:left;white-space:nowrap}.xoc td{text-align:center;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:2px 0}.xoc td.xna{background:var(--line);color:var(--mute)}.xoc td.xnow{outline:2px solid var(--ink)}.xlgb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--p);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xlg{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.xlg[hidden]{display:none}.xlg label{display:flex;justify-content:space-between;align-items:center;gap:6px}.xlg input,.xlg select{min-height:34px;font:inherit;font-size:14px;max-width:60%}.xlg small{color:var(--mute)}.xlg .go{min-height:40px;border:0;border-radius:8px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer}.xlgu{list-style:none;margin:0;padding:0}.xlgu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line)}.xlgu button{all:unset;cursor:pointer;margin-left:8px;color:var(--mute)}.xlgh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xlgh input{min-height:40px;font:inherit;font-size:15px}.xlgh input[type=number]{width:6.5em}.xlgil{display:inline-flex;align-items:center;cursor:pointer}.xalb .go{min-height:44px;padding:0 18px;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--p);color:#fff;cursor:pointer}.xalb .cl{min-height:44px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xmcbt{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-left:auto}#xmc{position:fixed;inset:0;z-index:5000;background:#0b0d12;color:#fff;overflow-y:auto;padding:14px;font-size:20px}#xmc[hidden]{display:none}.xmcon{overflow:hidden}.xmch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.xmch b{font-size:26px}.xmch span{color:#9aa4b2;font-size:15px;flex:1}.xmch button{width:56px;height:56px;border-radius:50%;border:2px solid #9aa4b2;background:none;color:#fff;font-size:26px;cursor:pointer}.xmcc{margin:14px 0;padding:14px;border-radius:16px;background:#151b24}.xmcn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:24px;font-weight:700}.xmcn span{overflow:hidden;text-overflow:ellipsis}.xmcn b{font-size:34px;color:#58a6ff;white-space:nowrap}.xmcn small{font-size:16px;color:#9aa4b2}.xmci{color:#c9d1d9;font-size:17px;margin:6px 0}.xmcv{font-size:18px;min-height:1.2em}.xok{color:#3fb950}.xko{color:#f85149}.xmcg{display:block;margin-top:10px;padding:16px;border-radius:12px;background:#1f6feb;color:#fff;text-align:center;font-size:24px;font-weight:800;text-decoration:none}.xmcm{color:#9aa4b2;font-size:16px}.xfav[hidden]{display:none}.xcfp .xopp{width:min(340px,92vw)}.xcfp label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}.xcfp input{width:5.5em;min-height:36px}.xcfp small{color:var(--mute)}#xll{display:flex;flex-direction:column;gap:4px}#xlr{min-height:36px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
-.xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}.xalt{display:block;opacity:.8}
+.xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}.xalt{display:block;opacity:.8}.xrlh{padding:12px 14px 6px;font-weight:700;font-size:14px}.xrlh small{font-weight:400;color:var(--mute)}.xrlp{background:color-mix(in srgb,var(--bt) 10%,transparent)}.xrln{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0b57d0;color:#fff;font-size:12px;margin-right:6px}
 .xalb{margin-top:10px;font-size:14px;max-width:900px}.xalb table{border-collapse:collapse;width:100%}.xalb td,.xalb th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.xalb input[type=number]{width:5.5em;min-height:40px}.xalb input[type=checkbox]{width:20px;height:20px;accent-color:var(--p)}.xalb textarea{width:100%;font:12px monospace}.xalh{color:var(--mute);font-size:13px}.leaflet-popup-content{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
 /*des*/
 :root{--r:14px;--sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06);--pl:light-dark(#e8f0fe,#132038);--ok:light-dark(#1a7f37,#3fb950);--ko:light-dark(#cf222e,#f85149)}
@@ -1312,10 +1341,10 @@ function vistaIni(){if(location.hash.length>2)return;vistaPt();
 function filtN(){let n=0;const dc={p:true,a:true,g:true,c:true,s:false};for(const k in dc)if(!!st.cat[k]!==dc[k])n++;
   if(st.mx<MXA)n++;if(($('loc')?$('loc').value:st.loc||'').trim())n++;if(!allK())n++;if(OPS)n++;if(st.na)n++;if(st.es>0)n++;if(st.ch)n++;if(S.ocf)n++;return n}
 function nFill(){const s=$('n');if(!s||!P.length)return;let b=$('xlf');if(!b){b=document.createElement('p');b.id='xlf';b.className='xlfp';s.closest('.cnt').append(b);b.addEventListener('click',e=>{if(e.target.closest('button'))limpaF()})}
-  const n=filtN()+(S.fo?1:0),t=P.filter(r=>catOf(r)!=='s').length;b.hidden=!n;if(n)b.innerHTML=`<span>${S.fo&&n===1?'Só os favoritos':`${n} ${n===1?'filtro ligado':'filtros ligados'}`}, de ${t.toLocaleString('pt-PT')} postos</span> <button type="button">Limpar filtros</button>`}
+  const n=filtN()+(S.fo?1:0),t=P.filter(r=>catOf(r)!=='s').length;b.hidden=!n||!!(RT.off&&(!S.rf||(RT.mos&&!RT.todos)));if(n)b.innerHTML=`<span>${S.fo&&n===1?'Só os favoritos':`${n} ${n===1?'filtro ligado':'filtros ligados'}`}, de ${t.toLocaleString('pt-PT')} postos</span> <button type="button">Limpar filtros</button>`}
 function limpaF(){st.cat={p:true,a:true,g:true,c:true,s:false};st.mx=MXA;st.loc='';if($('loc'))$('loc').value='';S.kc={ac:true,dc:true,hp:true};OPS=null;st.na=false;st.es=0;st.ch=false;HS=null;if($('hd'))$('hd').value='';S.fo=false;S.ocf=false;if($('oc-f'))$('oc-f').checked=false;
   kSync();favSync();opFill();sv();sync();st.shown=60;render();fCount()}
-function aposRender(){ptFill();nFill()}
+function aposRender(){ptFill();nFill();if(RT.off&&RT.mos&&RT.todos)$('ls').insertAdjacentHTML('afterbegin',rotaLs())}
 // ---- localizacao
 function toast(t){let el=document.querySelector('.xtoast');if(!el){el=document.createElement('div');el.className='xtoast';el.setAttribute('role','status');$('map').parentNode.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
 function drawMe(){if(!meL){map.createPane('xme').style.zIndex=450;meL=L.layerGroup().addTo(map)}meL.clearLayers();const rr=L.svg({pane:'xme'});
@@ -1353,7 +1382,7 @@ function init(){
   const kc={ac:0,dc:0,hp:0};P.forEach(r=>{const s=new Set(conns(r).map(cls));for(const k in kc)if(s.has(k))kc[k]++});
   document.querySelectorAll('.xkc').forEach(b=>{b.innerHTML=esc(CL[b.dataset.k])+' <small>'+kc[b.dataset.k].toLocaleString('pt-PT')+'</small>'});
   kSync();favSync();opFill();rtFill();
-  $('xpm').value=S.pm;$('xtv').value=S.tv;
+  $('xpm').value=S.pm;$('xrff').checked=!!S.rf;$('xtv').value=S.tv;
   $('xord').value=S.ord==='d'?'p':S.ord;if(S.ord==='d')S.ord='p';
   $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;cfgFill();alFill();logFill();sySync();syPull();setTimeout(consRota,500);nbFill();vlFill();dtFill();carFill();diaFill();try{document.documentElement.dataset.letra=localStorage.getItem('ev-letra')||'';if(!localStorage.getItem('ev-tema')&&matchMedia('(prefers-color-scheme: dark)').matches&&$('tm'))$('tm').click()}catch(_){}vistaIni();abrirLink();addEventListener('hashchange',abrirLink);{const LG=L.Control.extend({options:{position:'bottomleft'},onAdd(){const d=L.DomUtil.create('div','xleg');d.innerHTML=`<b>€/kWh</b> <span><i style="background:${COR.b}"></i>até 0,20</span> <span><i style="background:${COR.m}"></i>0,20 a 0,45</span> <span><i style="background:${COR.c}"></i>mais de 0,45</span>`;return d}});new LG().addTo(map)}$('xlgcr')&&($('xlgcr').value=carK());
   const GC=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','xgeo');b.type='button';b.title='Mostrar onde estou e ordenar pelos postos mais perto';b.setAttribute('aria-label','Mostrar onde estou');b.innerHTML='<span>◎</span>';L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>locate(true));GB=b;return b}});
@@ -1381,6 +1410,7 @@ $('xcar').addEventListener('change',cfgFill);
 $('xlr').addEventListener('click',()=>{const ck=$('xcar').value;S.loss[ck]=LD[ck].slice();S.hpc[ck]=0.15;S.hkc[ck]=7.4;cfgFill();cfgRead()});
 document.addEventListener('click',e=>{const d=$('xcfp');if(d&&d.open&&!d.classList.contains('xin')&&!d.contains(e.target))d.open=false});
 $('xpm').addEventListener('change',e=>{S.pm=e.target.value;sv()});
+$('xrff').addEventListener('change',e=>{S.rf=e.target.checked;sv();if(RT.off)$('rgo').click()});
 $('xtv').addEventListener('change',e=>{S.tv=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);sv()});
 $('xall').addEventListener('change',e=>{const i=e.target,k=i.dataset.ak;if(!k)return;const a=S.al[k]||(S.al[k]={});
   if(i.dataset.f==='l'){const v=parseFloat(String(i.value).replace(',','.'));a.l=isNaN(v)?null:v}else if(i.dataset.f==='lv')a.lv=i.checked;else a.o=i.checked;sv()});
@@ -1447,55 +1477,85 @@ function anom(r){if(!MED)medianas();const p=r[7];if(p==null)return '';
   const a=r[15];if(typeof a==='number'&&a>0&&p>=a*1.25&&p-a>=0.05)return `subiu ${Math.round((p/a-1)*100)} % desde a recolha anterior (era ${eur(a)})`;
   const m=MED.get(r[4]);if(m&&p>=m*1.5&&p-m>=0.15)return `${Math.round((p/m-1)*100)} % acima do habitual da ${r[4]} (${eur(m)}/kWh)`;return ''}
 const aviso=r=>{const o=[],x=anom(r);if(r[16]==='O')o.push('⚠️ Posto fora de serviço na última leitura');if(x)o.push('⚠️ Preço fora do normal: '+x);return o.length?`<div class="xav">${o.map(esc).join('<br>')}</div>`:''};
-// ---- planeador: paragens que dão o custo total mais baixo (energia + ativação + minutos + valor do tempo − energia que sobra à chegada, a preço de casa)
+// ---- planeador: conta com todos os postos do caminho (os filtros do mapa só com S.rf) e carrega só o necessário;
+// ganha o menor total de carga + valor do tempo + desvio, por isso, com custos parecidos, fica o mais perto do caminho
 const VL=()=>!!(S.vl&&S.vl.on),VLD=3;
-// tomadas que contam numa rota: servem no carro, têm preço, cumprem os filtros (preço, tipo, ativação, viagem longa) e não estão avariadas
+// tomadas que contam numa rota: servem no carro, têm preço, cumprem os filtros (se S.rf) e a viagem longa, e não estão avariadas
 const catC=c=>c.p===0?(c.fee?'a':'g'):c.p<0.20?'p':'c';
-const tomOk=c=>c.p!=null&&(st.mx>=MXA||c.p<=st.mx+1e-9)&&st.cat[catC(c)]&&(!st.na||!c.fee)&&(allK()||S.kc[cls(c)])&&(!VL()||c.kw>=S.vl.kw);
+const tomOk=c=>c.p!=null&&(!VL()||c.kw>=S.vl.kw)&&(!S.rf||((st.mx>=MXA||c.p<=st.mx+1e-9)&&st.cat[catC(c)]&&(!st.na||!c.fee)&&(allK()||S.kc[cls(c)])));
 function morta(i,c){const F=RT.fs&&RT.fs.get(i);if(!F)return false;const m=F.filter(f=>c.ap?f.kw===c.kw:f.f===c.f&&(!f.kw||!c.kw||Math.abs(f.kw-c.kw)<1));
   return m.length>0&&m.every(f=>f.st!=='AVAILABLE'&&f.st!=='CHARGING')&&(st.es==2||m.some(f=>f.st==='OUTOFORDER'))}
 const tomadas=(r,i)=>{const V=XV[$('rcar').value];return V?conns(r).filter(c=>serve(c,V)&&tomOk(c)&&!morta(i,c)):[]};
 const igual=(a,b)=>a.f===b.f&&a.kw===b.kw&&a.p===b.p&&a.fee===b.fee&&a.mn===b.mn;
 const tomN=c=>esc(c.f)+(c.kw?' '+c.kw.toLocaleString('pt-PT')+' kW':'');
-// em cada paragem fixa a tomada (x.tk), a bateria à chegada (x.ch) e as alternativas no mesmo posto (x.alt)
-function tomar(stops,b0,kp){const ck=$('rcar').value,V=XV[ck],bc=Math.min(100,Math.max(10,num('rbc',80))),tv=Math.max(0,S.tv||0);let pk=0,pb=b0;RT.tk={};if(!V)return;
-  stops.forEach(x=>{x.ch=pb-(x.km-pk)/kp;pk=x.km;pb=bc;const a=Math.max(0,Math.min(99,x.ch)),T=conns(x.r).filter(c=>serve(c,V)&&c.p!=null&&!morta(x.i,c)).map(c=>({c,s:sim(c,V,a,bc,ck)})),v=q=>q.s.tot+tv*q.s.h;
-    const O=T.filter(q=>tomOk(q.c)).sort((p,q)=>v(p)-v(q));x.tk=(x.xc&&O.find(q=>igual(q.c,x.xc.q.c)))||O[0]||null;
+// postos a mostrar com uma rota: as paragens e as alternativas ou, a pedido (RT.todos), todos os do caminho
+function rotaF(){if(!RT.off)return null;if(RT.mos&&!RT.todos)return RT.mos.map(i=>[P[i],i]);if(S.rf)return null;const car=XV[$('rcar').value];
+  return P.map((r,i)=>[r,i]).filter(([r,i])=>RT.off[i]<=RT.dv&&ep(r)!=null&&r[14]&&!(RT.bad&&RT.bad.has(i))&&(!car||tomadas(r,i).length)).sort((x,y)=>RT.at[x[1]]-RT.at[y[1]])}
+// carga de a% a L% numa paragem, com a melhor tomada por custo e tempo; x.alt = tomadas do mesmo posto mais baratas ou mais rápidas
+function tomar(stops){const ck=$('rcar').value,V=XV[ck],tv=Math.max(0,S.tv||0);RT.tk={};if(!V)return;
+  stops.forEach(x=>{const T=conns(x.r).filter(c=>serve(c,V)&&c.p!=null&&!morta(x.i,c)).map(c=>({c,s:sim(c,V,x.ch,x.L,ck)})),v=q=>q.s.tot+tv*q.s.h;
+    x.tk=T.filter(q=>tomOk(q.c)).sort((p,q)=>v(p)-v(q))[0]||null;
     x.alt=x.tk?T.filter(q=>q!==x.tk&&!q.c.su&&(q.s.tot<x.tk.s.tot-.005||q.s.h<x.tk.s.h-1/60)).sort((p,q)=>p.s.tot-q.s.tot):[];if(x.tk)RT.tk[x.i]=x.tk.c})}
 // texto de uma paragem: preço, bateria, tempo e custo são sempre os da mesma tomada
-function parTxt(x){const t=x.tk;if(!t)return '';const bc=Math.min(100,Math.max(10,num('rbc',80))),pr=c=>`${eur(c.p)}/kWh`+(c.mn?` + ${eur(c.mn)}/min`:'')+(c.fee?` + ${eur(c.fee)} ativação`:'');
-  return ` · <b>${tomN(t.c)}: ${pr(t.c)}</b> · ${Math.round(x.ch)}→${bc} %, ~${fmin(t.s.h)}, <b>≈ ${eur(t.s.tot)}</b>`+
-    x.alt.map(q=>{const d=q.s.tot-t.s.tot;return `<small class="xalt">No mesmo posto, ${tomN(q.c)} a ${pr(q.c)}: ≈ ${eur(q.s.tot)} (${d<0?'menos '+eur(-d):'mais '+eur(d)}), ~${fmin(q.s.h)}${tomOk(q.c)?'':' · fora dos teus filtros'}</small>`}).join('')}
+function parTxt(x){const t=x.tk;if(!t)return '';const pr=c=>`${eur(c.p)}/kWh`+(c.mn?` + ${eur(c.mn)}/min`:'')+(c.fee?` + ${eur(c.fee)} ativação`:'');
+  return ` · <b>${tomN(t.c)}: ${pr(t.c)}</b> · carregas de ${Math.round(x.ch)} a ${Math.round(x.L)} %, ~${fmin(t.s.h)}, <b>≈ ${eur(t.s.tot)}</b>`+
+    x.alt.map(q=>{const d=q.s.tot-t.s.tot;return `<small class="xalt">No mesmo posto, ${tomN(q.c)} a ${pr(q.c)}: ≈ ${eur(q.s.tot)} (${d<0?'menos '+eur(-d):'mais '+eur(d)}), ~${fmin(q.s.h)}${tomOk(q.c)?'':VL()&&q.c.kw<S.vl.kw?' · abaixo da potência pedida':' · fora dos teus filtros'}</small>`}).join('')}
+const DVK=1.3,CMIN=5;// estrada por km em linha reta; carga mínima de uma paragem, em pontos de bateria
 function pick(total,first,au){
-  if(S.pm!=='c'&&!VL())return null;const ck=$('rcar').value,V=XV[ck];if(!V)return null;
+  const ck=$('rcar').value,V=XV[ck];if(!V)return null;
   const b0=Math.min(100,Math.max(1,num('rb0',80))),bm=Math.min(60,Math.max(0,num('rbm',10))),bc=Math.min(100,Math.max(bm+10,num('rbc',80)));
-  const kp=au/(bc-bm),tv=Math.max(0,S.tv||0),mc=Math.min(15,(bc-bm)/2);// mc: carregar pelo menos isto em cada paragem
-  const C=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&RT.off[i]<=(VL()?Math.min(RT.dv,VLD):RT.dv)).map(([r,i])=>{
-    const cs=tomadas(r,i).map(c=>{const dc=isDC(c),E=new Float64Array(101),H=new Float64Array(101);
-      for(let s=0;s<100;s++){const x=carga(ck,dc,c.kw,s,s+1);E[s+1]=E[s]+x.E;H[s+1]=H[s]+x.h}return {c,E,H}});
-    return {r,i,km:RT.at[i],off:RT.off[i],cs}}).filter(x=>x.cs.length).sort((a,b)=>a.km-b.km);
+  if(total<=first)return {stops:[],gap:null};
+  const kp=au/(bc-bm),tv=Math.max(0,S.tv||0),CV={};
+  const tab=c=>{const dc=isDC(c),k=dc+'|'+c.kw;if(CV[k])return CV[k];const E=new Float64Array(101),H=new Float64Array(101);
+    for(let s=0;s<100;s++){const x=carga(ck,dc,c.kw,s,s+1);E[s+1]=E[s]+x.E;H[s+1]=H[s]+x.h}return CV[k]={E,H}};
   const at=(A,s)=>{const k=Math.max(0,Math.min(99,Math.floor(s)));return A[k]+(A[k+1]-A[k])*(Math.max(0,Math.min(100,s))-k)};
-  const custoEm=(x,soc)=>{let b=null;for(const q of x.cs){const e=at(q.E,bc)-at(q.E,soc),h=at(q.H,bc)-at(q.H,soc),v=q.c.p*e+q.c.fee+(q.c.mn*60+tv)*h+tv*(2*x.off/50+1/6);if(!b||v<b.v)b={v,q,e,h}}return b};
-  const sobra=soc=>soc/100*V.kwh*S.hp;
-  const N=C.length,best=new Float64Array(N).fill(Infinity),prv=new Int32Array(N).fill(-2),cho=new Array(N);
-  for(let j=0;j<N;j++){const x=C[j];
-    {const soc=b0-(x.km+x.off)/kp;if(soc>=bm&&soc<=bc-mc){const b=custoEm(x,soc);if(b.v<best[j]){best[j]=b.v;prv[j]=-1;cho[j]=b}}}
-    for(let i=j-1;i>=0;i--){const y=C[i];if(x.km-y.km>au)break;if(best[i]===Infinity)continue;const soc=bc-(x.km-y.km+y.off+x.off)/kp;
-      if(soc<bm||soc>bc-mc)continue;const b=custoEm(x,soc),v=best[i]+b.v;if(v<best[j]){best[j]=v;prv[j]=i;cho[j]=b}}}
-  let fim=-3,fv=Infinity;
-  if(total<=first){fim=-1;fv=-sobra(b0-total/kp)}
-  for(let i=0;i<N;i++){if(best[i]===Infinity)continue;const soc=bc-(total-C[i].km+C[i].off)/kp;if(soc<bm)continue;const v=best[i]-sobra(soc);if(v<fv-1e-9){fv=v;fim=i}}
-  if(fim===-3){let far=0;for(let i=0;i<N;i++)if(best[i]<Infinity)far=Math.max(far,C[i].km);const pos=far||0;return {stops:[],gap:[pos,pos+(far?au:first)]}}
-  const stops=[];for(let k=fim;k>=0;k=prv[k]){const x=C[k];stops.unshift({r:x.r,i:x.i,km:x.km,off:x.off,sc:0,xc:cho[k]})}
+  // desvio (ida e volta): tempo a 40 km/h, energia e 0,15 €/km; em «mais perto da rota» pesa muito mais
+  const kd=2*DVK*(tv/40+V.kwh/kp/100*.4+.15)+(S.pm==='p'?5:0),par=.5+tv/6;
+  const custoEm=(x,a,L)=>{let b=Infinity;for(const q of x.cs){const h=at(q.H,L)-at(q.H,a),v=q.c.p*(at(q.E,L)-at(q.E,a))+q.c.fee+(q.c.mn*60+tv)*h;if(v<b)b=v}return b+x.off*kd+par};
+  let C=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&RT.off[i]<=(VL()?Math.min(RT.dv,VLD):RT.dv)).map(([r,i])=>({r,i,km:RT.at[i],off:RT.off[i],cs:tomadas(r,i).map(c=>({c,...tab(c)}))})).filter(x=>x.cs.length);
+  // por troço do caminho ficam só os melhores: chega para escolher e mantém a conta rápida
+  if(C.length>400){const G=new Map(),pt=Math.max(5,total/40);C.forEach(x=>{x.v0=custoEm(x,30,45);x.v1=custoEm(x,30,70);const k=Math.floor(x.km/pt);if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+    const F=new Set();for(const g of G.values())['v0','v1','off'].forEach((k,n)=>g.sort((a,b)=>a[k]-b[k]).slice(0,n===2?2:6).forEach(x=>F.add(x)));C=[...F]}
+  C.sort((a,b)=>a.km-b.km);
+  const N=C.length,nos=C.map(()=>new Map());let fim=null,far=0;
+  const poe=(j,a,v,de,L)=>{const k=Math.round(a),o=nos[j].get(k);if(!o||v<o.v)nos[j].set(k,{j,a,v,de,L})};
+  for(let j=0;j<N;j++){const a=b0-(C[j].km+DVK*C[j].off)/kp;if(a>=bm)poe(j,a,0,null,b0)}
+  for(let i=0;i<N;i++)for(const n of nos[i].values()){const y=C[i];far=Math.max(far,y.km);
+    const nf=bm+(total-y.km+DVK*y.off)/kp;if(nf<=bc){const L=Math.max(nf,n.a+CMIN);if(L<=100){const v=n.v+custoEm(y,n.a,L);if(!fim||v<fim.v)fim={v,n,L}}}
+    if(fim&&n.v>=fim.v)continue;
+    let cheio=null;
+    for(let j=i+1;j<N;j++){const x=C[j],d=(x.km-y.km+DVK*(y.off+x.off))/kp;if(x.km-y.km>au)break;if(bm+d>bc)continue;
+      const L=Math.max(bm+d,n.a+CMIN);if(L<=bc)poe(j,L-d,n.v+custoEm(y,n.a,L),n,L);
+      if(bc>n.a+CMIN&&bc>L){if(cheio==null)cheio=n.v+custoEm(y,n.a,bc);poe(j,bc-d,cheio,n,bc)}}}
+  if(!fim)return {stops:[],gap:[far,far+(far?au:first)]};
+  const stops=[];for(let n=fim.n,L=fim.L;n;L=n.L,n=n.de){const x=C[n.j];stops.unshift({r:x.r,i:x.i,km:x.km,off:x.off,sc:0,ch:n.a,L})}
+  // alternativas: outro posto no lugar de uma paragem, com o resto da viagem igual
+  RT.alts=stops.map((s,k)=>{const an=stops[k-1],de=stops[k+1],vis=new Set(stops.map(x=>x.r[12]+','+x.r[13]));
+    return C.map(x=>{if(x.km<=(an?an.km:-1)||x.km>=(de?de.km:Infinity))return null;const d=(x.km-(an?an.km:0)+DVK*(x.off+(an?an.off:0)))/kp;
+      let a=(an?an.L:b0)-d;if(a<bm){if(!an||bm+d>bc)return null;a=bm}
+      const nx=de?de.ch+(de.km-x.km+DVK*(de.off+x.off))/kp:bm+(total-x.km+DVK*x.off)/kp,L=Math.max(nx,a+CMIN);if(nx>bc||L>100)return null;
+      return {r:x.r,i:x.i,km:x.km,off:x.off,ch:a,L,v:custoEm(x,a,L),de:k}}).filter(Boolean).sort((a,b)=>a.v-b.v).filter(x=>{const c=x.r[12]+','+x.r[13];if(vis.has(c))return false;vis.add(c);return true}).slice(0,stops.length>1?4:6)});
   return {stops,gap:null};
 }
+// depois de fixar as paragens: confirma as alternativas ao vivo e prepara a lista
+async function rotaFim(stops,vivo){RT.mos=null;RT.todos=false;RT.nt=cur.length;RT.par=stops;if(!stops.length){RT.alts=[];return}
+  const A=(RT.alts||[]).flat(),nv=A.filter(x=>!RT.fs.has(x.i)).slice(0,12);
+  if(nv.length)(await vivo(nv,1)).forEach(i=>RT.bad.add(i));
+  const tk={...RT.tk};tomar(A);Object.assign(RT.tk,tk);
+  RT.alts=(RT.alts||[]).map(g=>g.filter(x=>x.tk&&!RT.bad.has(x.i)));
+  RT.mos=[...new Set([...stops,...RT.alts.flat()].map(x=>x.i))]}
+function rotaLs(){if(!RT.off||!RT.mos)return null;if(RT.todos)return `<li class="xrlh"><button type="button" class="more" data-rtd="0">Mostrar só as paragens e alternativas</button></li>`;
+  const li=(x,n,s)=>{const d=s&&s.tk?x.tk.s.tot-s.tk.s.tot:0;return `<li class="${n?'xrlp':''}"><button data-i="${x.i}"><i style="background:${colorOf(x.r)}"></i><span class="nm">${n?`<b class="xrln">${n}</b>`:''}${star(x.r)}${esc(x.r[0])}</span><span class="pr">${eur(x.tk.s.tot)}<small class="xli">${n?'~'+fmin(x.tk.s.h):Math.abs(d)<.005?'o mesmo':(d>0?'mais ':'menos ')+eur(Math.abs(d))}</small></span><span class="mt"><span><span class="rk">km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</span> · ${esc(x.r[3])}<br>${tomN(x.tk.c)}, ${eur(x.tk.c.p)}/kWh · ${n?'':'~'+fmin(x.tk.s.h)+', '}de ${Math.round(x.ch)} a ${Math.round(x.L)} %</span></span></button></li>`};
+  return RT.par.map((s,k)=>s.tk?`<li class="xrlh">${RT.par.length>1?`Paragem ${k+1}`:'Paragem'}</li>`+li(s,k+1)+(RT.alts[k]&&RT.alts[k].length?`<li class="xrlh">Alternativas${RT.par.length>1?' à paragem '+(k+1):''} <small>se preferires parar noutro sítio</small></li>`+RT.alts[k].map(x=>li(x,0,s)).join(''):''):'').join('')+
+    (RT.nt>RT.mos.length?`<li><button type="button" class="more" data-rtd="1">Ver os ${RT.nt.toLocaleString('pt-PT')} postos do caminho</button></li>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rtd]');if(!b)return;RT.todos=b.dataset.rtd==='1';st.shown=60;render()});
 function rsum(stops){
   const ck=$('rcar').value,V=XV[ck];if(!V||!stops.length)return '';
-  const bc=Math.min(100,Math.max(10,num('rbc',80))),tv=Math.max(0,S.tv||0);let tot=0,cas=0,hh=0,n=0;
-  stops.forEach(x=>{if(!x.tk)return;n++;tot+=x.tk.s.tot;hh+=x.tk.s.h;cas+=casa(ck,Math.max(0,Math.min(99,x.ch)),bc).tot});
+  const tv=Math.max(0,S.tv||0);let tot=0,cas=0,hh=0,n=0;
+  stops.forEach(x=>{if(!x.tk)return;n++;tot+=x.tk.s.tot;hh+=x.tk.s.h;cas+=casa(ck,x.ch,x.L).tot});
   if(!n)return '';
   const df=tot-cas;
-  return `<div class="xrs2"><b>💶 Custo estimado das paragens: ≈ ${eur(tot)}</b> · ~${fmin(hh)} a carregar · em casa a mesma energia custaria ${eur(cas)} (${df>=0?'pagas mais '+eur(df):'poupas '+eur(-df)})${S.pm==='c'?`<br><small>${tv?`Escolhi a tomada pelo custo mais o teu tempo, a ${eur(tv)}/h. Se baixares esse valor, ganham as mais baratas e lentas.`:'Escolhi só pelo custo, sem contar o teu tempo.'}</small>`:''}</div>`;
+  return `<div class="xrs2"><b>💶 Custo estimado das paragens: ≈ ${eur(tot)}</b> · ~${fmin(hh)} a carregar · em casa a mesma energia custaria ${eur(cas)} (${df>=0?'pagas mais '+eur(df):'poupas '+eur(-df)})<br><small>${S.pm==='p'?'Escolhi as paragens mais perto do caminho.':`Escolhi pelo custo da carga${tv?`, o teu tempo (${eur(tv)}/h)`:''} e o desvio: com custos parecidos, fica a mais perto do caminho.`}</small></div>`;
 }
 // ---- alertas dos favoritos (ficheiro alertas.csv no GitHub; o aviso vai pela ntfy)
 function alFill(){const ks=[...FAV].filter(k=>KM.has(k));$('xals').textContent=ks.length?`· ${ks.length} favoritos`:'· sem favoritos';
@@ -2123,7 +2183,7 @@ function syApply(j){const d=j.dados||{};SYF.forEach(k=>{if(k in d)S[k]=d[k]});S.
   for(const k in LD)if(!S.loss||!Array.isArray(S.loss[k])||S.loss[k].length!==5){S.loss=S.loss||{};S.loss[k]=LD[k].slice()}
   if(!Array.isArray(S.log))S.log=[];if(!Array.isArray(S.rts))S.rts=[];if(!S.al||typeof S.al!=='object')S.al={};
   try{localStorage.setItem(SK,JSON.stringify(Object.assign({},S,{ops:OPS?[...OPS]:null,fav:[...FAV]})))}catch(e){}
-  CT='';favSync();rtFill();if(XV[S.car])$('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;$('xpm').value=S.pm;$('xtv').value=S.tv;cfgFill();alFill();logFill();render()}
+  CT='';favSync();rtFill();if(XV[S.car])$('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;$('xpm').value=S.pm;$('xrff').checked=!!S.rf;$('xtv').value=S.tv;cfgFill();alFill();logFill();render()}
 async function syPull(){if(!SY.c)return;syMsg('☁️ A ler do site…');try{
   const r=await fetch('dados',{headers:{'X-Codigo':SY.c},cache:'no-store'}),j=await r.json().catch(()=>({}));
   if(!r.ok){syMsg('☁️ '+(j.erro||'erro '+r.status));return}
@@ -2193,7 +2253,7 @@ function layout(){
 }
 function fCount(){setTimeout(()=>{const b=$('xfc');if(!b)return;const n=filtN();
   b.hidden=!n;b.textContent=n},0)}
-return {obd:{S,sv,XV,curva},opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
+return {obd:{S,sv,XV,curva},opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,rotaF,rotaFim,rotaLs,filtrada:()=>!!S.rf,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
 })();
 window.EVX=X;
 /*/xt*/
