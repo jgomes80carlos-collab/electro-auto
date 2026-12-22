@@ -1359,6 +1359,9 @@ html[data-nav] #xnvb{position:absolute;z-index:1100;left:0;right:0;bottom:0;disp
 #xnvb button,#xnvc{min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer}#xnvb #xnvq{background:#b3261e;border-color:#b3261e;color:#fff}
 html[data-nav] #xnvc:not([hidden]){display:block;position:absolute;z-index:1100;right:14px;bottom:170px;box-shadow:var(--sh)}html[data-nav] #xnva{display:block;position:absolute;z-index:1150;left:10px;right:10px;top:calc(130px + env(safe-area-inset-top,0px));max-width:560px;margin:0 auto}#xnva .xpb{box-shadow:0 6px 24px rgb(0 0 0/.35)}
 .xnvp svg{width:48px;height:48px;transition:transform .3s}.xnvp circle{fill:#fff;fill-opacity:.95;stroke:#1d6ff2;stroke-width:3}.xnvp path{fill:#1d6ff2}
+.xmcf{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}.xmcf>div{display:flex;flex:1 1 auto;border:1px solid var(--bd);border-radius:14px;overflow:hidden}.xmcf button{all:unset;box-sizing:border-box;flex:1 1 auto;min-height:48px;padding:0 12px;display:grid;place-items:center;font-size:16px;font-weight:600;color:var(--ink);white-space:nowrap;cursor:pointer}.xmcf button[aria-pressed=true]{background:var(--bt);color:var(--btx)}
+#xmcl .xmcr{all:unset;box-sizing:border-box;margin-top:10px;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--bg);box-shadow:var(--sh);color:var(--ink);cursor:pointer}.xmcr .xol{flex:none;width:38px;height:38px}.xmcq{flex:1;min-width:0}.xmcq>b{display:block;font:600 17px/1.25 var(--tit);overflow-wrap:anywhere}.xmcq>small{display:block;font-size:14.5px;color:var(--mute);margin:2px 0 4px}.xmcr .xpe{font-size:14.5px}.xmcr .xmct{flex:none}.xmcr .xmct>b{display:inline-block;padding:4px 9px 5px;border-radius:10px;font-size:17px}.xmcr .xmct>b small{font-size:11px;color:inherit}.xmcr .xmct>small{display:block;margin-top:4px}
+#xmcl .xmcv{all:unset;box-sizing:border-box;margin-top:12px;width:100%;min-height:54px;display:grid;place-items:center;border:1px solid var(--bd);border-radius:14px;font-size:17px;font-weight:600;color:var(--ink);cursor:pointer}#xmcl button:focus-visible{outline:3px solid var(--casa);outline-offset:-3px}
 .xmcg>.xmna{grid-column:1/-1;background:var(--bt)!important;border-color:var(--bt)!important;color:var(--btx)!important}.xmcg>.xmna~*{background:none;border-color:var(--bd);color:var(--ink)}
 .xrc button.xrna{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:calc(100% - 32px);margin:14px 16px 0;min-height:52px;border-radius:12px;background:var(--bt);color:var(--btx);font-weight:600;font-size:17px;cursor:pointer}.xrc button.xrna:focus-visible{outline:3px solid var(--casa)}.xrna+a.xrg{background:none!important;color:var(--ink)!important;border-color:var(--line)!important}
 .pp .lk button{flex:1;padding:9px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
@@ -2351,20 +2354,29 @@ function logImport(t){const ls=t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).f
   ls.forEach(c=>{const kwh=nf(c[5]),cu=nf(c[6]);if(!c[0]||!kwh||cu==null)return;const casa=c[7]==='1';const s={d:c[0],n:casa?'Casa':c[1],l:c[2],o:c[3],f:c[4],kwh,c:cu,casa};{const ck=(c[8]||'').trim().toLowerCase();if(XV[ck])s.car=ck;else if(/kia/.test(ck))s.car='kia';else if(/ford/.test(ck))s.car='ford';const km=nf(c[9]);if(km)s.km=km;if(c[10]==='1'){s.solar=true;s.c=0}}
     const r=[...KM.values()].find(r=>r[0]===c[1]&&r[3]===c[2]);if(r)s.k=key(r);s.dc=/CCS|CHAdeMO|DC/.test(c[4]||'');if(have.has(s.d+'|'+s.n+'|'+s.kwh))return;S.log.push(s);n++});
   S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();return n}
-// ---- modo carro: ecrã simples com os 3 postos baratos mais perto
-const MC={on:false,w:null,lk:null,t:0,last:null};
-function mcPick(){if(!ME)return {L:[],R:0};
-  const base=cur.filter(([r])=>ep(r)!=null&&r[14]&&r[16]!=='O').map(([r,i])=>({r,i,d:dist(r)}));
-  for(const R of [10,25,50,100]){const c=base.filter(x=>x.d<=R);if(c.length>=3||R===100){const t=x=>{const b=custo(x.r,x.i);return b?b.s.tot:1e9};c.sort((a,b)=>t(a)-t(b)||a.d-b.d);return {L:c.slice(0,3),R}}}}
+// ---- modo carro: todos os postos por perto que servem no carro (os filtros do mapa não contam); 3 em grande e os outros em linhas
+const MC={on:false,w:null,lk:null,t:0,last:null,o:'p',R:25,n:10,ab:new Set()};
+try{const m=JSON.parse(localStorage.getItem('ev-mc')||'{}');if(m.o==='d')MC.o='d';if([10,25,50].includes(m.R))MC.R=m.R}catch(e){}
+function mcPick(){if(!ME)return [];
+  const L=[];P.forEach((r,i)=>{if(ep(r)==null||!r[14]||r[16]==='O')return;const d=dist(r);if(d>MC.R)return;const b=custo(r,i);if(b)L.push({r,i,d,b})});
+  return L.sort((a,b)=>MC.o==='d'?a.d-b.d:a.b.s.tot-b.b.s.tot||a.d-b.d)}
+const mcPr=x=>{const n=NIV(x.r);return `<b style="background:${COR[n]};color:${n==='m'||n==='s'?'#1d1500':'#fff'}">${eur(ep(x.r))}<small>/kWh</small></b>`};
+function mcCard(x){return `<div class="xmcc" data-k="${x.i}"><div class="xmcn">${opB(x.r[4])}<div><b>${esc(x.r[0])}</b><small>${fk(x.d)} · ${esc(x.r[3])} · ${esc(x.r[4])}</small></div></div>
+<div class="xmci">${mcPr(x)}${estE(x.r)}<span class="xmct"><b>≈ ${eur(x.b.s.tot)}</b><small>a carga</small></span></div>
+<div class="xmcg"><button type="button" class="xmna" data-nav-i="${x.i}">Navegar aqui</button><a href="https://www.google.com/maps/dir/?api=1&destination=${x.r[12]},${x.r[13]}" target="_blank" rel="noopener">Google Maps</a>${wzA(x.r[12],x.r[13])}</div></div>`}
+function mcLin(x){return `<button type="button" class="xmcr" data-k="${x.i}" data-mc-a="${x.i}">${opB(x.r[4])}<span class="xmcq"><b>${esc(x.r[0])}</b><small>${fk(x.d)} · ${esc(x.r[3])}</small>${estE(x.r)}</span><span class="xmct">${mcPr(x)}<small>≈ ${eur(x.b.s.tot)} a carga</small></span></button>`}
 function mcDraw(){if(!MC.on)return;const box=$('xmcl');
+  const bt=(k,v,t,on)=>`<button type="button" data-mc-${k}="${v}" aria-pressed="${on}">${t}</button>`;
+  const op=`<div class="xmcf"><div role="group" aria-label="Ordenar">${bt('o','p','Mais baratos',MC.o==='p')}${bt('o','d','Mais perto',MC.o==='d')}</div><div role="group" aria-label="Distância máxima">${[10,25,50].map(k=>bt('r',k,k+' km',MC.R===k)).join('')}</div></div>`;
   if(!ME){box.innerHTML='<p class="xmcm">A obter a tua localização…</p>';return}
-  const {L:Lx,R}=mcPick();$('xmcs').textContent=`Os mais baratos a menos de ${R} km, para carregar de ${S.sa} a ${S.sb} %${filtN()?' (com os teus filtros)':''}`;
-  if(!Lx.length){box.innerHTML='<p class="xmcm">Nenhum posto com os filtros atuais por perto.</p>';return}
-  box.innerHTML=Lx.map(x=>{const b=custo(x.r,x.i),n=NIV(x.r),d=`${x.r[12]},${x.r[13]}`;return `<div class="xmcc"><div class="xmcn">${opB(x.r[4])}<div><b>${esc(x.r[0])}</b><small>${fk(x.d)} · ${esc(x.r[3])} · ${esc(x.r[4])}</small></div></div>
-<div class="xmci"><b style="background:${COR[n]};color:${n==='m'||n==='s'?'#1d1500':'#fff'}">${eur(ep(x.r))}<small>/kWh</small></b>${estE(x.r)}${b?`<span class="xmct"><b>≈ ${eur(b.s.tot)}</b><small>a carga</small></span>`:''}</div>
-<div class="xmcg"><button type="button" class="xmna" data-nav-i="${x.i}">Navegar aqui</button><a href="https://www.google.com/maps/dir/?api=1&destination=${d}" target="_blank" rel="noopener">Google Maps</a>${wzA(x.r[12],x.r[13])}</div></div>`}).join('');
-  if(location.protocol==='https:')fetch('/estado?p='+Lx.map(x=>x.r[12]+','+x.r[13]).join(';')).then(x=>x.ok?x.json():[]).then(j=>{
-    box.querySelectorAll('.xmcc').forEach((el,k)=>estP(el.querySelector('.xpe'),j[k]))}).catch(()=>{})}
+  const L=mcPick(),V=L.slice(0,3+MC.n),rs=L.length-V.length;
+  $('xmcs').textContent=`${L.length} ${L.length===1?'posto':'postos'} até ${MC.R} km. Custo da carga de ${S.sa} a ${S.sb} %`;
+  box.innerHTML=op+(L.length?V.map((x,k)=>k<3||MC.ab.has(x.i)?mcCard(x):mcLin(x)).join('')+(rs>0?`<button type="button" class="xmcv" data-mc-n="1">Mostrar mais ${Math.min(10,rs)}</button>`:''):`<p class="xmcm">Nenhum posto a funcionar até ${MC.R} km. Escolhe uma distância maior.</p>`);
+  if(location.protocol==='https:')for(let k=0;k<V.length;k+=12){const B=V.slice(k,k+12);fetch('/estado?p='+B.map(x=>x.r[12]+','+x.r[13]).join(';')).then(x=>x.ok?x.json():[]).then(j=>{
+    B.forEach((x,q)=>{const el=box.querySelector(`[data-k="${x.i}"] .xpe`);if(el)estP(el,j[q])})}).catch(()=>{})}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xmcl button');if(!b)return;const d=b.dataset;
+  if(d.mcO)MC.o=d.mcO;else if(d.mcR)MC.R=+d.mcR;else if(d.mcN)MC.n+=10;else if(d.mcA)MC.ab.add(+d.mcA);else return;
+  if(d.mcO||d.mcR){MC.n=10;MC.ab.clear();try{localStorage.setItem('ev-mc',JSON.stringify({o:MC.o,R:MC.R}))}catch(_){}}mcDraw()});
 function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('xmcon');mcDraw();
   if(navigator.geolocation)MC.w=navigator.geolocation.watchPosition(p=>{const n={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
     const mv=!MC.last||hav(MC.last.lat,MC.last.lon,n.lat,n.lon)>0.5;ME=n;if(mv||Date.now()-MC.t>60000){MC.last=n;MC.t=Date.now();drawMe();mcDraw()}},
