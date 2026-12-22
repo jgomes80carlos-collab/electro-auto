@@ -54,6 +54,15 @@ jobs:
             [ -e "$f" ] || continue
             [ "$f" = "saida/recolha_prt_esp_$HOJE.jsonl" ] || mv "$f" "saida/recolha_prt_esp_$HOJE.jsonl"
           done
+      # Pedido a mao num dia em que a recolha ja ficou completa: le tudo de novo, em vez de aproveitar os precos da manha.
+      - name: Recomecar se a recolha de hoje ja estava completa
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          HOJE=$(date -u +%Y-%m-%d)
+          if [ -e "saida/electroverse_pt_todos_$HOJE.csv" ]; then
+            rm -f saida/recolha_*.jsonl "saida/electroverse_pt_todos_$HOJE.csv"
+            echo "Recolha de hoje ja completa: a ler tudo de novo."
+          fi
       - name: Recolher precos de Portugal
         id: recolha
         run: |
