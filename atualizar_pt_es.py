@@ -637,11 +637,40 @@ def garantir_estado_ui(html, quando):
     html = html.replace("/.netlify/functions/estado?p=", "/estado?p=")  # Cloudflare Pages: funcao em functions/estado.js
     html = aplicar_assinaturas(html)
     html = aplicar_vias(html)
+    html = aplicar_portagens(html)
     html = aplicar_mudancas_ui(html)
     html = aplicar_extras_ui(html)
     html = aplicar_obd_ui(html)
     return html
 
+
+def aplicar_portagens(s):
+    """Caixa 'Evitar portagens' no painel da rota: com ela marcada, a rota vem do Valhalla (use_tolls=0)."""
+    if 'id="rtol"' in s:
+        return s
+    def R(a,b):
+        nonlocal s
+        c=s.count(a)
+        assert c==1,(a[:70],c)
+        s=s.replace(a,b)
+    i=s.find('<div id="rvs"'); end=s.find('</div>',i)+len('</div>')
+    s=s[:end]+'\n  <label class="ck"><input type="checkbox" id="rtol"> Evitar portagens</label>'+s[end:]
+    R("base=await osrm([o,...vias,d])","base=await rotaR([o,...vias,d])")
+    R("fin=await osrm([o,...todas,d])","fin=await rotaR([o,...todas,d])")
+    R("async function rota(){",
+      "function pdec(s){let i=0,la=0,lo=0,out=[];while(i<s.length){let b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);la+=(r&1)?~(r>>1):(r>>1);sh=0;r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);lo+=(r&1)?~(r>>1):(r>>1);out.push([lo/1e6,la/1e6])}return out}\n"
+      "async function rotaR(pts){\n"
+      "  const t=$('rtol');if(!t||!t.checked)return osrm(pts);\n"
+      "  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);\n"
+      "  try{const r=await fetch('https://valhalla1.openstreetmap.de/route',{method:'POST',headers:{'content-type':'application/json'},signal:ac.signal,body:JSON.stringify({locations:pts.map(p=>({lon:+p.lon,lat:+p.lat})),costing:'auto',costing_options:{auto:{use_tolls:0}},directions_options:{units:'km'}})});\n"
+      "    if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(!j.trip)throw new Error('sem rota');\n"
+      "    let co=[],km=0,sec=0;for(const leg of j.trip.legs){const pl=pdec(leg.shape);co=co.concat(co.length?pl.slice(1):pl);km+=leg.summary.length;sec+=leg.summary.time}\n"
+      "    return {distance:km*1000,duration:sec,geometry:{type:'LineString',coordinates:co}}}\n"
+      "  catch(e){console.error(e);return osrm(pts)}\n"
+      "  finally{clearTimeout(tm)}\n"
+      "}\n"
+      "async function rota(){")
+    return s
 
 def aplicar_vias(s):
     """Paragens intermedias: uma caixa por paragem, cada uma pesquisada; aparece nova caixa ao preencher a ultima."""
