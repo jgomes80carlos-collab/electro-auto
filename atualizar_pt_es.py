@@ -639,6 +639,7 @@ def garantir_estado_ui(html, quando):
     html = aplicar_vias(html)
     html = aplicar_mudancas_ui(html)
     html = aplicar_extras_ui(html)
+    html = aplicar_obd_ui(html)
     return html
 
 
@@ -767,24 +768,41 @@ X_HTML_F = """<!--xf--><span class="xk" role="group" aria-label="Potência"><but
   <button type="button" class="xfav" id="xfav" aria-pressed="false">★ Favoritos <span id="xfn">0</span></button>
   <label class="rg">Ordenar <select id="xord" aria-label="Ordenar a lista"><option value="p">Preço do kWh</option><option value="c">Custo do carregamento</option><option value="d">Mais perto de mim</option></select></label>
   <span class="xcf" role="group" aria-label="Carregamento para o custo estimado">⚡ <select id="xcar" aria-label="Carro"><option value="ford">Ford Explorer EV</option><option value="kia">Kia e-Niro 2019</option><option value="out">Outro carro</option></select> de <input type="number" id="xsa" min="0" max="99" step="5" inputmode="numeric" aria-label="Bateria ao chegar (%)"> a <input type="number" id="xsb" min="1" max="100" step="5" inputmode="numeric" aria-label="Carregar até (%)"> %</span>
-  <details class="xop xcfp" id="xcfp"><summary title="Preço em casa e perdas de carregamento">⚙️ Casa e perdas</summary><div class="xopp"><b>🏠 Carregar em casa</b><label>Preço <input type="number" id="xhp" min="0" max="2" step="0.005" inputmode="decimal"> €/kWh</label><label>Potência do carregador <input type="number" id="xhk" min="1" max="22" step="0.1" inputmode="decimal"> kW</label><b>Perdas do <span id="xlcn"></span></b><small>Energia que se perde entre a rede e a bateria, por velocidade de carga. Mudas o carro no ⚡.</small><div id="xll"></div><button type="button" id="xlr">Repor valores típicos</button></div></details>
+  <details class="xop xcfp" id="xcfp"><summary title="Preço em casa e perdas de carregamento">⚙️ Casa e perdas</summary><div class="xopp"><b>🏠 Carregar em casa: <span class="xlcn2"></span></b><small>Cada carro tem o seu preço, carregador e perdas. Mudas o carro no ⚡.</small><label>Preço <input type="number" id="xhp" min="0" max="2" step="0.005" inputmode="decimal"> €/kWh</label><label>Potência do carregador <input type="number" id="xhk" min="1" max="22" step="0.1" inputmode="decimal"> kW</label><b>Perdas do <span id="xlcn"></span></b><small>Energia que se perde entre a rede e a bateria, por velocidade de carga. Mudas o carro no ⚡.</small><div id="xll"></div><button type="button" id="xlr">Repor valores típicos</button></div></details>
   <button type="button" class="xfav" id="xinst" hidden>📲 Instalar app</button>
   <!--/xf-->"""
-X_HTML_R = """<!--xr--><span class="xrt"><label class="rg">Paragens <select id="xpm" aria-label="Como escolher as paragens"><option value="c">Mais barato no total</option><option value="p">Mais perto da rota</option></select></label><label class="rg">O teu tempo vale <input type="number" id="xtv" min="0" max="100" step="1" inputmode="decimal" aria-label="Valor do tempo em euros por hora"> €/h</label><select id="xrs" aria-label="Rotas guardadas"><option value="">Rotas guardadas</option></select><button type="button" id="xrsv" class="cl">☆ Guardar rota</button><button type="button" id="xrdl" class="cl" title="Apagar a rota escolhida" aria-label="Apagar a rota escolhida" hidden>🗑</button></span><!--/xr-->"""
+X_HTML_R = """<!--xr--><span class="xrt"><label class="rg">Paragens <select id="xpm" aria-label="Como escolher as paragens"><option value="c">Mais barato no total</option><option value="p">Mais perto da rota</option></select></label><label class="rg">O teu tempo vale <input type="number" id="xtv" min="0" max="100" step="1" inputmode="decimal" aria-label="Valor do tempo em euros por hora"> €/h</label><select id="xrs" aria-label="Rotas guardadas"><option value="">Rotas guardadas</option></select><button type="button" id="xrsv" class="cl">☆ Guardar rota</button><button type="button" id="xrdl" class="cl" title="Apagar a rota escolhida" aria-label="Apagar a rota escolhida" hidden>🗑</button><button type="button" id="xrsh" class="cl">📤 Partilhar rota</button><button type="button" id="xwxb" class="cl">🌦️ Ajustar ao tempo</button><small id="xwxm" class="xwxm"></small><span class="xvlb"><label><input type="checkbox" id="xvl"> 🛣️ <b>Viagem longa</b></label> <label>só postos de <input type="number" id="xvlk" min="22" max="400" step="10" inputmode="numeric" aria-label="Potência mínima em kW"> kW ou mais</label> <small id="xvlm"></small></span></span><!--/xr-->"""
 X_ALERTAS = """<!--xal--><details class="rt" id="xal"><summary>⭐ Alertas dos favoritos <small id="xals"></small></summary><div class="xalb">
-<p>Avisos no telemóvel (app ntfy, o mesmo tópico das mudanças de preço) para os teus favoritos: quando o preço desce abaixo do limite que escolheres, quando sobe muito e quando o posto fica fora de serviço (ou volta a funcionar).</p>
+<p>Avisos no telemóvel (app ntfy, o mesmo tópico das mudanças de preço) para os teus favoritos: sempre que o preço sobe (o preço mais baixo ou o de qualquer ficha: kWh, ativação ou minuto, comparado com a recolha anterior), quando desce abaixo do limite que escolheres e quando o posto fica fora de serviço (ou volta a funcionar), quando fica livre (se marcares «Quando ficar livre»; o estado é lido de 3 em 3 horas).</p>
 <div id="xall"></div>
+<div id="xlmx" class="xnbx"><b>🔴 Limite máximo nos favoritos</b><p><label><input type="checkbox" id="xlmo"> Avisar no telemóvel quando um favorito passar de</label> <input type="number" id="xlmv" min="0" max="2" step="0.01" inputmode="decimal"> €/kWh</p><small id="xlms"></small></div>
+<div id="xnbx" class="xnbx"><b>💚 Preço baixo perto de mim</b><p class="xlgh"><label class="ck"><input type="checkbox" id="xnbo"> Avisar</label> quando um posto novo ou que baixou ficar abaixo de <input type="number" id="xnbl" min="0" max="1" step="0.01" inputmode="decimal"> €/kWh a menos de <input type="number" id="xnbr" min="1" max="200" step="1" inputmode="numeric"> km de <span id="xnbs"></span> <button type="button" id="xnbg" class="cl">📍 Usar a minha localização</button></p><p class="xlgh"><label class="ck"><input type="checkbox" id="xdiao"> 💶 Todos os dias, o posto mais barato</label> a menos de <input type="number" id="xdiar" min="1" max="100" step="1" inputmode="numeric"> km do mesmo local, com o custo para o carro escolhido no ⚡ (a notificação de cada dia substitui a do dia anterior).</p><small>Os avisos chegam no telemóvel depois da recolha diária de preços. Precisam do ☁️ Guardar no site ligado e do segredo SYNC_CODE no GitHub.</small></div>
 <p><button type="button" id="xalc" class="go">📋 Copiar alertas.csv</button> <small id="xalm"></small></p><textarea id="xalt" hidden rows="5" aria-label="Conteúdo do alertas.csv"></textarea>
 <p class="xalh"><b>Com ☁️ Guardar no site ligado e o segredo SYNC_CODE no GitHub, não precisas de mais nada.</b> Sem isso: no GitHub abre o ficheiro <b>alertas.csv</b> (na primeira vez: Add file &gt; Create new file, com esse nome), apaga o que lá estiver, cola e carrega em Commit changes. Repete quando mudares os favoritos ou os limites: os favoritos ficam neste browser e o GitHub só vê o que colares lá.</p></div></details><!--/xal-->
 """
 X_LOG = """<!--xlg--><details class="rt" id="xsyp"><summary>☁️ Guardar no site <small id="xsys"></small></summary><div class="xalb">
 <p>Guarda os favoritos, alertas, carregamentos, rotas e definições no site, ligados a um código pessoal. Usa o mesmo código no PC e no telemóvel para teres tudo igual nos dois. Guarda o código num sítio seguro: quem o tiver vê e muda estes dados.</p>
 <p class="xlgh"><label>Código pessoal <input type="text" id="xsyc" autocomplete="off" spellcheck="false" style="width:16em"></label> <button type="button" id="xsyg" class="cl">Gerar código</button> <button type="button" id="xsyl" class="go">Ligar</button> <button type="button" id="xsyd" class="cl" hidden>Desligar neste aparelho</button></p>
+<h4>💾 Cópia de segurança</h4><p>Guarda num ficheiro todos os teus dados (carregamentos, favoritos, alertas, rotas e definições), para teres uma cópia ou passares para outro aparelho.</p>
+<p><button type="button" id="xbkg" class="go">💾 Guardar cópia</button> <label class="cl xlgil">📂 Repor de um ficheiro <input type="file" id="xbki" accept=".json,application/json" hidden></label></p><p id="xbkm" class="xalh"></p>
 <p class="xalh">Para os avisos do telemóvel usarem estes favoritos e limites (sem o alertas.csv), põe o mesmo código no GitHub: Settings &gt; Secrets and variables &gt; Actions &gt; New repository secret, com o nome SYNC_CODE.</p></div></details>
+<details class="rt" id="xcarp"><summary>🚗 O meu carro</summary><div class="xalb">
+<p><label>Carro <select id="xcck"><option value="kia">Kia e-Niro</option><option value="ford">Ford Explorer</option></select></label> <label>Conta-quilómetros hoje <input type="number" id="xodo" min="0" step="1" inputmode="numeric" placeholder="km"></label></p>
+<h4>💰 Custo total do carro</h4><div id="xctl"></div>
+<h4>🌱 Poupança contra um carro a combustão</h4><div id="xpal"></div>
+<div id="xdtx" class="xnbx"><b>📅 Seguro, IUC e inspeção</b><div id="xdtl"></div><small>Recebes um aviso no telemóvel 30 dias, 7 dias, 1 dia antes e no próprio dia (precisa do ☁️ Guardar no site e do segredo SYNC_CODE).</small></div>
+<div id="xmtx" class="xnbx"><b>🛞 Pneus e manutenção</b><div id="xmtl"></div></div>
+<div class="xnbx"><b>🧾 Faturas de manutenção</b><div id="xmff" class="xlge"><input type="date" id="xmfd"><input type="number" id="xmfk" min="0" step="1" inputmode="numeric" placeholder="km"><select id="xmft"><option value="rev">Revisão</option><option value="pn">Pneus novos</option><option value="rot">Rodar pneus</option><option value="out" selected>Outra</option></select><input type="text" id="xmfx" placeholder="Descrição (oficina, o que foi feito)"><input type="number" id="xmfc" min="0" step="0.01" inputmode="decimal" placeholder="€"><label class="cl xlgil">📷 Foto <input type="file" id="xmfi" accept="image/*" hidden></label><button type="button" id="xmfs" class="go">Guardar fatura</button><small id="xmfm"></small></div><div id="xmfl"></div></div>
+<p><button type="button" id="xxls" class="go">📊 Exportar tudo para Excel</button> <small>Um ficheiro .xlsx com um separador por carro (carregamentos), o resumo por mês (km, energia, custos), a manutenção e as datas.</small></p>
+</div></details>
+<details class="rt" id="xsch"><summary>🏠 Importar do carregador Schneider</summary><div class="xalb">
+<p>Traz para os teus carregamentos o histórico do carregador de casa (EVlink Home Smart). Na app <b>Wiser Home</b>: Controlo › Todos › EVlink Home Smart › Histórico › ícone de transferir. A app só exporta os últimos 30 dias, por isso importa pelo menos uma vez por mês. Os carregamentos já importados não se repetem.</p>
+<p><label class="go xlgil">📂 Escolher o ficheiro CSV <input type="file" id="xschf" accept=".csv,.txt,text/csv" hidden></label> <small id="xschm"></small></p>
+<div id="xschv"></div></div></details>
 <details class="rt" id="xlgp"><summary>📒 Os meus carregamentos <small id="xlgs"></small></summary><div class="xalb">
-<p>Regista cada carregamento num posto (botão 🔌 no posto, já preenchido com a estimativa) ou em casa (aqui em baixo). Fica guardado neste browser e, se ligares ☁️ Guardar no site, também no site; podes ainda exportar para CSV. O resumo de cada mês mostra a poupança fora de casa: quanto pagarias pela mesma energia em casa (⚙️ Casa e perdas) menos o que pagaste fora. Pode ser positiva ou negativa.</p>
+<p>Regista cada carregamento num posto (botão ⚡ Carreguei aqui, no posto: só pede os kWh) ou em casa (aqui em baixo; marca ☀️ Solar para a energia dos painéis, a custo 0), sempre com o carro. Se escreveres os km de cada carro em cada mês (no resumo), o site calcula o consumo, a autonomia e o custo por km reais. Fica guardado neste browser e, se ligares ☁️ Guardar no site, também no site; podes ainda exportar para CSV. O resumo de cada mês mostra a poupança fora de casa: quanto pagarias pela mesma energia em casa (⚙️ Casa e perdas) menos o que pagaste fora. Pode ser positiva ou negativa.</p>
 <div id="xlgl"></div>
-<h4>🏠 Carregamento em casa</h4><p class="xlgh"><label>Data <input type="datetime-local" id="xlgcd"></label> <label>kWh <input type="number" id="xlgck" min="0" step="0.1" inputmode="decimal"></label> <label>Custo € <input type="number" id="xlgcc" min="0" step="0.01" inputmode="decimal" placeholder="kWh × preço de casa"></label> <button type="button" id="xlgcs" class="go">Registar</button></p>
+<h4>🏠 Carregamento em casa</h4><p class="xlgh"><label>Data <input type="datetime-local" id="xlgcd"></label> <label>Carro <select id="xlgcr"><option value="kia">Kia e-Niro</option><option value="ford">Ford Explorer</option><option value="out">Outro carro</option></select></label> <label>km <input type="number" id="xlgckm" min="0" step="1" inputmode="numeric" placeholder="opcional" style="width:7em"></label> <label>kWh <input type="number" id="xlgck" min="0" step="0.1" inputmode="decimal"></label> <label class="ck"><input type="checkbox" id="xlgcso"> ☀️ Solar (custo 0)</label> <label>Custo € <input type="number" id="xlgcc" min="0" step="0.01" inputmode="decimal" placeholder="kWh × preço de casa"></label> <button type="button" id="xlgcs" class="go">Registar</button></p>
 <p><button type="button" id="xlge" class="cl">⬇️ Exportar CSV</button> <label class="cl xlgil">⬆️ Importar CSV <input type="file" id="xlgi" accept=".csv,text/csv" hidden></label></p></div></details>
 <div id="xmc" hidden role="dialog" aria-label="Modo carro"><div class="xmch"><b>🚗 Modo carro</b><span id="xmcs"></span><button type="button" id="xmcx" aria-label="Sair do modo carro">✕</button></div><div id="xmcl"></div><p class="xmcm">Não mexas no telemóvel a conduzir: pede a quem vai contigo ou para o carro.</p></div><!--/xlg-->
 """
@@ -807,9 +825,91 @@ X_CSS = """<style id="xcss">#op,#kw{display:none!important}
 .xgeo{width:34px;height:34px;display:grid;place-items:center;font-size:20px;line-height:1;border:2px solid rgba(0,0,0,.2);border-radius:6px;background:var(--bg);color:#0b57d0;cursor:pointer;background-clip:padding-box}.xgeo.busy span{animation:xsp 1s linear infinite}@keyframes xsp{to{transform:rotate(360deg)}}
 .xtoast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;max-width:min(420px,90%);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 4px 14px #0004}.xtoast[hidden]{display:none}
 .xrt{display:inline-flex;gap:6px;flex-wrap:wrap}.xrt select{min-height:44px;max-width:280px}
-#xord{width:auto}header #tm{margin-left:0!important}.xlgm{border-bottom:1px solid var(--line)}.xlgm>summary{cursor:pointer;padding:8px 0;font-size:15px}.xlgm .xlgu{margin-bottom:8px}.xlgu button[data-ed]{margin-left:10px}.xlgu .xdel{color:#cf222e;font-weight:700}.xlge{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);padding:8px!important;border-radius:8px}.xlge input{min-height:38px;font:inherit;font-size:14px}.xlge input[type=number]{width:6em}.xlge input[type=text]{width:12em}.xlge .go,.xlge .cl{all:revert;min-height:38px;padding:0 14px;font:inherit;border-radius:8px;cursor:pointer}.xlge .go{background:var(--p);color:#fff;border:0}.xrm{padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;line-height:1.5}.xrm .xrt{display:block;font-size:16px;margin-bottom:4px}.xrm ul{margin:2px 0 6px;padding-left:20px}.xrp{font-size:16px;margin:2px 0 4px}.xrp .xmenos{color:#1a7f37}.xrp .xmais{color:#cf222e}#xlgl details.xlgm>summary{background:none!important;color:var(--ink)!important;border:0!important;border-radius:0!important;padding:10px 0!important;min-height:0!important;display:list-item!important;font-weight:400}.xrtot{border-top:1px solid var(--line);padding-top:4px;margin-top:4px}.xtw{overflow-x:auto}.xtw th{font-size:12px;vertical-align:bottom}.xtw th small{font-weight:400;color:var(--mute)}.xtw td,.xtw th{white-space:nowrap;padding:6px 8px}#xref{width:5.5em}.xin>summary{display:none!important}.xnav{display:flex;gap:6px;padding:0 max(3vw,14px) 8px;overflow-x:auto;scrollbar-width:thin}.xnav button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}.xnav button[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--p);color:#fff;font-size:12px}.xbadge[hidden]{display:none}.xq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(3vw,14px) 10px}.xarea{padding:0 max(3vw,14px)}.xarea>details.rt{padding:0 0 12px}.xarea>details.rt[hidden],.xpanel[hidden]{display:none}.xpanel{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.xg{display:flex;flex-direction:column;gap:6px;min-width:0}.xgt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.xgb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xgh{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}.xin>.xopp{position:static;box-shadow:none;width:auto;max-height:none;border:0;padding:0;background:none}.xarea .xalb{margin-top:0}#xarea details.rt>.rtf{margin-top:0}.xvf{display:flex;flex-direction:column;gap:2px;margin-top:4px}.xvf i{font-style:normal}.xsA{color:#1a7f37;font-weight:700}.xsC{color:#9a6700}.xsO{color:#cf222e}.xoc{font-size:12px;margin:0 0 8px}.xoc table{border-collapse:separate;border-spacing:2px;margin:3px 0;width:100%}.xoc th{font-weight:600;font-size:10px;color:var(--mute);text-align:center}.xoc tr th:first-child{text-align:left;white-space:nowrap}.xoc td{text-align:center;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:2px 0}.xoc td.xna{background:var(--line);color:var(--mute)}.xoc td.xnow{outline:2px solid var(--ink)}.xlgb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--p);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xlg{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.xlg[hidden]{display:none}.xlg label{display:flex;justify-content:space-between;align-items:center;gap:6px}.xlg input,.xlg select{min-height:34px;font:inherit;font-size:14px;max-width:60%}.xlg small{color:var(--mute)}.xlg .go{min-height:40px;border:0;border-radius:8px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer}.xlgu{list-style:none;margin:0;padding:0}.xlgu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line)}.xlgu button{all:unset;cursor:pointer;margin-left:8px;color:var(--mute)}.xlgh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xlgh input{min-height:40px;font:inherit;font-size:15px}.xlgh input[type=number]{width:6.5em}.xlgil{display:inline-flex;align-items:center;cursor:pointer}.xalb .go{min-height:44px;padding:0 18px;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--p);color:#fff;cursor:pointer}.xalb .cl{min-height:44px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xmcbt{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-left:auto}#xmc{position:fixed;inset:0;z-index:5000;background:#0b0d12;color:#fff;overflow-y:auto;padding:14px;font-size:20px}#xmc[hidden]{display:none}.xmcon{overflow:hidden}.xmch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.xmch b{font-size:26px}.xmch span{color:#9aa4b2;font-size:15px;flex:1}.xmch button{width:56px;height:56px;border-radius:50%;border:2px solid #9aa4b2;background:none;color:#fff;font-size:26px;cursor:pointer}.xmcc{margin:14px 0;padding:14px;border-radius:16px;background:#151b24}.xmcn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:24px;font-weight:700}.xmcn span{overflow:hidden;text-overflow:ellipsis}.xmcn b{font-size:34px;color:#58a6ff;white-space:nowrap}.xmcn small{font-size:16px;color:#9aa4b2}.xmci{color:#c9d1d9;font-size:17px;margin:6px 0}.xmcv{font-size:18px;min-height:1.2em}.xok{color:#3fb950}.xko{color:#f85149}.xmcg{display:block;margin-top:10px;padding:16px;border-radius:12px;background:#1f6feb;color:#fff;text-align:center;font-size:24px;font-weight:800;text-decoration:none}.xmcm{color:#9aa4b2;font-size:16px}.xfav[hidden]{display:none}.xcfp .xopp{width:min(340px,92vw)}.xcfp label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}.xcfp input{width:5.5em;min-height:36px}.xcfp small{color:var(--mute)}#xll{display:flex;flex-direction:column;gap:4px}#xlr{min-height:36px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+#xord{width:auto}header #tm{margin-left:0!important}.xlgm{border-bottom:1px solid var(--line)}.xlgm>summary{cursor:pointer;padding:8px 0;font-size:15px}.xlgm .xlgu{margin-bottom:8px}.xlgu button[data-ed]{margin-left:10px}.xlgu .xdel{color:#cf222e;font-weight:700}.xlge{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);padding:8px!important;border-radius:8px}.xlge input{min-height:38px;font:inherit;font-size:14px}.xlge input[type=number]{width:6em}.xlge input[type=text]{width:12em}.xlge .go,.xlge .cl{all:revert;min-height:38px;padding:0 14px;font:inherit;border-radius:8px;cursor:pointer}.xlge .go{background:var(--p);color:#fff;border:0}.xrm{padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;line-height:1.5}.xrm .xrt{display:block;font-size:16px;margin-bottom:4px}.xrm ul{margin:2px 0 6px;padding-left:20px}.xsrch{position:relative;flex:1 1 240px;max-width:420px}.xsrch input{width:100%;min-height:44px;font:inherit;font-size:15px;padding:0 12px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);box-sizing:border-box}.xsr{position:absolute;z-index:1300;top:48px;left:0;right:0;max-height:60vh;overflow-y:auto;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px #0003}.xsr[hidden]{display:none}.xsr button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.xsr button:hover,.xsr button:focus{background:var(--card)}.xsr small{color:var(--mute)}.xsr p{margin:8px 12px}.xshb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xshw{margin:-4px 0 8px;font-size:13px}.xsht{width:100%;font:inherit;font-size:12px}.xnbx{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.xnbx input[type=number]{width:5em;min-height:36px}.xnbx small,#xnbs{color:var(--mute);font-size:13px}#xwbc{width:6.5em}html[data-letra=g] body{font-size:18px}html[data-letra=g] header,html[data-letra=g] .xnav,html[data-letra=g] .xq,html[data-letra=g] .xarea,html[data-letra=g] #ls,html[data-letra=g] .leaflet-popup-content{zoom:1.15}#xaa[aria-pressed=true]{font-weight:800}#xsch label.go{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;border-radius:10px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}#xschv select{min-height:38px;font:inherit;max-width:14em}#xsolk,#xsolp{width:5em}.xkmd{all:unset;cursor:pointer;color:var(--mute);margin-left:2px}#xkmm{min-height:36px;font:inherit}.xkmr input{width:6.5em;min-height:34px;font:inherit}.xano{padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#1f6feb22,#1a7f3722);border:1px solid var(--line);font-size:15px}.xano p{margin:4px 0}#xanos{min-height:40px;margin-top:8px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xwat{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid #1a7f37;border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xwxm{display:block;flex-basis:100%;font-size:13px}#xdiar{width:4.5em;min-height:36px}#xdtl input[type=date]{min-height:36px;font:inherit}#xdtl input[type=number]{width:5.5em;min-height:36px}#xdtl td{padding:4px 6px}#xdtl p{margin:8px 0 4px}#xcarp input[type=number]{width:6.5em;min-height:36px;font:inherit}#xcarp input[type=month],#xcarp select{min-height:36px;font:inherit}#xmtl td,#xctl td{padding:5px 8px;vertical-align:top}.xmtok{min-height:36px!important;padding:0 10px!important;font-size:13px!important}#xmff{margin:6px 0}#xmfx{flex:1 1 14em}.xmfimg{flex-basis:100%;max-width:100%;border-radius:8px;margin-top:6px}#xlmv{width:5em;min-height:36px}#xcarp h4{margin:14px 0 6px}.xvlb{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;flex-basis:100%;padding:6px 10px;border:1.5px dashed var(--bd);border-radius:10px}.xvlb input[type=number]{width:5em;min-height:36px}.xvlb small{flex-basis:100%;color:var(--mute)}.xrc{padding:4px 0 6px;border-bottom:1px dashed var(--line)}.xrc:last-of-type{border-bottom:0}.xcons p{margin:4px 0}.xcons .cl{min-height:34px;padding:0 10px;font:inherit;font-size:13px;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xfuel input[type=number]{width:5.5em}.xlgv{font-size:14px;min-height:1.3em}.xlgx summary{cursor:pointer;color:var(--mute);font-size:13px}.xlgx label{margin-top:5px}.xlge select{min-height:38px;font:inherit}.xrp{font-size:16px;margin:2px 0 4px}.xrp .xmenos{color:#1a7f37}.xrp .xmais{color:#cf222e}#xlgl details.xlgm>summary{background:none!important;color:var(--ink)!important;border:0!important;border-radius:0!important;padding:10px 0!important;min-height:0!important;display:list-item!important;font-weight:400}.xrtot{border-top:1px solid var(--line);padding-top:4px;margin-top:4px}.xtw{overflow-x:auto}.xtw th{font-size:12px;vertical-align:bottom}.xtw th small{font-weight:400;color:var(--mute)}.xtw td,.xtw th{white-space:nowrap;padding:6px 8px}#xref{width:5.5em}.xin>summary{display:none!important}.xnav{display:flex;gap:6px;padding:0 max(3vw,14px) 8px;overflow-x:auto;scrollbar-width:thin}.xnav button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}.xnav button[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--p);color:#fff;font-size:12px}.xbadge[hidden]{display:none}.xq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(3vw,14px) 10px}.xarea{padding:0 max(3vw,14px)}.xarea>details.rt{padding:0 0 12px}.xarea>details.rt[hidden],.xpanel[hidden]{display:none}.xpanel{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.xg{display:flex;flex-direction:column;gap:6px;min-width:0}.xgt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.xgb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xgh{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}.xin>.xopp{position:static;box-shadow:none;width:auto;max-height:none;border:0;padding:0;background:none}.xarea .xalb{margin-top:0}#xarea details.rt>.rtf{margin-top:0}.xvf{display:flex;flex-direction:column;gap:2px;margin-top:4px}.xvf i{font-style:normal}.xsA{color:#1a7f37;font-weight:700}.xsC{color:#9a6700}.xsO{color:#cf222e}.xoc{font-size:12px;margin:0 0 8px}.xoc table{border-collapse:separate;border-spacing:2px;margin:3px 0;width:100%}.xoc th{font-weight:600;font-size:10px;color:var(--mute);text-align:center}.xoc tr th:first-child{text-align:left;white-space:nowrap}.xoc td{text-align:center;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:2px 0}.xoc td.xna{background:var(--line);color:var(--mute)}.xoc td.xnow{outline:2px solid var(--ink)}.xlgb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--p);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xlg{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.xlg[hidden]{display:none}.xlg label{display:flex;justify-content:space-between;align-items:center;gap:6px}.xlg input,.xlg select{min-height:34px;font:inherit;font-size:14px;max-width:60%}.xlg small{color:var(--mute)}.xlg .go{min-height:40px;border:0;border-radius:8px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer}.xlgu{list-style:none;margin:0;padding:0}.xlgu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line)}.xlgu button{all:unset;cursor:pointer;margin-left:8px;color:var(--mute)}.xlgh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xlgh input{min-height:40px;font:inherit;font-size:15px}.xlgh input[type=number]{width:6.5em}.xlgil{display:inline-flex;align-items:center;cursor:pointer}.xalb .go{min-height:44px;padding:0 18px;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--p);color:#fff;cursor:pointer}.xalb .cl{min-height:44px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xmcbt{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-left:auto}#xmc{position:fixed;inset:0;z-index:5000;background:#0b0d12;color:#fff;overflow-y:auto;padding:14px;font-size:20px}#xmc[hidden]{display:none}.xmcon{overflow:hidden}.xmch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.xmch b{font-size:26px}.xmch span{color:#9aa4b2;font-size:15px;flex:1}.xmch button{width:56px;height:56px;border-radius:50%;border:2px solid #9aa4b2;background:none;color:#fff;font-size:26px;cursor:pointer}.xmcc{margin:14px 0;padding:14px;border-radius:16px;background:#151b24}.xmcn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:24px;font-weight:700}.xmcn span{overflow:hidden;text-overflow:ellipsis}.xmcn b{font-size:34px;color:#58a6ff;white-space:nowrap}.xmcn small{font-size:16px;color:#9aa4b2}.xmci{color:#c9d1d9;font-size:17px;margin:6px 0}.xmcv{font-size:18px;min-height:1.2em}.xok{color:#3fb950}.xko{color:#f85149}.xmcg{display:block;margin-top:10px;padding:16px;border-radius:12px;background:#1f6feb;color:#fff;text-align:center;font-size:24px;font-weight:800;text-decoration:none}.xmcm{color:#9aa4b2;font-size:16px}.xfav[hidden]{display:none}.xcfp .xopp{width:min(340px,92vw)}.xcfp label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}.xcfp input{width:5.5em;min-height:36px}.xcfp small{color:var(--mute)}#xll{display:flex;flex-direction:column;gap:4px}#xlr{min-height:36px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
 .xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}
 .xalb{margin-top:10px;font-size:14px;max-width:900px}.xalb table{border-collapse:collapse;width:100%}.xalb td,.xalb th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.xalb input[type=number]{width:5.5em;min-height:40px}.xalb input[type=checkbox]{width:20px;height:20px;accent-color:var(--p)}.xalb textarea{width:100%;font:12px monospace}.xalh{color:var(--mute);font-size:13px}.leaflet-popup-content{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
+/*des*/
+:root{--r:14px;--sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06);--pl:light-dark(#e8f0fe,#132038);--ok:light-dark(#1a7f37,#3fb950);--ko:light-dark(#cf222e,#f85149)}
+:root[data-theme=dark]{--sh:0 1px 2px rgb(0 0 0/.4),0 6px 18px rgb(0 0 0/.35)}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+header{padding-top:14px;padding-bottom:8px;align-items:center}
+header h1{letter-spacing:-.02em}
+header button,header .xfav,header .xmcbt{min-height:40px;border-radius:20px}
+/* menus: barra fixa no topo com separadores */
+.xnav{position:sticky;top:0;z-index:1500;gap:6px;padding:8px max(3vw,14px);margin:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);scrollbar-width:none}
+.xnav::-webkit-scrollbar{display:none}
+.xnav button{min-height:42px;padding:0 14px;border:0;border-radius:21px;background:var(--card);font-size:14.5px;font-weight:600;color:var(--ink);transition:background .15s,color .15s}
+.xnav button:hover{background:var(--pl)}
+.xnav button[aria-expanded=true]{background:var(--p);color:#fff;border:0}
+.xnav .xbadge{background:#fff;color:var(--p)}
+.xq{padding-top:10px;gap:8px}
+.xq select,.xq input[type=search]{border-radius:22px}
+/* painéis como cartões */
+.xarea{padding-top:4px}
+.xpanel,.xarea>details.xin>.xalb,.xarea>details.rt.xin>*:not(summary){border-radius:var(--r)}
+.xpanel{border:1px solid var(--line);background:var(--bg);box-shadow:var(--sh);padding:16px 18px}
+.xarea>details.xin{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);box-shadow:var(--sh);padding:14px 16px;margin-bottom:12px}
+.xgt{font-size:11.5px;letter-spacing:.06em}
+.xalb>p,.xalb small{line-height:1.5}
+.xalb h4,#xlgl h4{margin:20px 0 8px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
+.xalb h4:first-child,#xlgl h4:first-child{margin-top:4px}
+/* botões */
+.go,.xalb .go,.xlg .go,.xlgs.go{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgb(31 111 235/.3)}
+.go:hover{filter:brightness(1.07)}
+.cl,.xalb .cl{min-height:44px;padding:0 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.cl:hover{background:var(--card)}
+input[type=number],select,input[type=search],input[type=text],input[type=month],input[type=datetime-local]{border-radius:10px}
+input:focus,select:focus{border-color:var(--p);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--p) 25%,transparent)}
+/* popup */
+.leaflet-popup-content-wrapper{border-radius:16px;box-shadow:0 10px 30px rgb(0 0 0/.18)}
+.leaflet-popup-content{margin:14px 16px}
+.xc,.xlg,.xhs,.xoc{border-radius:12px}
+.xlgb,.xfb,.xwat,.xshb{min-height:44px;border-radius:12px;font-weight:600}
+.xlgb{background:var(--p);color:#fff;border-color:var(--p)}
+/* cartões dos meses e resumo */
+.xrm{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
+.xrm .xrt{font-size:18px;letter-spacing:-.01em;margin-bottom:8px}
+.xrc{padding:8px 0 10px}
+.xrc>b:first-child{display:inline-block;margin-bottom:2px}
+.xrp{font-size:15px}
+.xmenos{color:var(--ok)!important}.xmais{color:var(--ko)!important}
+.xrtot{margin-top:8px;padding-top:8px;font-size:15px}
+.xano{border-radius:var(--r);box-shadow:var(--sh)}
+.xcons p{padding:8px 0;border-bottom:1px solid var(--line)}.xcons p:last-of-type{border-bottom:0}
+/* tabelas */
+.xtw{border:1px solid var(--line);border-radius:12px}
+.xtw table{width:100%;border-collapse:collapse}
+.xtw th{background:var(--card);text-align:left}
+.xtw tbody tr:nth-child(even){background:color-mix(in srgb,var(--card) 55%,transparent)}
+.xtw td,.xtw th{border-bottom:1px solid var(--line)}
+.xtw tbody tr:last-child td{border-bottom:0}
+/* lista de carregamentos */
+.xlgm>summary{font-weight:600}
+.xlgu li{align-items:center}
+/* lista lateral e mapa */
+.side li,#ls li{transition:background .12s}
+.leaflet-control-zoom a,.xgeo{border-radius:10px!important}
+.leaflet-bar{border-radius:12px!important;overflow:hidden;box-shadow:var(--sh)!important;border:0!important}
+/* telemóvel */
+@media (max-width:700px){
+  header{gap:4px 10px;padding:12px 14px 6px}
+  header h1{font-size:22px}
+  .sub{font-size:13px}
+  .xnav{padding:8px 12px}
+  .xnav button{min-height:40px;padding:0 12px;font-size:14px}
+  .xq{padding:8px 12px 10px}
+  .xq{display:grid;grid-template-columns:1fr 1fr auto;align-items:center}
+  .xq .xsrch{grid-column:1/-1;max-width:none}
+  .xq>*{width:100%;min-width:0}.xq>.xfav{width:auto}
+  .xq label.rg{font-size:0;gap:0}.xq label.rg select{font-size:15px;width:100%}
+  .xq input[type=search]{width:100%}
+  header>button,header>.xfav{min-height:38px;padding:0 12px;font-size:14px}
+  .xarea{padding:0 12px}
+  .xpanel,.xarea>details.xin{padding:12px}
+  #map{height:62vh;min-height:360px}
+  .xrm{padding:12px}
+  .xlgh{gap:6px}
+}
 </style>"""
 X_JS = r"""/*xt*/
 const X=(()=>{
@@ -817,6 +917,8 @@ const SK='ev-x1',CL={ac:'AC até 22 kW',dc:'DC rápido até 149 kW',hp:'DC ultra
 const LD={ford:[15,10,9,6,8],kia:[15,12,12,6,8],out:[15,10,9,6,8]},LB=['até 3,7 kW (tomada)','AC até 11 kW','AC até 22 kW','DC até 50 kW','DC acima de 50 kW'];
 const S={ops:null,kc:{ac:true,dc:true,hp:true},fav:[],fo:false,ord:'p',car:'',sa:20,sb:80,rts:[],hp:0.15,hk:7.4,loss:{},pm:'c',tv:10,al:{}};
 try{const v=JSON.parse(localStorage.getItem(SK)||'{}');if(v&&typeof v==='object')Object.assign(S,v)}catch(e){}
+if(!S.hpc||typeof S.hpc!=='object')S.hpc={};if(!S.hkc||typeof S.hkc!=='object')S.hkc={};
+const hpOf=ck=>S.hpc[ck]!=null?S.hpc[ck]:S.hp,hkOf=ck=>S.hkc[ck]!=null?S.hkc[ck]:S.hk;
 if(!S.kc||typeof S.kc!=='object')S.kc={ac:true,dc:true,hp:true};
 ['fav','rts'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});
 ['loss','al'].forEach(k=>{if(!S[k]||typeof S[k]!=='object')S[k]={}});
@@ -860,7 +962,7 @@ function sim(c,V,a,b,ck){
   const {E,h}=carga(ck,isDC(c),c.kw,a,b),en=E*c.p,tm=c.mn*h*60;
   return {kwh:E,h,en,fee:c.fee,tm,tot:en+c.fee+tm,kw:E/h};
 }
-const casa=(ck,a,b)=>{const {E,h}=carga(ck,false,S.hk,a,b);return {kwh:E,h,tot:E*S.hp}};
+const casa=(ck,a,b)=>{const {E,h}=carga(ck,false,hkOf(ck),a,b);return {kwh:E,h,tot:E*hpOf(ck)}};
 function melhor(r){const V=XV[carK()];let best=null;
   conns(r).forEach((c,j)=>{if(!serve(c,V))return;const s=sim(c,V);if(s&&(!best||s.tot<best.s.tot-1e-9||(Math.abs(s.tot-best.s.tot)<1e-9&&s.h<best.s.h)))best={c,s,j}});return best}
 let CT='',CC=[];
@@ -922,15 +1024,15 @@ function custoHtml(r,sel){
   const c=cs[sel],s=c&&serve(c,V)?sim(c,V):null;
   if(s){h+=`<div class="xcd">${esc(c.f)} ${c.kw?c.kw+' kW':''}: ~${s.kwh.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh pagos (com perdas), ~${fmin(s.h)} a ~${Math.round(s.kw)} kW de média · energia ${eur(s.en)}${s.fee?' + ativação '+eur(s.fee):''}${s.tm?' + tempo '+eur(s.tm):''} = <b>${eur(s.tot)}</b></div>`;
     const a=Math.max(0,Math.min(99,S.sa)),cs_=casa(carK(),a,Math.max(a+1,Math.min(100,S.sb))),df=s.tot-cs_.tot;
-    const hk=Math.min(S.hk,XV[carK()].ac),lh=Math.round(lossP(carK(),false,hk)*100);
-    h+=`<div class="xcd xcasa">🏠 Em casa (${eur(S.hp,3)}/kWh, tomada de ${String(S.hk).replace('.',',')} kW${hk<S.hk?', o carro só aceita '+String(hk).replace('.',',')+' kW':''}): ~${cs_.kwh.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh com ${lh} % de perdas, ~${fmin(cs_.h)} a carregar · ≈ ${eur(cs_.tot)} · <b class="${df>0.005?'xmais':'xmenos'}">${Math.abs(df)<0.005?'custa o mesmo':df>0?'aqui pagas mais '+eur(df):'aqui poupas '+eur(-df)}</b></div>`}
+    const hk=Math.min(hkOf(carK()),XV[carK()].ac),lh=Math.round(lossP(carK(),false,hk)*100);
+    h+=`<div class="xcd xcasa">🏠 Em casa (${eur(hpOf(carK()),3)}/kWh, tomada de ${String(hkOf(carK())).replace('.',',')} kW${hk<hkOf(carK())?', o carro só aceita '+String(hk).replace('.',',')+' kW':''}): ~${cs_.kwh.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh com ${lh} % de perdas, ~${fmin(cs_.h)} a carregar · ≈ ${eur(cs_.tot)} · <b class="${df>0.005?'xmais':'xmenos'}">${Math.abs(df)<0.005?'custa o mesmo':df>0?'aqui pagas mais '+eur(df):'aqui poupas '+eur(-df)}</b></div>`}
   if(cs[0]&&cs[0].ap)h+='<div class="xcd"><small>Fichas e preços por conector aparecem depois da próxima recolha diária; por agora a estimativa usa o preço mais baixo e a potência do posto.</small></div>';
   return h+'</div>';
 }
 function pop(r){
   const f=FAV.has(key(r)),d=dist(r);
   return `<div class="xp">${aviso(r)}${custoHtml(r)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xocw" data-k="${esc(key(r))}">${ocHtml(r)}</div><div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
-    `<button type="button" class="xfb" data-k="${esc(key(r))}" aria-pressed="${f}">${f?'★ Nos favoritos (tocar para tirar)':'☆ Guardar nos favoritos'}</button><button type="button" class="xlgb">🔌 Registar carregamento</button>${regForm(r)}</div>`;
+    `<button type="button" class="xfb" data-k="${esc(key(r))}" aria-pressed="${f}">${f?'★ Nos favoritos (tocar para tirar)':'☆ Guardar nos favoritos'}</button><button type="button" class="xlgb">⚡ Carreguei aqui</button><button type="button" class="xwat" data-k="${esc(key(r))}">${WAT.has(key(r))?'🔔 À espera que fique livre… (tocar para parar)':'🔔 Avisar quando ficar livre'}</button><button type="button" class="xshb" data-k="${esc(key(r))}">📤 Partilhar este posto</button>${regForm(r)}</div>`;
 }
 // ---- localizacao
 function toast(t){let el=document.querySelector('.xtoast');if(!el){el=document.createElement('div');el.className='xtoast';el.setAttribute('role','status');$('map').parentNode.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,6000)}
@@ -971,7 +1073,7 @@ function init(){
   kSync();favSync();opFill();rtFill();
   $('xpm').value=S.pm;$('xtv').value=S.tv;
   $('xord').value=S.ord==='d'?'p':S.ord;if(S.ord==='d')S.ord='p';
-  $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;cfgFill();alFill();logFill();sySync();syPull();
+  $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;cfgFill();alFill();logFill();sySync();syPull();setTimeout(consRota,500);nbFill();vlFill();dtFill();carFill();diaFill();try{document.documentElement.dataset.letra=localStorage.getItem('ev-letra')||'';if(!localStorage.getItem('ev-tema')&&matchMedia('(prefers-color-scheme: dark)').matches&&$('tm'))$('tm').click()}catch(_){}abrirLink();addEventListener('hashchange',abrirLink);$('xlgcr')&&($('xlgcr').value=carK());
   const GC=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','xgeo');b.type='button';b.title='Mostrar onde estou e ordenar pelos postos mais perto';b.setAttribute('aria-label','Mostrar onde estou');b.innerHTML='<span>◎</span>';L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>locate(true));GB=b;return b}});
   new GC().addTo(map);
   fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
@@ -994,19 +1096,19 @@ const cfg=()=>{S.car=$('xcar').value;S.sa=Math.max(0,Math.min(99,parseInt($('xsa
 ['xcar','xsa','xsb'].forEach(k=>$(k).addEventListener('change',cfg));
 $('xcar').addEventListener('change',cfgFill);
 ['xhp','xhk'].forEach(k=>$(k).addEventListener('change',cfgRead));$('xll').addEventListener('change',cfgRead);
-$('xlr').addEventListener('click',()=>{const ck=$('xcar').value;S.loss[ck]=LD[ck].slice();S.hp=0.15;S.hk=7.4;cfgFill();cfgRead()});
+$('xlr').addEventListener('click',()=>{const ck=$('xcar').value;S.loss[ck]=LD[ck].slice();S.hpc[ck]=0.15;S.hkc[ck]=7.4;cfgFill();cfgRead()});
 document.addEventListener('click',e=>{const d=$('xcfp');if(d&&d.open&&!d.classList.contains('xin')&&!d.contains(e.target))d.open=false});
 $('xpm').addEventListener('change',e=>{S.pm=e.target.value;sv()});
 $('xtv').addEventListener('change',e=>{S.tv=Math.max(0,parseFloat(String(e.target.value).replace(',','.'))||0);sv()});
 $('xall').addEventListener('change',e=>{const i=e.target,k=i.dataset.ak;if(!k)return;const a=S.al[k]||(S.al[k]={});
-  if(i.dataset.f==='l'){const v=parseFloat(String(i.value).replace(',','.'));a.l=isNaN(v)?null:v}else a.o=i.checked;sv()});
+  if(i.dataset.f==='l'){const v=parseFloat(String(i.value).replace(',','.'));a.l=isNaN(v)?null:v}else if(i.dataset.f==='lv')a.lv=i.checked;else a.o=i.checked;sv()});
 $('xalc').addEventListener('click',async()=>{const t=alCsv();try{await navigator.clipboard.writeText(t);$('xalm').textContent='Copiado. Agora cola no alertas.csv do GitHub.'}
   catch(e){$('xalt').hidden=false;$('xalt').value=t;$('xalt').select();$('xalm').textContent='Seleciona o texto abaixo e copia-o.'}});
 $('xal').addEventListener('toggle',()=>{if($('xal').open)alFill()});
 $('xinst').addEventListener('click',instalar);
 map.on('popupopen',()=>{if(!OC)ocLoad().then(ocUpd)});
 document.addEventListener('click',e=>{const t=e.target;
-  if(t.closest('.xlgb')){const f=t.closest('.xp').querySelector('.xlg');if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector('.xlgk').focus()}return}
+  if(t.closest('.xlgb')){const f=t.closest('.xp').querySelector('.xlg');if(f){f.hidden=!f.hidden;if(!f.hidden){regCalc(f);f.querySelector('.xlgk').focus()}}return}
   if(t.closest('.xlgs')){regSave(t.closest('.xlg'));return}
   if(!$('xlgl').contains(t))return;
   const d=t.closest('button[data-del]');if(d){const s=S.log[+d.dataset.del];if(s&&confirmar(d)){S.log.splice(+d.dataset.del,1);LGE=-1;sv();logFill()}return}
@@ -1014,15 +1116,20 @@ document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('button[data-cx]')){LGE=-1;logFill();return}
   const sb=t.closest('button[data-sv]');if(sb){const li=sb.closest('li'),s=S.log[+sb.dataset.sv];if(!s)return;
     const kwh=nf(li.querySelector('.xe-k').value),c=nf(li.querySelector('.xe-c').value);if(!kwh||kwh<=0||c==null){toast('Preenche os kWh e o custo.');return}
-    s.d=li.querySelector('.xe-d').value||s.d;s.casa=li.querySelector('.xe-h').checked;const n=li.querySelector('.xe-n').value.trim();s.n=s.casa?'Casa':(n||s.n);s.f=li.querySelector('.xe-f').value.trim();s.kwh=kwh;s.c=c;
+    s.d=li.querySelector('.xe-d').value||s.d;s.casa=li.querySelector('.xe-h').checked;const n=li.querySelector('.xe-n').value.trim();s.n=s.casa?'Casa':(n||s.n);s.f=li.querySelector('.xe-f').value.trim();s.kwh=kwh;s.c=c;s.car=li.querySelector('.xe-car').value;{const km=nf(li.querySelector('.xe-km').value);if(km)s.km=km;else delete s.km}
     S.log.sort((a,b)=>a.d<b.d?-1:1);LGE=-1;sv();logFill();toast('Registo atualizado.')}});
 $('xlgl').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('xlgm'))LGO.set(d.dataset.m,d.open)},true);
 // apagar pede um segundo toque (sem janelas de confirmação)
 function confirmar(b){if(b.dataset.ok){return true}b.dataset.ok=1;b.textContent='Apagar?';b.classList.add('xdel');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='✕';b.classList.remove('xdel')}},3000);return false}
+$('xlgl').addEventListener('change',e=>{const i=e.target;if(i.id==='xsolk'||i.id==='xsolp'){const v=nf(i.value);if(v!=null&&v>=0){S.sol[i.id==='xsolk'?'kwp':'pct']=Math.min(i.id==='xsolp'?100:30,v);sv();logFill()}return}if(i.id==='xwbc'){const v=nf(i.value);if(v!=null&&v>=0){S.wb.c=v;sv();logFill()}return}if(/^xfu[tpl]$/.test(i.id)){const v=nf(i.value);if(i.id==='xfut')S.fuel.t=i.value;else if(v!=null&&v>0)S.fuel[i.id==='xfup'?'p':'l']=v;sv();logFill();return}});
+document.addEventListener('click',e=>{const b=e.target.closest('.xcu');if(!b)return;const ck=b.dataset.ck,c=consumo(ck);if(!c.cb)return;S.cons[ck]=Math.round(c.cb*10)/10;sv();consRota();toast(`Rotas do ${CN[ck]} passam a usar ${String(S.cons[ck]).replace('.',',')} kWh/100 km.`)});
+function consRota(){const r=$('rcar'),c=$('rcs');if(!r||!c)return;const v=S.cons[r.value];if(v){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}))}}
+$('rcar')&&$('rcar').addEventListener('change',()=>setTimeout(consRota,0));
 $('xlgl').addEventListener('change',e=>{if(e.target.id!=='xref')return;const v=nf(e.target.value);if(v!=null&&v>=0){S.ref=v;sv();logFill()}});
 $('xlgcs').addEventListener('click',()=>{const kwh=nf($('xlgck').value);if(!kwh||kwh<=0){toast('Indica os kWh do carregamento em casa.');return}
-  const c=nf($('xlgcc').value);S.log.push({d:$('xlgcd').value||hojeL(),n:'Casa',casa:true,kwh,c:c==null?kwh*S.hp:c,f:'Casa'});S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();$('xlgck').value='';$('xlgcc').value='';toast('Carregamento em casa registado.')});
-$('xlgck').addEventListener('input',()=>{const k=nf($('xlgck').value);$('xlgcc').placeholder=k?(k*S.hp).toFixed(2):''});
+  const c=nf($('xlgcc').value),km=nf($('xlgckm').value),ck=$('xlgcr').value;const so=$('xlgcso')&&$('xlgcso').checked;const s={d:$('xlgcd').value||hojeL(),n:so?'Casa (solar)':'Casa',casa:true,kwh,c:so?0:c==null?Math.round(kwh*hpOf(ck)*100)/100:c,f:so?'Solar':'Casa',car:ck};if(so)s.solar=true;if(km)s.km=km;S.log.push(s);$('xlgckm').value='';S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();$('xlgck').value='';$('xlgcc').value='';toast(s.solar?'Carregamento solar registado (0 €).':'Carregamento em casa registado.')});
+$('xlgck').addEventListener('input',()=>{const k=nf($('xlgck').value);$('xlgcc').placeholder=$('xlgcso')&&$('xlgcso').checked?'0 (solar)':k?(k*S.hp).toFixed(2):''});
+document.addEventListener('change',e=>{if(e.target.id!=='xlgcso')return;const so=e.target.checked;$('xlgcc').disabled=so;$('xlgcc').value='';$('xlgcc').placeholder=so?'0 (solar)':'kWh × preço de casa';if(so&&$('xlgcr'))$('xlgcr').value='ford'});
 $('xlge').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+logCsv()],{type:'text/csv;charset=utf-8'}));a.download='carregamentos.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
 $('xlgi').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const n=logImport(await f.text());toast(n+' carregamentos importados.');e.target.value=''});
 $('xlgp').addEventListener('toggle',()=>{if($('xlgp').open){$('xlgcd').value=hojeL();logFill()}});
@@ -1044,10 +1151,10 @@ $('xrs').addEventListener('change',e=>{const v=e.target.value;if(v===''){$('xrdl
   {const c=CAR[$('rcar').value];['rb0','rbm','rbc','rcs'].forEach(k=>$(k).disabled=!c)}RT.dv=+$('rdv').value;$('xrdl').hidden=false;rota()});
 $('xrdl').addEventListener('click',()=>{const v=$('xrs').value;if(v==='')return;S.rts.splice(+v,1);sv();rtFill();msg('Rota apagada.')});
 // ---- casa e perdas (editáveis por carro)
-function cfgFill(){const ck=$('xcar').value||carK();$('xhp').value=S.hp;$('xhk').value=S.hk;$('xlcn').textContent=XV[ck].n;
+function cfgFill(){const ck=$('xcar').value||carK();$('xhp').value=hpOf(ck);$('xhk').value=hkOf(ck);$('xlcn').textContent=XV[ck].n;document.querySelectorAll('.xlcn2').forEach(x=>x.textContent=XV[ck].n.replace(/ \(.*/,''));
   $('xll').innerHTML=LB.map((t,k)=>`<label>${t} <input type="number" min="0" max="40" step="0.5" data-l="${k}" value="${S.loss[ck][k]}" inputmode="decimal"> %</label>`).join('')}
 function cfgRead(){const ck=$('xcar').value||carK(),n=(v,d)=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?d:x};
-  S.hp=Math.max(0,Math.min(2,n($('xhp').value,0.15)));S.hk=Math.max(1,Math.min(22,n($('xhk').value,7.4)));
+  S.hpc[ck]=Math.max(0,Math.min(2,n($('xhp').value,0.15)));S.hkc[ck]=Math.max(1,Math.min(22,n($('xhk').value,7.4)));
   $('xll').querySelectorAll('input').forEach(i=>{S.loss[ck][+i.dataset.l]=Math.max(0,Math.min(40,n(i.value,LD.ford[+i.dataset.l])))});
   CT='';sv();if(S.ord==='c'){st.shown=60;render()}else list()}
 // ---- preço fora do normal: muito acima do habitual do operador, ou subida grande desde a recolha anterior
@@ -1059,12 +1166,13 @@ function anom(r){if(!MED)medianas();const p=r[7];if(p==null)return '';
   const m=MED.get(r[4]);if(m&&p>=m*1.5&&p-m>=0.15)return `${Math.round((p/m-1)*100)} % acima do habitual da ${r[4]} (${eur(m)}/kWh)`;return ''}
 const aviso=r=>{const o=[],x=anom(r);if(r[16]==='O')o.push('⚠️ Posto fora de serviço na última leitura');if(x)o.push('⚠️ Preço fora do normal: '+x);return o.length?`<div class="xav">${o.map(esc).join('<br>')}</div>`:''};
 // ---- planeador: paragens que dão o custo total mais baixo (energia + ativação + minutos + valor do tempo − energia que sobra à chegada, a preço de casa)
+const VL=()=>!!(S.vl&&S.vl.on),VLD=3;
 function pick(total,first,au){
-  if(S.pm!=='c')return null;const ck=$('rcar').value,V=XV[ck];if(!V)return null;
+  if(S.pm!=='c'&&!VL())return null;const ck=$('rcar').value,V=XV[ck];if(!V)return null;
   const b0=Math.min(100,Math.max(1,num('rb0',80))),bm=Math.min(60,Math.max(0,num('rbm',10))),bc=Math.min(100,Math.max(bm+10,num('rbc',80)));
   const kp=au/(bc-bm),tv=Math.max(0,S.tv||0),mc=Math.min(15,(bc-bm)/2);// mc: carregar pelo menos isto em cada paragem
-  const C=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&RT.off[i]<=RT.dv).map(([r,i])=>{
-    const cs=conns(r).filter(c=>serve(c,V)&&c.p!=null).map(c=>{const dc=isDC(c),E=new Float64Array(101),H=new Float64Array(101);
+  const C=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&RT.off[i]<=(VL()?Math.min(RT.dv,VLD):RT.dv)).map(([r,i])=>{
+    const cs=conns(r).filter(c=>serve(c,V)&&c.p!=null&&(!VL()||c.kw>=S.vl.kw)).map(c=>{const dc=isDC(c),E=new Float64Array(101),H=new Float64Array(101);
       for(let s=0;s<100;s++){const x=carga(ck,dc,c.kw,s,s+1);E[s+1]=E[s]+x.E;H[s+1]=H[s]+x.h}return {c,E,H}});
     return {r,i,km:RT.at[i],off:RT.off[i],cs}}).filter(x=>x.cs.length).sort((a,b)=>a.km-b.km);
   const at=(A,s)=>{const k=Math.max(0,Math.min(99,Math.floor(s)));return A[k]+(A[k+1]-A[k])*(Math.max(0,Math.min(100,s))-k)};
@@ -1095,11 +1203,341 @@ function rsum(stops){
 }
 // ---- alertas dos favoritos (ficheiro alertas.csv no GitHub; o aviso vai pela ntfy)
 function alFill(){const ks=[...FAV].filter(k=>KM.has(k));$('xals').textContent=ks.length?`· ${ks.length} favoritos`:'· sem favoritos';
-  $('xall').innerHTML=ks.length?'<table><thead><tr><th>Posto</th><th>Agora</th><th>Avisar abaixo de (€/kWh)</th><th>Se avariar</th></tr></thead><tbody>'+ks.map(k=>{const r=KM.get(k),a=S.al[k]||{};
-    return `<tr><td><b>${esc(r[0])}</b><br><small>${esc(r[3])} · ${esc(r[4])}</small></td><td>${r[7]==null?'—':eur(r[7])}${r[16]==='O'?' ⚠️':''}</td><td><input type="number" min="0" max="1" step="0.01" inputmode="decimal" data-ak="${esc(k)}" data-f="l" value="${a.l??''}" placeholder="—"></td><td><input type="checkbox" data-ak="${esc(k)}" data-f="o" ${a.o===false?'':'checked'}></td></tr>`}).join('')+'</tbody></table>'
+  $('xall').innerHTML=ks.length?'<table><thead><tr><th>Posto</th><th>Agora</th><th>Avisar abaixo de (€/kWh)</th><th>Se avariar</th><th>Quando ficar livre</th></tr></thead><tbody>'+ks.map(k=>{const r=KM.get(k),a=S.al[k]||{};
+    return `<tr><td><b>${esc(r[0])}</b><br><small>${esc(r[3])} · ${esc(r[4])}</small></td><td>${r[7]==null?'—':eur(r[7])}${r[16]==='O'?' ⚠️':''}</td><td><input type="number" min="0" max="1" step="0.01" inputmode="decimal" data-ak="${esc(k)}" data-f="l" value="${a.l??''}" placeholder="—"></td><td><input type="checkbox" data-ak="${esc(k)}" data-f="o" ${a.o===false?'':'checked'}></td><td><input type="checkbox" data-ak="${esc(k)}" data-f="lv" ${a.lv?'checked':''}></td></tr>`}).join('')+'</tbody></table>'
     :'<p>Ainda não tens favoritos. Abre um posto no mapa e toca em ☆ Guardar nos favoritos.</p>'}
 function alCsv(){const q=v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
   return 'nome;morada;codigo_postal;limite;avariado\n'+[...FAV].filter(k=>KM.has(k)).map(k=>{const r=KM.get(k),a=S.al[k]||{};return [r[0],r[1],r[2],a.l==null||a.l===''?'':String(a.l).replace('.',','),a.o===false?'0':'1'].map(q).join(';')}).join('\n')+'\n'}
+
+// ---- pesquisa de posto por nome ou morada
+const nrm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function abrirPosto(i){const mk=marks[i];if(!mk)return;if(!map.hasLayer(mk))mk.addTo(map);map.setView(mk.getLatLng(),16);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})}
+function srch(){const q=nrm($('xsq').value).trim(),box=$('xsr');if(q.length<2){box.hidden=true;return}
+  const w=q.split(/\s+/),R=[];for(let i=0;i<P.length&&R.length<8;i++){const r=P[i],t=nrm(r[0]+' '+r[1]+' '+r[2]+' '+r[3]+' '+r[4]);if(w.every(x=>t.includes(x)))R.push(i)}
+  box.innerHTML=R.length?R.map(i=>{const r=P[i];return `<button type="button" role="option" data-pi="${i}"><b>${esc(r[0])}</b> <small>${esc(r[1])}, ${esc(r[3])} · ${r[7]==null?'sem preço':eur(r[7])+'/kWh'}</small></button>`}).join(''):'<p>Nenhum posto encontrado.</p>';box.hidden=false}
+document.addEventListener('input',e=>{if(e.target.id==='xsq')srch()});
+document.addEventListener('keydown',e=>{if(e.target.id==='xsq'&&e.key==='Enter'){const b=document.querySelector('#xsr button');if(b){e.preventDefault();b.click()}}if(e.target.id==='xsq'&&e.key==='Escape')$('xsr').hidden=true});
+document.addEventListener('click',e=>{const b=e.target.closest('#xsr button[data-pi]');if(b){$('xsr').hidden=true;$('xsq').value=P[+b.dataset.pi][0];abrirPosto(+b.dataset.pi);return}if($('xsr')&&!e.target.closest('.xsrch'))$('xsr').hidden=true});
+// ---- partilhar posto ou rota (link do site + texto pronto para WhatsApp)
+const base=()=>location.origin+location.pathname;
+function partilhar(titulo,texto,el){
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:titulo,text:texto}).catch(()=>{});return}
+  if(el)el.insertAdjacentHTML('afterend',`<div class="xshw"><a href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar por WhatsApp</a> <small class="xshc"></small></div><textarea class="xsht" rows="6" readonly aria-label="Texto para partilhar">${esc(texto)}</textarea>`);
+  try{navigator.clipboard.writeText(texto).then(()=>{const c=el&&el.parentNode.querySelector('.xshc');if(c)c.textContent='· texto copiado'},()=>{})}catch(_){}}
+document.addEventListener('click',e=>{const b=e.target.closest('.xshb');if(!b)return;const r=KM.get(b.dataset.k);if(!r)return;b.parentNode.querySelectorAll('.xshw,.xsht').forEach(x=>x.remove());
+  const c=melhor(r),t=`⚡ ${r[0]} (${r[3]})\n${r[1]}\nPreço: ${r[7]==null?'sem preço':eur(r[7])+'/kWh'}${r[9]?' + ativação '+eur(+r[9]):''} · ${r[4]}${c?`\nCarregar ${S.sa}→${S.sb} % (${XV[carK()].n.replace(/ \(.*/,'')}): ≈ ${eur(c.s.tot)}`:''}\nNavegar: https://www.google.com/maps/dir/?api=1&destination=${r[12]},${r[13]}\nNo mapa: ${base()}#p=${(+r[12]).toFixed(5)},${(+r[13]).toFixed(5)}`;
+  partilhar(r[0],t,b)});
+document.addEventListener('click',e=>{const b=e.target.closest('#xrsh');if(!b)return;const ro=$('ro').value.trim(),rd=$('rd').value.trim();if(!ro||!rd){toast('Traça uma rota primeiro.');return}
+  b.parentNode.querySelectorAll('.xshw,.xsht').forEach(x=>x.remove());
+  const vias=[...document.querySelectorAll('#rvs input')].map(x=>x.value.trim()).filter(Boolean),st_=[...document.querySelectorAll('#rst button[data-s]')].map(x=>x.textContent.trim()).filter(Boolean);
+  const gm=document.querySelector('a[href*="maps/dir/?api=1&travelmode"]');
+  const t=`🧭 Rota ${[ro,...vias,rd].join(' → ')}${st_.length?'\nParagens para carregar:\n'+st_.map((x,k)=>`${k+1}. ${x}`).join('\n'):''}${gm?'\nGoogle Maps: '+gm.href:''}\nNo mapa: ${base()}#r=${encodeURIComponent(JSON.stringify([ro,vias,rd]))}`;
+  partilhar('Rota',t,b)});
+// abrir um posto ou rota partilhados (#p=lat,lon ou #r=[...])
+function abrirLink(){const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('p=')){const [la,lo]=h.slice(2).split(',').map(Number);let bi=-1,bd=1e9;P.forEach((r,i)=>{const d=Math.abs(r[12]-la)+Math.abs(r[13]-lo);if(d<bd){bd=d;bi=i}});if(bi>=0&&bd<0.001)setTimeout(()=>abrirPosto(bi),600)}
+  else if(h.startsWith('r=')){try{const [ro,vias,rd]=JSON.parse(h.slice(2));$('ro').value=ro;$('rd').value=rd;const box=$('rvs');if(box&&Array.isArray(vias)&&vias.length){box.innerHTML='';vias.forEach(t=>{const n=document.createElement('input');n.className='rvi';n.placeholder='Paragem intermédia (opcional)';n.setAttribute('aria-label','Paragem intermédia');n.autocomplete='off';n.value=t;box.appendChild(n)})}
+    const nb=document.querySelector('#xnav button[data-m=rt]');if(nb&&nb.getAttribute('aria-expanded')!=='true')nb.click();setTimeout(()=>rota(),300)}catch(e){}}}
+// ---- aviso de preço baixo perto de mim (vai pelo telemóvel; a recolha diária compara)
+if(!S.nb||typeof S.nb!=='object')S.nb={l:0.15,r:20};
+function nbFill(){const n=S.nb,b=$('xnbx');if(!b)return;$('xnbl').value=n.l;$('xnbr').value=n.r;b.querySelector('#xnbs').textContent=n.lat!=null?`Centro: ${n.nome||(n.lat.toFixed(3)+', '+n.lon.toFixed(3))}`:'Ainda sem local: toca em 📍 Usar a minha localização.';$('xnbo').checked=!!n.on}
+document.addEventListener('change',e=>{const i=e.target;if(!/^xnb[lro]$/.test(i.id))return;if(i.id==='xnbo')S.nb.on=i.checked;else{const v=nf(i.value);if(v!=null&&v>0)S.nb[i.id==='xnbl'?'l':'r']=v}sv();nbFill()});
+document.addEventListener('click',e=>{if(!e.target.closest('#xnbg'))return;if(!navigator.geolocation){toast('Este browser não dá a localização.');return}
+  navigator.geolocation.getCurrentPosition(p=>{S.nb.lat=+p.coords.latitude.toFixed(3);S.nb.lon=+p.coords.longitude.toFixed(3);S.nb.on=true;
+    let bi=null,bd=1e9;P.forEach(r=>{const d=hav(S.nb.lat,S.nb.lon,r[12],r[13]);if(d<bd){bd=d;bi=r}});S.nb.nome=bi?bi[3]:'';sv();nbFill();toast('Guardado. O aviso usa este local (arredondado a ~100 m).')},()=>toast('Não foi possível obter a localização.'),{timeout:10000})});
+
+// ---- carregador em casa: quanto falta para se pagar com o que poupas a carregar em casa
+if(!S.wb||typeof S.wb!=='object')S.wb={c:900};
+function wbHtml(){const L_=S.log,fo=L_.filter(s=>!s.casa),ca=L_.filter(s=>s.casa);if(!ca.length&&!fo.length)return '';
+  const kf=fo.reduce((a,s)=>a+s.kwh,0),pf_=kf?fo.reduce((a,s)=>a+s.c,0)/kf:null;
+  let h=`<h4>🏠 Carregador em casa</h4><p class="xlgh"><label>Custo do carregador e instalação <input type="number" id="xwbc" min="0" step="10" inputmode="decimal" value="${S.wb.c}"> €</label></p>`;
+  if(pf_==null||!ca.length)return h+'<p><small>Precisa de carregamentos fora e em casa registados para comparar.</small></p>';
+  const pou=ca.reduce((a,s)=>a+s.kwh*pf_-s.c,0),d0=new Date(Date.now()-90*864e5).toISOString().slice(0,10),
+    r3=ca.filter(s=>s.d>=d0).reduce((a,s)=>a+s.kwh*pf_-s.c,0)/3,falta=S.wb.c-pou;
+  h+=`<p>A carregar em casa já poupaste <b>${eur(pou)}</b> em relação ao que pagas em média fora (${eur(pf_,3)}/kWh).`;
+  h+=falta<=0?` <b class="xmenos">O carregador de ${eur(S.wb.c)} já está pago.</b></p>`:` Faltam <b>${eur(falta)}</b> para pagar o carregador de ${eur(S.wb.c)}${r3>0.5?`: ao ritmo dos últimos 3 meses (~${eur(r3)}/mês), cerca de <b>${Math.ceil(falta/r3)} ${Math.ceil(falta/r3)===1?'mês':'meses'}</b>`:''}.</p>`;
+  return h}
+// ---- previsão do mês atual (ritmo dos dias que já passaram)
+function prevHtml(){const now=new Date(),m=now.toISOString().slice(0,7),L_=S.log.filter(s=>s.d.slice(0,7)===m);if(!L_.length)return '';
+  const dia=now.getDate(),tot=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),f=tot/Math.max(1,dia);
+  const pg=L_.reduce((a,s)=>a+s.c,0),kw=L_.reduce((a,s)=>a+s.kwh,0),fo=L_.filter(s=>!s.casa),pf=fo.reduce((a,s)=>a+emCasa(s)-s.c,0);
+  const km=L_.reduce((a,s)=>a+bat(s)/consUse(ckOf(s))*100,0),fu=km*S.fuel.l/100*S.fuel.p,ks=L_.filter(s=>s.solar).reduce((a,s)=>a+s.kwh*hpOf(ckOf(s)),0);
+  const sg=v=>v>=0?`<b class="xmenos">+${eur(v)}</b>`:`<b class="xmais">−${eur(-v)}</b>`;
+  return `<h4>📅 Previsão para este mês</h4><p>Até hoje (dia ${dia} de ${tot}): ${eur(pg)} em ${kw.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh. Ao mesmo ritmo, o mês fecha com ≈ <b>${eur(pg*f)}</b> gastos e ~${Math.round(km*f)} km${fo.length?`, poupança fora de casa ≈ ${sg(pf*f)}`:''}${ks?`, solar ≈ ${sg(ks*f)}`:''}, e vs ${FN[S.fuel.t]} ≈ ${sg((fu-pg)*f)}.</p>${dia<7?'<p><small>Ainda é cedo no mês: a previsão vai ficando mais certa.</small></p>':''}`}
+// ---- cópia de segurança (ficheiro) e reposição
+function bkFile(){const d={app:'electro-carregadores',v:1,data:new Date().toISOString(),dados:syData(),rota:(()=>{try{return JSON.parse(localStorage.getItem('ev-rt2')||'null')}catch(e){return null}})(),tema:localStorage.getItem('ev-tema'),letra:localStorage.getItem('ev-letra')};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='electro-copia-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+let BK=null;
+document.addEventListener('change',async e=>{if(e.target.id!=='xbki')return;const f=e.target.files[0];e.target.value='';if(!f)return;const m=$('xbkm');
+  try{const j=JSON.parse(await f.text());if(j.app!=='electro-carregadores'||!j.dados)throw 0;BK=j;const d=j.dados;
+    m.innerHTML=`Cópia de ${new Date(j.data).toLocaleString('pt-PT')}: ${(d.log||[]).length} carregamentos, ${(d.fav||[]).length} favoritos, ${(d.rts||[]).length} rotas. <b>Substitui o que está neste aparelho.</b> <button type="button" id="xbkok" class="go">Repor</button> <button type="button" id="xbkno" class="cl">Cancelar</button>`}
+  catch(_){BK=null;m.textContent='Este ficheiro não é uma cópia deste site.'}});
+document.addEventListener('click',e=>{if(e.target.id==='xbkg'){bkFile();return}if(e.target.id==='xbkno'){BK=null;$('xbkm').textContent='';return}
+  if(e.target.id!=='xbkok'||!BK)return;const d=BK.dados;SYF.forEach(k=>{if(k in d)S[k]=d[k]});FAV=new Set(Array.isArray(S.fav)?S.fav:[]);S.ts=Date.now();
+  try{if(BK.rota)localStorage.setItem('ev-rt2',JSON.stringify(BK.rota));if(BK.tema)localStorage.setItem('ev-tema',BK.tema);if(BK.letra!=null)localStorage.setItem('ev-letra',BK.letra)}catch(_){}
+  sv();$('xbkm').textContent='Cópia reposta. A recarregar…';setTimeout(()=>location.reload(),800)});
+
+// ---- importar o histórico do carregador de casa (Schneider EVlink Home Smart, app Wiser Home: CSV dos últimos 30 dias)
+let SCH=null;
+const schSplit=(l,d)=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===d){o.push(c.trim());c=''}else c+=ch}o.push(c.trim());return o};
+const schNum=v=>{v=String(v||'').replace(/\s|kwh|wh|€|eur/gi,'');if(/,\d{1,3}$/.test(v)&&!/\.\d{3},/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/,/g,'');const x=parseFloat(v);return isNaN(x)?null:x};
+function schData(v){v=String(v||'').trim();if(!v)return null;let m;
+  if(/^\d{10,13}$/.test(v)){const t=+v*(v.length===10?1000:1);return new Date(t)}
+  if((m=v.match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d?):(\d\d)/)))return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]);
+  if((m=v.match(/^(\d{4})-(\d\d)-(\d\d)$/)))return new Date(+m[1],m[2]-1,+m[3],12,0);
+  if((m=v.match(/^(\d\d?)[\/.-](\d\d?)[\/.-](\d{2,4})(?:[ ,T]+(\d\d?)[:h](\d\d))?/))){const y=+m[3]<100?2000+ +m[3]:+m[3];return new Date(y,m[2]-1,+m[1],m[4]?+m[4]:12,m[5]?+m[5]:0)}
+  const t=Date.parse(v);return isNaN(t)?null:new Date(t)}
+const loc16=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return x.toISOString().slice(0,16)};
+function schLer(t){t=t.replace(/^\uFEFF/,'');const ls=t.split(/\r?\n/).filter(l=>l.trim());if(ls.length<2)return null;
+  let hi=0;for(let i=0;i<Math.min(ls.length,10);i++){if(/(kwh|energ|date|data|début|debut|start|in[ií]cio)/i.test(ls[i])){hi=i;break}}
+  const h=ls[hi],d=[';','\t',','].sort((a,b)=>h.split(b).length-h.split(a).length)[0],H=schSplit(h,d).map((x,i)=>/@/.test(x)?'coluna '+(i+1):x),R=ls.slice(hi+1).map(l=>schSplit(l,d)).filter(r=>r.length>1);
+  const f=re=>H.findIndex(x=>re.test(x));
+  const sm=S.schm&&S.schm.h===H.join('|')?S.schm:null;
+  let ci=f(/(in[ií]cio|start|d[ée]but|^data|^date|data.*hora|date.*heure)/i);if(ci<0)ci=f(/(data|date|hora|heure|time)/i);
+  let ki=f(/(kwh|energ|énerg|consum|consom)/i);let ui=f(/(custo|co[uû]t|cost|pre[çc]o|prix|price|€|eur)/i);
+  const fi=H.findIndex((x,i)=>i!==ci&&/(^fim|^end|^fin\b|fim|end time|date de fin)/i.test(x)),mi=f(/(dura|minut)/i);
+  let un=ki>=0&&/(^|[^k])wh/i.test(H[ki])&&!/kwh/i.test(H[ki])?'wh':'kwh';
+  if(un==='kwh'&&ki>=0&&!/kwh/i.test(H[ki])){const v=R.map(r=>schNum(r[ki])).filter(x=>x!=null).sort((a,b)=>a-b);if(v.length&&v[v.length>>1]>300)un='wh'}
+  if(sm){ci=sm.d;ki=sm.k;ui=sm.c;un=sm.u}
+  return {H,R,d,ci,ki,ui,un,fi,mi}}
+function schFill(){const b=$('xschv');if(!b)return;if(!SCH){b.innerHTML='';return}const {H,R,ci,ki,ui,un}=SCH;
+  const sel=(id,v,opc)=>`<select id="${id}">${opc?'<option value="-1">— nenhuma —</option>':''}${H.map((x,i)=>`<option value="${i}" ${i===v?'selected':''}>${esc(x||'coluna '+(i+1))}</option>`).join('')}</select>`;
+  const rows=schRows(),ok_=rows.filter(r=>r.ok&&!r.dup),okc=rows.filter(r=>r.ok&&r.c!=null),pk=okc.reduce((a,r)=>a+r.k,0),pc=pk?okc.reduce((a,r)=>a+r.c,0)/pk:null;
+  b.innerHTML=`<p class="xlgh"><label>Data / início ${sel('xschd',ci)}</label> <label>Energia ${sel('xschk',ki)}</label> <label>em <select id="xschu"><option value="kwh" ${un==='kwh'?'selected':''}>kWh</option><option value="wh" ${un==='wh'?'selected':''}>Wh</option></select></label> <label>Custo ${sel('xschc',ui,1)}</label></p>
+<p class="xlgh">🚗 Carro: <b>Kia e-Niro</b> <small>(o carregador de casa é só do Kia)</small> <small>${ui>=0?'Usa o custo do ficheiro.':`Sem custo no ficheiro: uso o preço de casa (${eur(hpOf('kia'),3)}/kWh, menu Custo).`}</small></p>
+<div class="xtw"><table><thead><tr><th>Data</th><th>kWh</th><th>Custo</th><th></th></tr></thead><tbody>${rows.filter(r=>r.ok).slice(-8).reverse().map(r=>`<tr><td>${r.d?esc(r.d.replace('T',' ')):'<b class="xmais">?</b>'}</td><td>${r.k==null?'<b class="xmais">?</b>':r.k.toLocaleString('pt-PT',{maximumFractionDigits:2})}</td><td>${r.c==null?'—':eur(r.c)}</td><td><small>${r.dup?'já importado':r.ok?'':esc(r.why)}</small></td></tr>`).join('')}</tbody></table></div>
+<p><small>${rows.length} linhas no ficheiro · <b>${ok_.length} sessões novas</b> · ${rows.filter(r=>r.ok&&r.dup).length} já importadas · ${rows.filter(r=>!r.ok).length} ignoradas (leituras acumuladas ou inválidas). Em cima, as últimas sessões válidas.</small></p>${pc!=null&&Math.abs(pc-hpOf('kia'))>=0.003?`<p class="xlgh">💡 No ficheiro pagas em média <b>${eur(pc,3)}/kWh</b> em casa; o site está a usar ${eur(hpOf('kia'),3)}. <button type="button" id="xschhp" class="cl" data-v="${pc.toFixed(3)}">Usar ${eur(pc,3)}</button></p>`:''}
+<p><button type="button" id="xschok" class="go">Importar ${ok_.length} carregamentos</button> <button type="button" id="xschno" class="cl">Cancelar</button></p>`}
+function schRows(){const {R,ci,ki,ui,un,fi,mi}=SCH,cap=XV.kia.kwh*1.35;
+  const have=new Set(),hk=new Set();S.log.filter(s=>s.casa).forEach(s=>{hk.add(s.d.slice(0,16)+'|'+Math.round(s.kwh*100));if(s.fim)have.add(s.d.slice(0,16)+'|'+s.fim)});
+  const L_=R.map(r=>{const dt=schData(r[ci]),de=fi>=0?schData(r[fi]):null;let k=schNum(r[ki]);if(k!=null&&un==='wh')k=k/1000;const c=ui>=0?schNum(r[ui]):null,m=mi>=0?schNum(r[mi]):null;
+    const d=dt?loc16(dt):null,fim=de?loc16(de):null;let ok=!!(d&&k&&k>0.05),why='';
+    if(ok&&k>cap){ok=false;why='kWh a mais para uma sessão'}
+    if(ok&&de){const dm=(de-dt)/6e4;if(dm<=0){ok=false;why='fim antes do início'}else if(m!=null&&Math.abs(dm-m)>2){ok=false;why='leitura acumulada'}else if(dm>4320){ok=false;why='mais de 3 dias'}}
+    if(!ok&&!why)why='sem data ou kWh';
+    return {d,fim,k,c,ok,why,t0:dt?+dt:0,t1:de?+de:0,dup:!!(d&&((fim&&have.has(d+'|'+fim))||(k&&hk.has(d+'|'+Math.round(k*100)))))}});
+  // sessões que se sobrepõem no mesmo carregador: fica a mais curta (a outra é uma leitura acumulada)
+  const V=L_.filter(r=>r.ok&&r.t1).sort((a,b)=>a.t0-b.t0);
+  for(let i=1;i<V.length;i++){const a=V[i-1],b=V[i];if(b.t0<a.t1&&a.ok&&b.ok){const x=(a.t1-a.t0)>(b.t1-b.t0)?a:b;x.ok=false;x.why='sobreposta a outra sessão'}}
+  return L_}
+document.addEventListener('change',async e=>{const i=e.target;
+  if(i.id==='xschf'){const f=i.files[0];i.value='';if(!f)return;SCH=schLer(await f.text());$('xschm').textContent=SCH?`Ficheiro ${f.name}: confirma as colunas e importa.`:'Não consegui ler este ficheiro. Envia-o como CSV.';schFill();return}
+  if(!SCH)return;
+  if(i.id==='xschd')SCH.ci=+i.value;else if(i.id==='xschk')SCH.ki=+i.value;else if(i.id==='xschc')SCH.ui=+i.value;else if(i.id==='xschu')SCH.un=i.value;else if(i.id==='xschcar'){S.schcar=i.value;sv()}else return;schFill()});
+document.addEventListener('click',e=>{if(e.target.id==='xschhp'){S.hpc.kia=+e.target.dataset.v;sv();cfgFill&&cfgFill();CT='';schFill();logFill();toast('Preço de casa atualizado para '+eur(hpOf('kia'),3)+' (Kia)'+'/kWh.');return}if(e.target.id==='xschno'){SCH=null;schFill();$('xschm').textContent='';return}if(e.target.id!=='xschok'||!SCH)return;
+  const ck='kia',rows=schRows().filter(r=>r.ok&&!r.dup);
+  rows.forEach(r=>{const x={d:r.d,n:'Casa',casa:true,kwh:Math.round(r.k*100)/100,c:Math.round((r.c!=null?r.c:r.k*hpOf(ck))*100)/100,f:'Casa · Schneider',car:ck,src:'sch'};if(r.fim)x.fim=r.fim;S.log.push(x)});
+  S.schm={h:SCH.H.join('|'),d:SCH.ci,k:SCH.ki,c:SCH.ui,u:SCH.un};S.schcar=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();SCH=null;schFill();
+  $('xschm').textContent=`${rows.length} carregamentos em casa importados para o ${CN[ck]}. Estão em 📒 Carregamentos.`;toast(`${rows.length} carregamentos importados.`)});
+
+// ---- onde carregar o Kia hoje: casa (preço do Kia) contra o posto mais barato perto
+function ondeHtml(){const ck='kia',V=XV[ck],a=Math.max(0,Math.min(99,S.sa)),b=Math.max(a+1,Math.min(100,S.sb)),cs=casa(ck,a,b);
+  const c0=ME?{lat:ME.lat,lon:ME.lon,t:'de ti'}:S.nb&&S.nb.lat!=null?{lat:S.nb.lat,lon:S.nb.lon,t:'do local dos alertas'}:null;
+  let h=`<h4>🔌 Onde carregar o Kia hoje</h4><p>🏠 Em casa (${eur(hpOf(ck),3)}/kWh, ${String(Math.min(hkOf(ck),V.ac)).replace('.',',')} kW), de ${a} % a ${b} %: <b>${eur(cs.tot)}</b>, ~${fmin(cs.h)}.</p>`;
+  if(!c0)return h+'<p><small>Para comparar com os postos à tua volta, toca em ◎ no mapa (ou guarda um local em ⭐ Alertas › Preço baixo perto de mim).</small></p>';
+  let best=null;P.forEach(r=>{if(!r[14]||r[16]==='O'||ep(r)==null)return;const d=hav(c0.lat,c0.lon,r[12],r[13]);if(d>15)return;
+    conns(r).forEach(c=>{if(!serve(c,V))return;const x=sim(c,V,a,b,ck);if(x&&(!best||x.tot<best.x.tot))best={r,c,x,d}})});
+  if(!best)return h+`<p><small>Nenhum posto com preço a menos de 15 km ${c0.t}.</small></p>`;
+  const df=best.x.tot-cs.tot;
+  return h+`<p>⚡ Posto mais barato a menos de 15 km ${c0.t}: <b>${esc(best.r[0])}</b> (${esc(best.r[3])}, ${fk(best.d)}), ${esc(best.c.f)} ${best.c.kw||''} kW: <b>${eur(best.x.tot)}</b>, ~${fmin(best.x.h)}.</p><p class="xrp">${df>0.05?`👉 Melhor em casa: poupas ${eur(df)}.`:df<-0.05?`👉 Melhor no posto: poupas ${eur(-df)} (conta com a deslocação).`:'👉 Fica praticamente igual.'}</p>`}
+// ---- solar do Ford: estimativa por mês (produção típica em Portugal por kWp) e o que já registaste
+const SOLF=[65,85,120,140,160,170,180,170,135,105,70,60]; // kWh por kWp em cada mês (centro do país, aproximado)
+if(!S.sol||typeof S.sol!=='object')S.sol={kwp:3,pct:40};
+function solHtml(){const ck='ford',hp=hpOf(ck),now=new Date(),reg=new Map();S.log.filter(s=>s.solar).forEach(s=>{const m=s.d.slice(0,7);reg.set(m,(reg.get(m)||0)+s.kwh)});
+  let h=`<h4>☀️ Solar do Ford</h4><p class="xlgh"><label>Painéis <input type="number" id="xsolk" min="0" max="30" step="0.1" inputmode="decimal" value="${S.sol.kwp}"> kWp</label> <label>Parte que vai para o carro <input type="number" id="xsolp" min="0" max="100" step="5" inputmode="numeric" value="${S.sol.pct}"> %</label></p>`;
+  h+='<div class="xtw"><table><thead><tr><th>Mês</th><th>Estimativa para o carro</th><th>Poupança estimada</th><th>Registado</th></tr></thead><tbody>';
+  for(let k=-2;k<4;k++){const d=new Date(now.getFullYear(),now.getMonth()+k,1),m=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),e=S.sol.kwp*SOLF[d.getMonth()]*S.sol.pct/100,r=reg.get(m);
+    h+=`<tr${k===0?' style="font-weight:700"':''}><td>${d.toLocaleDateString('pt-PT',{month:'short',year:'numeric'})}</td><td>${Math.round(e)} kWh</td><td>${eur(e*hp)}</td><td>${r?Math.round(r)+' kWh ('+eur(r*hp)+')':k>0?'':'—'}</td></tr>`}
+  return h+`</tbody></table></div><p><small>Estimativa com a produção típica em Portugal (cerca de 1 450 kWh por kWp num ano) e o preço de casa do Ford (${eur(hp,3)}/kWh). O registado são os carregamentos marcados ☀️ Solar.</small></p>`}
+
+document.addEventListener('change',e=>{const i=e.target;if(!i.classList||!i.classList.contains('xkmi'))return;const v=nf(i.value),ck=i.dataset.c,m=i.dataset.m;S.kmm[ck]=S.kmm[ck]||{};if(v>0)S.kmm[ck][m]=v;else delete S.kmm[ck][m];sv();logFill()});
+// ---- km por mês, por carro
+function kmmHtml(){const mm=new Date().toISOString().slice(0,7),ls=[];Object.entries(S.kmm).forEach(([ck,m])=>Object.entries(m).forEach(([k,v])=>ls.push([k,ck,v])));ls.sort((a,b)=>a[0]<b[0]?1:-1);
+  return `<p class="xlgh">📏 Km do mês: <input type="month" id="xkmm" value="${mm}"> ${carSel('xkmc',S.car||'kia').replace('<select ','<select id="xkmc" ')} <input type="number" id="xkmv" min="0" step="1" inputmode="numeric" placeholder="km" style="width:6em"> <button type="button" id="xkms" class="cl">Guardar</button></p>`+
+  (ls.length?'<p><small>'+ls.slice(0,12).map(([m,ck,v])=>`${m.slice(5)}/${m.slice(0,4)} ${CN[ck]||ck}: ${v.toLocaleString('pt-PT')} km <button type="button" class="xkmd" data-c="${ck}" data-m="${m}" aria-label="Apagar">✕</button>`).join(' · ')+'</small></p>':'')}
+document.addEventListener('click',e=>{if(e.target.id==='xkms'){const m=$('xkmm').value,ck=$('xkmc').value,v=nf($('xkmv').value);if(!m||!(v>0)){toast('Escreve o mês e os km.');return}(S.kmm[ck]=S.kmm[ck]||{})[m]=v;sv();logFill();toast(`Guardado: ${v} km em ${m.slice(5)}/${m.slice(0,4)} (${CN[ck]}).`);return}
+  const d=e.target.closest('.xkmd');if(d&&S.kmm[d.dataset.c]){delete S.kmm[d.dataset.c][d.dataset.m];sv();logFill()}});
+
+// ---- simulador "e se": custo de um ano por carro em cada cenário (a partir dos últimos 12 meses registados)
+function esHtml(){const d0=new Date(Date.now()-365*864e5).toISOString().slice(0,16),L_=S.log.filter(s=>s.d>=d0&&XV[s.car]);if(!L_.length)return '';
+  const first=L_.reduce((a,s)=>s.d<a?s.d:a,L_[0].d),dias=Math.max(30,(Date.now()-Date.parse(first))/864e5),fa=365/dias;
+  const fo=S.log.filter(s=>!s.casa),kf=fo.reduce((a,s)=>a+s.kwh,0),pfo=kf?fo.reduce((a,s)=>a+s.c,0)/kf:null;
+  let h=`<h4>🤔 E se…? <small>(custo de um ano, ao ritmo dos registos${fa>1.05?`: ${Math.round(dias)} dias, multiplicado para um ano`:''})</small></h4><div class="xtw"><table><thead><tr><th>Carro</th><th>Como está</th><th>Só em casa</th><th>Só fora${pfo!=null?` <small>(${eur(pfo,3)}/kWh)</small>`:''}</th><th>Mais solar</th></tr></thead><tbody>`;
+  ['kia','ford','out'].forEach(ck=>{const C=L_.filter(s=>s.car===ck);if(!C.length)return;const hp=hpOf(ck),lh=lossP(ck,false,hkOf(ck));
+    const at=C.reduce((a,s)=>a+s.c,0)*fa,B=C.reduce((a,s)=>a+bat(s),0)*fa,W=C.reduce((a,s)=>a+s.kwh,0)*fa,so=C.filter(s=>s.solar).reduce((a,s)=>a+s.kwh,0)*fa;
+    const ca=Math.max(0,B*(1+lh)-so)*hp,fr=pfo!=null?W*pfo:null;
+    let ms='—';if(ck==='ford'){const est=S.sol.kwp*1450*S.sol.pct/100,rest=Math.max(0,W-so),pm=rest?at/rest:0,x=Math.max(0,Math.min(est-so,rest)),c2=at-x*pm;ms=`${eur(c2)}<br><small>com ${String(S.sol.kwp).replace('.',',')} kWp a ${S.sol.pct} % (+${Math.round(Math.max(0,est-so))} kWh/ano)</small>`}
+    const df=v=>v==null?'—':`${eur(v)}<br><small class="${v<=at?'xmenos':'xmais'}">${v<=at?'−':'+'}${eur(Math.abs(v-at))}</small>`;
+    h+=`<tr><td><b>${esc(CN[ck])}</b><br><small>${Math.round(W)} kWh/ano</small></td><td><b>${eur(at)}</b></td><td>${df(ca)}</td><td>${df(fr)}</td><td>${ms}</td></tr>`});
+  return h+'</tbody></table></div><p><small>«Só em casa» usa o preço e as perdas de casa de cada carro (o solar continua a 0 €). «Só fora» usa o que pagaste em média nos postos. «Mais solar» troca energia paga pela solar a mais, ao preço médio que pagas hoje, e muda com os kWp e a percentagem do ☀️ Solar do Ford.</small></p>'}
+// ---- resumo do ano, para partilhar
+function anoDados(){const y=String(new Date().getFullYear()),L_=S.log.filter(s=>s.d.slice(0,4)===y);if(!L_.length)return null;const F=S.fuel,FC={g:2.31,d:2.68}[F.t]||2.31;
+  let km=0,kmr=0;['kia','ford','out'].forEach(ck=>{const m=S.kmm[ck]||{};Object.entries(m).forEach(([k,v])=>{if(k.slice(0,4)===y){km+=v;kmr+=v}})});
+  const kmE=L_.reduce((a,s)=>a+bat(s)/consUse(ckOf(s))*100,0);if(!kmr)km=kmE;
+  const kwh=L_.reduce((a,s)=>a+s.kwh,0),pg=L_.reduce((a,s)=>a+s.c,0),fo=L_.filter(s=>!s.casa),pf=fo.reduce((a,s)=>a+emCasa(s)-s.c,0),lit=km*F.l/100,fu=lit*F.p,co2=Math.max(0,lit*FC-kwh*0.1);
+  const cnt=new Map();fo.forEach(s=>cnt.set(s.n,(cnt.get(s.n)||0)+1));const fav=[...cnt].sort((a,b)=>b[1]-a[1])[0];
+  const so=L_.filter(s=>s.solar).reduce((a,s)=>a+s.kwh,0);
+  return {y,km,kmr,kwh,pg,pf,fu,co2,fav,so,n:L_.length,nf:fo.length}}
+function anoHtml(){const a=anoDados();if(!a)return '';const k=v=>Math.round(v).toLocaleString('pt-PT');
+  return `<h4>🎉 O meu ${a.y}</h4><div class="xano"><p>🚗 ${a.kmr?'':'~'}${k(a.km)} km · ⚡ ${k(a.kwh)} kWh em ${a.n} carregamentos${a.so?` (☀️ ${k(a.so)} kWh solares)`:''}</p><p>💶 Paguei ${eur(a.pg)} · em ${FN[S.fuel.t]} seriam ${eur(a.fu)} → <b class="xmenos">poupei ${eur(a.fu-a.pg)}</b></p><p>🌱 ~${k(a.co2)} kg de CO₂ evitados${a.fav?` · ⭐ Posto preferido: ${esc(a.fav[0])} (${a.fav[1]}×)`:''}</p></div><button type="button" id="xanos" class="cl">📤 Partilhar o meu ${a.y}</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest('#xanos');if(!b)return;const a=anoDados();if(!a)return;b.parentNode.querySelectorAll('.xshw,.xsht').forEach(x=>x.remove());const k=v=>Math.round(v).toLocaleString('pt-PT');
+  partilhar('O meu '+a.y,`🎉 O meu ${a.y} em elétrico\n🚗 ${a.kmr?'':'~'}${k(a.km)} km\n⚡ ${k(a.kwh)} kWh em ${a.n} carregamentos${a.so?`\n☀️ ${k(a.so)} kWh do sol`:''}\n💶 Paguei ${eur(a.pg)} (em ${FN[S.fuel.t]} seriam ${eur(a.fu)}): poupei ${eur(a.fu-a.pg)}\n🌱 ~${k(a.co2)} kg de CO₂ evitados${a.fav?`\n⭐ Posto preferido: ${a.fav[0]}`:''}\nPoupar como um Xixaro: ${base()}`,b)});
+
+// ---- avisar quando um posto ficar livre (com a página aberta: consulta o estado ao vivo a cada minuto, até 2 horas)
+const WAT=new Map();
+function bip(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,0.25,0.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.value=0.15;o.start(c.currentTime+t);o.stop(c.currentTime+t+0.15)})}catch(_){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
+function watBtn(k){document.querySelectorAll('.xwat').forEach(b=>{if(b.dataset.k===k)b.textContent=WAT.has(k)?'🔔 À espera que fique livre… (tocar para parar)':'🔔 Avisar quando ficar livre'})}
+async function watTick(k){const w=WAT.get(k),r=KM.get(k);if(!w||!r)return;if(Date.now()-w.t0>2*36e5){WAT.delete(k);watBtn(k);toast('Deixei de vigiar '+r[0]+' (2 horas).');return}
+  try{const j=await fetch('/estado?p='+r[12]+','+r[13]).then(x=>x.ok?x.json():[]);const e=j&&j[0]&&j[0].evses||{};
+    if((e.AVAILABLE||0)>0){WAT.delete(k);watBtn(k);const t=`✅ ${r[0]} tem ${e.AVAILABLE} ${e.AVAILABLE===1?'ponto livre':'pontos livres'} agora.`;toast(t);bip();
+      try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification('Posto livre',{body:t,tag:'xlivre'});n.onclick=()=>{focus();n.close()}}}catch(_){}return}}catch(_){}
+  w.h=setTimeout(()=>watTick(k),60000)}
+document.addEventListener('click',e=>{const b=e.target.closest('.xwat');if(!b)return;const k=b.dataset.k,r=KM.get(k);if(!r)return;
+  if(WAT.has(k)){clearTimeout(WAT.get(k).h);WAT.delete(k);watBtn(k);return}
+  if(location.protocol!=='https:'){toast('O estado ao vivo só funciona no site publicado.');return}
+  try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(_){}
+  WAT.set(k,{t0:Date.now()});watBtn(k);toast('Vou ver a cada minuto se '+r[0]+' fica livre (mantém esta página aberta). Para avisos com o site fechado, marca «Quando ficar livre» nos ⭐ Alertas.');watTick(k)});
+// ---- tempo no planeador: frio e vento aumentam o consumo (Open-Meteo, sem chave)
+function wxPts(){const o=[];RT.lay.eachLayer(l=>{if(l.options&&(l.options.title==='Origem'||l.options.title==='Destino')&&l.getLatLng)o.push(l.getLatLng())});return o}
+function wxFator(t,v){const ft=Math.min(0.35,Math.max(0,15-t)*0.015),fv=Math.min(0.1,Math.max(0,v-15)*0.003);return {ft,fv,f:1+ft+fv}}
+async function wxAjusta(){const box=$('xwxm'),pts=wxPts(),ck=$('rcar').value;if(!CAR[ck]){box.textContent='Escolhe um carro na rota.';return}
+  if(pts.length<2){box.textContent='Traça a rota primeiro.';return}
+  const P_=[pts[0],L.latLng((pts[0].lat+pts[1].lat)/2,(pts[0].lng+pts[1].lng)/2),pts[1]];box.textContent='A ver o tempo na rota…';
+  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+P_.map(p=>p.lat.toFixed(3)).join(',')+'&longitude='+P_.map(p=>p.lng.toFixed(3)).join(',')+'&current=temperature_2m,wind_speed_10m,precipitation&wind_speed_unit=kmh&timezone=auto';
+    let j=await fetch(u).then(x=>x.json());if(!Array.isArray(j))j=[j];
+    const T=j.map(x=>x.current.temperature_2m),V=j.map(x=>x.current.wind_speed_10m),R=j.map(x=>x.current.precipitation||0);
+    const t=T.reduce((a,b)=>a+b,0)/T.length,v=V.reduce((a,b)=>a+b,0)/V.length,ch=Math.max(...R)>0.2,x=wxFator(t,v),f=x.f+(ch?0.05:0);
+    const base=S.cons[ck]||CAR[ck].cs,nv=Math.round(base*f*10)/10;S.wxb={ck,base};$('rcs').value=nv;
+    box.innerHTML=`🌡️ ${Math.round(t)} °C, 💨 ${Math.round(v)} km/h${ch?', 🌧️ chuva':''} na rota → consumo <b>+${Math.round((f-1)*100)} %</b> (${String(base).replace('.',',')} → ${String(nv).replace('.',',')} kWh/100 km). <button type="button" id="xwxr" class="cl">Repor</button>`;
+    rota()}catch(_){box.textContent='Não consegui obter o tempo agora. Tenta outra vez.'}}
+document.addEventListener('click',e=>{if(e.target.id==='xwxb'){wxAjusta();return}if(e.target.id==='xwxr'&&S.wxb){$('rcs').value=S.wxb.base;$('xwxm').textContent='Consumo reposto.';rota()}});
+
+if(!S.dia||typeof S.dia!=='object')S.dia={on:false,r:15};
+function diaFill(){if(!$('xdiao'))return;$('xdiao').checked=!!S.dia.on;$('xdiar').value=S.dia.r}
+document.addEventListener('change',e=>{const i=e.target;if(i.id==='xdiao'){S.dia.on=i.checked;if(i.checked&&(!S.nb||S.nb.lat==null))toast('Falta o local: toca em 📍 Usar a minha localização.');sv()}else if(i.id==='xdiar'){const v=nf(i.value);if(v>0){S.dia.r=Math.min(100,v);sv()}}});
+
+// ---- datas dos carros: seguro, IUC e inspeção (com custo)
+if(!S.dt||typeof S.dt!=='object')S.dt={};
+const DTN={seg:'🛡️ Seguro',iuc:'🧾 IUC',ipo:'🔧 Inspeção'};
+function dtFill(){const b=$('xdtl');if(!b)return;const hoje=new Date(new Date().toDateString());
+  b.innerHTML=['kia','ford'].map(ck=>{const D=S.dt[ck]||{};let tot=0;
+    const rows=Object.keys(DTN).map(k=>{const x=D[k]||{},dd=x.d?Math.round((new Date(x.d+'T00:00')-hoje)/864e5):null;if(typeof x.c==='number')tot+=x.c;
+      const est=dd==null?'':dd<0?`<b class="xmais">passou há ${-dd} ${dd===-1?'dia':'dias'}</b> <button type="button" class="cl xdt1" data-c="${ck}" data-k="${k}">+1 ano</button>`:dd<=30?`<b class="xmais">faltam ${dd} ${dd===1?'dia':'dias'}</b>`:`<small>faltam ${dd} dias</small>`;
+      return `<tr><td>${DTN[k]}</td><td><input type="date" class="xdtd" data-c="${ck}" data-k="${k}" value="${x.d||''}"></td><td><input type="number" class="xdtc" data-c="${ck}" data-k="${k}" min="0" step="1" inputmode="decimal" value="${x.c??''}" placeholder="€"></td><td>${est}</td></tr>`}).join('');
+    return `<p><b>${esc(XV[ck].n.replace(/ \(.*/,''))}</b>${tot?` <small>· ${eur(tot)} por ano</small>`:''}</p><div class="xtw"><table><tbody>${rows}</tbody></table></div>`}).join('')}
+document.addEventListener('change',e=>{const i=e.target;if(!i.classList||!(i.classList.contains('xdtd')||i.classList.contains('xdtc')))return;const ck=i.dataset.c,k=i.dataset.k;S.dt[ck]=S.dt[ck]||{};const x=S.dt[ck][k]=S.dt[ck][k]||{};
+  if(i.classList.contains('xdtd'))x.d=i.value||undefined;else{const v=nf(i.value);x.c=v==null?undefined:v}sv();dtFill()});
+document.addEventListener('click',e=>{const b=e.target.closest('.xdt1');if(!b)return;const x=(S.dt[b.dataset.c]||{})[b.dataset.k];if(!x||!x.d)return;const d=new Date(x.d+'T12:00');d.setFullYear(d.getFullYear()+1);x.d=d.toISOString().slice(0,10);sv();dtFill()});
+
+// ---- painel 🚗 O meu carro: manutenção, faturas, custo total, poupança acumulada, Excel
+if(!S.mt||typeof S.mt!=='object')S.mt={};if(!Array.isArray(S.mf))S.mf=[];if(!S.desde||typeof S.desde!=='object')S.desde={};if(!S.lmax||typeof S.lmax!=='object')S.lmax={on:true,v:0.35};
+const MTD={pr:30,rot:10000,revd:365,revk:30000};
+const hojeD=()=>hojeL().slice(0,10),diasDe=d=>Math.round((new Date(hojeD()+'T00:00')-new Date(d+'T00:00'))/864e5);
+const ckC=()=>XV[($('xcck')||{}).value]?$('xcck').value:'kia';
+const mtOf=ck=>S.mt[ck]=S.mt[ck]||{};
+function odoOf(ck){const m=mtOf(ck);let o=m.odo||0;S.log.forEach(s=>{if(s.car===ck&&s.km>o)o=s.km});S.mf.forEach(x=>{if(x.car===ck&&x.km>o)o=x.km});return o||null}
+const fixoAno=ck=>{const D=S.dt&&S.dt[ck]||{};return ['seg','iuc','ipo'].reduce((a,k)=>a+(D[k]&&typeof D[k].c==='number'?D[k].c:0),0)};
+// custo por mês de um carro: energia (registos), fixos (seguro+IUC+inspeção a dividir por 12), manutenção (faturas do mês)
+function custoMeses(ck){const M={};const g=m=>M[m]=M[m]||{e:0,kwh:0,b:0,mf:0,km:0,kr:false};
+  S.log.forEach(s=>{if(s.car!==ck)return;const o=g(s.d.slice(0,7));o.e+=s.c;o.kwh+=s.kwh;o.b+=bat(s)});
+  S.mf.forEach(x=>{if(x.car===ck&&x.d)g(x.d.slice(0,7)).mf+=x.c||0});
+  Object.entries(S.kmm[ck]||{}).forEach(([m,k])=>{if(k>0){const o=g(m);o.km=k;o.kr=true}});
+  const fx=fixoAno(ck)/12;Object.values(M).forEach(o=>{if(!o.kr&&o.b)o.km=o.b/consUse(ck)*100;o.fx=fx;o.t=o.e+o.fx+o.mf});return M}
+const kmF=v=>Math.round(v).toLocaleString('pt-PT');
+function ctHtml(ck){const M=custoMeses(ck),ms=Object.keys(M).sort().reverse().slice(0,12);if(!ms.length)return '<p><small>Ainda sem dados deste carro: regista carregamentos, km do mês, datas ou faturas.</small></p>';
+  const y=String(new Date().getFullYear()),Y=Object.entries(M).filter(([m])=>m.startsWith(y)).map(x=>x[1]),sm=k=>Y.reduce((a,o)=>a+o[k],0);
+  const mes=m=>new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'short',year:'2-digit'});
+  const ek=(t,km)=>km>0?eur(t/km*100)+'/100 km':'–';
+  return `<p>Em ${y}: <b>${eur(sm('t'))}</b> no total <small>(energia ${eur(sm('e'))} · seguro, IUC e inspeção ${eur(sm('fx'))} · manutenção ${eur(sm('mf'))})</small> · ${kmF(sm('km'))} km → <b>${ek(sm('t'),sm('km'))}</b></p>
+<div class="xtw"><table><thead><tr><th>Mês</th><th>Km</th><th>Energia</th><th>Fixos <small>/12</small></th><th>Manutenção</th><th>Total</th><th>Por km</th></tr></thead><tbody>${ms.map(m=>{const o=M[m];return `<tr><td>${mes(m)}</td><td>${o.km?(o.kr?'':'~')+kmF(o.km):'–'}</td><td>${eur(o.e)}</td><td>${eur(o.fx)}</td><td>${o.mf?eur(o.mf):'–'}</td><td><b>${eur(o.t)}</b></td><td>${ek(o.t,o.km)}</td></tr>`}).join('')}</tbody></table></div>
+<p><small>Fixos = seguro, IUC e inspeção (o custo anual que escreves em baixo) a dividir por 12. Km com ~ são estimados pela energia; escreve os km do mês em 📒 Carregamentos para serem certos.</small></p>`}
+// poupança acumulada: km desde que tens o carro × (custo por km a combustível − custo por km elétrico real)
+function paHtml(ck){const D=S.desde[ck]=S.desde[ck]||{},F=S.fuel,c=consumo(ck),odo=odoOf(ck);
+  const ekE=c.ek!=null?c.ek:consUse(ck)/100*hpOf(ck)*1.1,ekF=F.l/100*F.p,km=D.km0!=null&&odo?odo-D.km0:null;
+  let h=`<p><label>Tenho o carro desde <input type="month" id="xpam" value="${D.m||''}"></label> <label>com <input type="number" id="xpak" min="0" step="1" inputmode="numeric" value="${D.km0??''}" placeholder="0"> km</label></p>`;
+  if(km==null||km<=0)return h+'<p><small>Escreve os km que o carro tinha quando o compraste (0 se era novo) e o conta-quilómetros de hoje, lá em cima.</small></p>';
+  const pou=km*(ekF-ekE),mo=D.m?Math.max(1,(new Date().getFullYear()-+D.m.slice(0,4))*12+new Date().getMonth()+1-+D.m.slice(5,7)):null;
+  return h+`<div class="xano"><p>🚗 ${kmF(km)} km${mo?` em ${mo} ${mo===1?'mês':'meses'}`:''}</p><p>⛽ Em ${FN[F.t]} (${String(F.l).replace('.',',')} L/100 km a ${eur(F.p)}/L): ${eur(km*ekF)}</p><p>⚡ Em elétrico (${eur(ekE*100)}/100 km${c.ek!=null?' reais':', estimado com o preço de casa'}): ${eur(km*ekE)}</p><p>💶 Poupança acumulada: <b class="${pou>=0?'xmenos':'xmais'}">${pou>=0?'':'−'}${eur(Math.abs(pou))}</b>${mo?` <small>(≈ ${eur(pou/mo)} por mês)</small>`:''}</p></div><p><small>Só energia. O preço e o consumo do carro a combustível mudam-se em 📒 Carregamentos › Resumo por mês.</small></p>`}
+function mtHtml(ck){const m=mtOf(ck),odo=odoOf(ck),pr=m.pr||{},ro=m.rot||{},rv=m.rev||{};
+  const st=(f,n,u)=>f==null?'<small>ainda sem registo</small>':f<0?`<b class="xmais">passou ${kmF(-f)} ${u}</b>`:f<=n?`<b class="xmais">faltam ${kmF(f)} ${u}</b>`:`<small>faltam ${kmF(f)} ${u}</small>`;
+  const fpr=pr.d?(pr.n||MTD.pr)-diasDe(pr.d):null,fro=ro.km!=null&&odo?ro.km+(ro.n||MTD.rot)-odo:null;
+  const frd=rv.d?Math.round((new Date(rv.d+'T00:00').setDate(new Date(rv.d+'T00:00').getDate()+(rv.nd||MTD.revd))-new Date(hojeD()+'T00:00'))/864e5):null,frk=rv.km!=null&&odo?rv.km+(rv.nk||MTD.revk)-odo:null;
+  const row=(t,cfg,st_,last,k)=>`<tr><td>${t}</td><td>${cfg}</td><td>${st_}<br><small>${last}</small></td><td><button type="button" class="cl xmtok" data-k="${k}">✔ Feito hoje</button></td></tr>`;
+  return `<div class="xtw"><table><tbody>
+${row('🛞 Pressão dos pneus',`de <input type="number" class="xmtn" data-k="pr.n" min="7" step="1" value="${pr.n||MTD.pr}"> em dias`,st(fpr,7,'dias'),pr.d?'última: '+new Date(pr.d+'T12:00').toLocaleDateString('pt-PT'):'','pr')}
+${row('🔄 Rodar os pneus',`a cada <input type="number" class="xmtn" data-k="rot.n" min="1000" step="500" value="${ro.n||MTD.rot}"> km`,st(fro,1000,'km'),ro.km!=null?'última aos '+kmF(ro.km)+' km':'','rot')}
+${row('🔧 Revisão',`a cada <input type="number" class="xmtn" data-k="rev.nd" min="30" step="1" value="${rv.nd||MTD.revd}"> dias ou <input type="number" class="xmtn" data-k="rev.nk" min="1000" step="1000" value="${rv.nk||MTD.revk}"> km`,(frd!=null?st(frd,30,'dias'):'')+(frk!=null?' · '+st(frk,1000,'km'):'')||st(null),rv.d?'última: '+new Date(rv.d+'T12:00').toLocaleDateString('pt-PT')+(rv.km!=null?', '+kmF(rv.km)+' km':''):'','rev')}
+</tbody></table></div><small>${odo?'Conta-quilómetros: '+kmF(odo)+' km. ':'Escreve o conta-quilómetros lá em cima para os lembretes por km. '}O aviso no telemóvel chega no dia da pressão, 30 e 7 dias antes da revisão, e às segundas quando faltam 1000 km ou menos.</small>`}
+function mfHtml(ck){const L_=S.mf.map((x,i)=>[x,i]).filter(([x])=>x.car===ck).sort((a,b)=>a[0].d<b[0].d?1:-1);if(!L_.length)return '<p><small>Ainda sem faturas deste carro.</small></p>';
+  const TN={rev:'Revisão',pn:'Pneus novos',rot:'Rodar pneus',out:'Outra'};
+  return `<ul class="xlgu">${L_.map(([x,i])=>`<li><span>${new Date(x.d+'T12:00').toLocaleDateString('pt-PT')}${x.km?' · '+kmF(x.km)+' km':''} · <b>${TN[x.t]||''}</b> ${esc(x.x||'')}</span><span><b>${eur(x.c||0)}</b>${x.img?` <button type="button" class="xmfv" data-i="${i}">📷</button>`:''}<button type="button" data-mfdel="${i}">✕</button></span>${x.img?`<img class="xmfimg" data-i="${i}" hidden alt="Fatura">`:''}</li>`).join('')}</ul>`}
+function carFill(){if(!$('xcarp'))return;const ck=ckC();if($('xodo'))$('xodo').value=mtOf(ck).odo||'';
+  $('xctl').innerHTML=ctHtml(ck);$('xpal').innerHTML=paHtml(ck);$('xmtl').innerHTML=mtHtml(ck);$('xmfl').innerHTML=mfHtml(ck);if(!$('xmfd').value)$('xmfd').value=hojeD();if(typeof dtFill==='function')dtFill();lmFill()}
+function lmFill(){const b=$('xlmx');if(!b)return;$('xlmo').checked=S.lmax.on!==false;$('xlmv').value=S.lmax.v;const v=S.lmax.v,ac=[...FAV].map(k=>KM.get(k)).filter(r=>r&&r[7]!=null&&r[7]>v);
+  $('xlms').textContent=(ac.length?`Agora acima de ${eur(v)}: ${ac.map(r=>r[0]+' ('+eur(r[7],3)+')').join(', ')}. `:'Nenhum favorito está acima agora. ')+'O aviso chega no dia em que um favorito passa para cima do limite (recolha da manhã; precisa do SYNC_CODE).'}
+document.addEventListener('change',e=>{const i=e.target;if(!i.id&&!i.classList.contains('xmtn'))return;const ck=ckC();
+  if(i.id==='xcck'){carFill();return}
+  if(i.id==='xodo'){const v=nf(i.value);mtOf(ck).odo=v>0?v:undefined;mtOf(ck).odod=hojeD();sv();carFill();return}
+  if(i.id==='xpam'||i.id==='xpak'){const D=S.desde[ck]=S.desde[ck]||{};if(i.id==='xpam')D.m=i.value||undefined;else{const v=nf(i.value);D.km0=v==null?undefined:v}sv();carFill();return}
+  if(i.id==='xlmo'||i.id==='xlmv'){const v=nf($('xlmv').value);S.lmax={on:$('xlmo').checked,v:v!=null&&v>0?v:0.35};sv();lmFill();return}
+  if(i.classList.contains('xmtn')){const [a,b]=i.dataset.k.split('.'),v=nf(i.value);const m=mtOf(ck);m[a]=m[a]||{};if(v>0)m[a][b]=v;sv();carFill()}});
+let MFI=null;
+document.addEventListener('change',e=>{if(e.target.id!=='xmfi')return;const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);MFI=c.toDataURL('image/jpeg',0.6);URL.revokeObjectURL(im.src);$('xmfm').textContent='📷 foto pronta ('+Math.round(MFI.length*0.75/1024)+' KB)'};im.src=URL.createObjectURL(f)});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const ck=ckC();
+  const ok=t.closest('.xmtok');if(ok){const m=mtOf(ck),k=ok.dataset.k,odo=odoOf(ck);m[k]=m[k]||{};if(k!=='rot')m[k].d=hojeD();if(k!=='pr'&&odo)m[k].km=odo;sv();carFill();toast('Registado: feito hoje.');return}
+  if(t.id==='xmfs'){const c=nf($('xmfc').value),d=$('xmfd').value,km=nf($('xmfk').value),tp=$('xmft').value;if(c==null||!d){$('xmfm').textContent='Escreve a data e o valor.';return}
+    const x={car:ck,d,t:tp,x:$('xmfx').value.trim(),c:Math.round(c*100)/100};if(km)x.km=km;if(MFI)x.img=MFI;S.mf.push(x);
+    const m=mtOf(ck);if(tp==='rev'){m.rev=m.rev||{};if(!m.rev.d||d>=m.rev.d){m.rev.d=d;if(km)m.rev.km=km}}if((tp==='rot'||tp==='pn')&&km){m.rot=m.rot||{};m.rot.km=Math.max(km,m.rot.km||0)}
+    MFI=null;['xmfc','xmfk','xmfx','xmfi'].forEach(k=>$(k).value='');$('xmfm').textContent='Fatura guardada.';sv();carFill();return}
+  const v=t.closest('.xmfv');if(v){const im=document.querySelector(`.xmfimg[data-i="${v.dataset.i}"]`);if(im){if(!im.src)im.src=S.mf[+v.dataset.i].img;im.hidden=!im.hidden}return}
+  const dl=t.closest('button[data-mfdel]');if(dl){if(confirmar(dl)){S.mf.splice(+dl.dataset.mfdel,1);sv();carFill()}return}
+  if(t.id==='xxls'){xlsx();return}});
+// ---- Excel (.xlsx feito aqui, sem bibliotecas: ZIP sem compressão)
+function xlsx(){const xe=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+  const col=n=>{let s='';n++;while(n){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=(n-1-r)/26}return s};
+  const sheet=rows=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>v==null||v===''?'':typeof v==='number'&&isFinite(v)?`<c r="${col(j)}${i+1}"${i===0?' s="1"':''}><v>${Math.round(v*1000)/1000}</v></c>`:`<c r="${col(j)}${i+1}" t="inlineStr"${i===0?' s="1"':''}><is><t>${xe(v)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const SH=[],TN={rev:'Revisão',pn:'Pneus novos',rot:'Rodar pneus',out:'Outra'},cars=['kia','ford'].concat(S.log.some(s=>s.car==='out')?['out']:[]),nm=ck=>XV[ck].n.replace(/ \(.*/,'');
+  const R=[['Carro','Mês','Km','Km estimados?','kWh','Energia €','Seguro+IUC+inspeção €/12','Manutenção €','Total €','€/100 km']];
+  cars.forEach(ck=>{const M=custoMeses(ck);Object.keys(M).sort().forEach(m=>{const o=M[m];R.push([nm(ck),m,Math.round(o.km),o.km&&!o.kr?'sim':'',o.kwh,o.e,o.fx,o.mf,o.t,o.km?o.t/o.km*100:''])})});SH.push(['Resumo por mês',R]);
+  cars.forEach(ck=>{const r=[['Data','Tipo','Posto','Cidade','Operador','Ficha','kWh','Custo €','€/kWh','Conta-km']];S.log.filter(s=>s.car===ck).forEach(s=>r.push([s.d.replace('T',' '),s.solar?'Solar':s.casa?'Casa':'Posto',s.n||'',s.l||'',s.o||'',s.f||'',s.kwh,s.c,s.kwh?s.c/s.kwh:'',s.km||'']));SH.push([nm(ck).slice(0,31),r])});
+  const mf=[['Carro','Data','Km','Tipo','Descrição','Valor €']];S.mf.slice().sort((a,b)=>a.d<b.d?-1:1).forEach(x=>mf.push([nm(x.car),x.d,x.km||'',TN[x.t]||'',x.x||'',x.c||0]));SH.push(['Manutenção',mf]);
+  const dt=[['Carro','Item','Data','Custo €']],DN={seg:'Seguro',iuc:'IUC',ipo:'Inspeção'};cars.forEach(ck=>{const D=S.dt&&S.dt[ck]||{};Object.keys(DN).forEach(k=>{const x=D[k];if(x&&(x.d||x.c!=null))dt.push([nm(ck),DN[k],x.d||'',x.c??''])})});SH.push(['Seguro, IUC, inspeção',dt]);
+  const F={'[Content_Types].xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${SH.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
+   '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+   'xl/workbook.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${SH.map((s,i)=>`<sheet name="${xe(s[0].replace(/[\\/?*\[\]:]/g,' '))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`,
+   'xl/_rels/workbook.xml.rels':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${SH.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${SH.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+   'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>'};
+  SH.forEach((s,i)=>F[`xl/worksheets/sheet${i+1}.xml`]=sheet(s[1]));
+  const blob=zipStore(F),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`carros_${hojeD()}.xlsx`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Excel criado: '+a.download)}
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zipStore(F){const te=new TextEncoder(),P=[],C=[];let off=0;
+  for(const [n,s] of Object.entries(F)){const nb=te.encode(n),d=te.encode(s);let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=CRCT[(c^d[i])&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nb.length,true);
+    const g=new DataView(new ArrayBuffer(46));g.setUint32(0,0x02014b50,true);g.setUint16(4,20,true);g.setUint16(6,20,true);g.setUint16(8,0x0800,true);g.setUint32(16,c,true);g.setUint32(20,d.length,true);g.setUint32(24,d.length,true);g.setUint16(28,nb.length,true);g.setUint32(42,off,true);
+    P.push(h,nb,d);C.push(g,nb);off+=30+nb.length+d.length}
+  const cs=C.reduce((a,x)=>a+(x.byteLength),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,C.length/2,true);e.setUint16(10,C.length/2,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...P,...C,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+
+// ---- viagem longa: só postos rápidos, perto da estrada (desvio até 3 km), paragens curtas (carregar até 80 %)
+if(!S.vl||typeof S.vl!=='object')S.vl={on:false,kw:100};
+function vlFill(){if(!$('xvl'))return;$('xvl').checked=!!S.vl.on;$('xvlk').value=S.vl.kw;$('xvlk').disabled=!S.vl.on;
+  $('xvlm').textContent=S.vl.on?`Paragens só em postos de ${S.vl.kw} kW ou mais, a ≤ ${VLD} km da estrada (áreas de serviço e nós de autoestrada), a carregar até ${$('rbc')?$('rbc').value:80} %: paragens curtas, na parte rápida da curva.`:''}
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='xvl'&&t.id!=='xvlk')return;
+  if(t.id==='xvl'){S.vl.on=t.checked;const b=$('rbc');if(b){if(t.checked){S.vl.prev=b.value;if(+b.value>80||!b.value)b.value=80}else if(S.vl.prev){b.value=S.vl.prev}}}
+  else{const v=nf(t.value);if(v>=22)S.vl.kw=Math.min(400,v)}
+  sv();vlFill();if(typeof RT!=='undefined'&&RT&&RT.at&&$('ro').value&&$('rd').value)try{rota()}catch(e){}});
+
+// ---- resumo do mês (o mesmo que chega ao telemóvel no último dia): nos 3 primeiros dias mostra o mês anterior
+function mesHtml(){const t=new Date(),dd=t.getDate();const ref=dd<=3?new Date(t.getFullYear(),t.getMonth()-1,15):t,m=ref.toISOString().slice(0,7);
+  const L_=S.log.filter(s=>s.d.slice(0,7)===m);if(!L_.length)return '';const F=S.fuel;let tot=0,co=0,caro=0,kdc=0,kall=0;
+  const nm=new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'long'});const rows=[];
+  ['kia','ford','out'].forEach(ck=>{const S_=L_.filter(s=>s.car===ck);if(!S_.length)return;const fo=S_.filter(s=>!s.casa),pg=S_.reduce((a,s)=>a+s.c,0),kr=S.kmm[ck]&&S.kmm[ck][m]>0?S.kmm[ck][m]:null,km=kr||S_.reduce((a,s)=>a+bat(s),0)/consUse(ck)*100,cb=km*F.l/100*F.p;
+    tot+=pg;co+=cb;fo.forEach(s=>{caro+=Math.max(0,s.c-emCasa(s));if(s.dc)kdc+=s.kwh});kall+=S_.reduce((a,s)=>a+s.kwh,0);
+    rows.push(`<p>🚗 <b>${esc(XV[ck].n.replace(/ \(.*/,''))}</b>: ${eur(pg)} · ${kr?'':'~'}${Math.round(km)} km${km?` · ${eur(pg/km*100)}/100 km`:''}${fo.length?` · fora de casa ${(v=>v>=0?'+'+eur(v):'−'+eur(-v))(fo.reduce((a,s)=>a+emCasa(s)-s.c,0))}`:''}</p>`)});
+  tot=L_.reduce((a,s)=>a+s.c,0);
+  const fx=L_.filter(s=>!s.casa&&s.kwh>=3),b=fx.length?fx.reduce((a,s)=>s.c/s.kwh<a.c/a.kwh?s:a):null;
+  const dica=caro>=2?`Pagaste ${eur(caro)} a mais em postos mais caros do que casa: quando der, carrega em casa.`:kall&&kdc/kall>0.4?`${Math.round(kdc/kall*100)} % foi em DC rápido: em viagem, para aos 80 %.`:!['kia','ford'].some(ck=>S.kmm[ck]&&S.kmm[ck][m])?'Escreve os km de cada carro neste mês (no resumo por mês, aqui em baixo).':'Bom mês! Confirma os favoritos e o limite de preço em ⭐ Alertas.';
+  return `<h4>🗓️ O teu ${nm}${dd<=3?'':' (até hoje)'}</h4><div class="xano">${rows.join('')}<p>💶 Total ${eur(tot)} · vs ${FN[F.t]}: <b class="${co-tot>=0?'xmenos':'xmais'}">${co-tot>=0?'+':'−'}${eur(Math.abs(co-tot))}</b></p>${b?`<p>🏆 Mais barato fora: ${esc(b.n||'posto')} a ${eur(b.c/b.kwh,3)}/kWh</p>`:''}<p>💡 ${dica}</p></div><p><small>No último dia do mês recebes este resumo no telemóvel.</small></p>`}
 // ---- app instalável
 let BIP=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;const b=$('xinst');if(b)b.hidden=false});
@@ -1136,31 +1574,76 @@ const hojeL=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOff
 const nf=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
 const lossHome=()=>lossP(carK(),false,S.hk);
 // custo em casa da mesma energia na bateria: kWh do carregador sem as perdas dele, com as perdas de casa
-const emCasa=s=>s.casa?s.c:s.kwh/(1+(s.dc?lossP(carK(),true,100):lossP(carK(),false,11)))*(1+lossHome())*S.hp;
-function regForm(r){const b=melhor(r),cs=conns(r),j=b?b.j:0;
-  return `<div class="xlg" hidden data-k="${esc(key(r))}"><b>🔌 Registar carregamento</b>
+const ckOf=s=>XV[s.car]?s.car:carK();
+const lossCh=s=>s.casa?lossP(ckOf(s),false,hkOf(ckOf(s))):s.dc?lossP(ckOf(s),true,100):lossP(ckOf(s),false,11);
+const emCasa=s=>s.casa?s.c:s.kwh/(1+lossCh(s))*(1+lossP(ckOf(s),false,hkOf(ckOf(s))))*hpOf(ckOf(s));
+const bat=s=>s.kwh/(1+lossCh(s));  // energia que entrou na bateria
+if(!S.fuel||typeof S.fuel!=='object')S.fuel={t:'g',p:1.70,l:6};if(!S.cons||typeof S.cons!=='object')S.cons={};
+const CSD={ford:18,kia:17,out:18};  // consumo de referência (kWh/100 km na bateria) até haver registos com km
+// consumo real: energia na bateria carregada entre a primeira e a última leitura do conta-quilómetros, a dividir pelos km
+if(!S.kmm||typeof S.kmm!=='object')S.kmm={};
+// km por mês (registo mensal): usado quando não há leituras do conta-quilómetros suficientes
+function consMes(ck){const m=S.kmm[ck]||{};let km=0,E=0,W=0,C=0,n=0;Object.entries(m).forEach(([mm,k])=>{if(!(k>0))return;const L_=S.log.filter(s=>s.car===ck&&s.d.slice(0,7)===mm);if(!L_.length)return;km+=k;L_.forEach(s=>{E+=bat(s);W+=s.kwh;C+=s.c;n++})});
+  return km>=50&&E>0?{n,km,cb:E/km*100,cw:W/km*100,aut:XV[ck].kwh/(E/km*100)*100,ek:C/km,mes:1}:null}
+function consumo(ck){const L_=S.log.filter(s=>ckOf(s)===ck&&s.car===ck).sort((a,b)=>a.d<b.d?-1:1),ix=L_.map((s,i)=>s.km?i:-1).filter(i=>i>=0);
+  const cm=consMes(ck);if(cm)return cm;
+  if(ix.length<2)return {n:ix.length};const i0=ix[0],i1=ix[ix.length-1],km=L_[i1].km-L_[i0].km;if(km<50)return {n:ix.length,km};
+  let E=0,W=0,C=0;for(let i=i0+1;i<=i1;i++){E+=bat(L_[i]);W+=L_[i].kwh;C+=L_[i].c}return {n:i1-i0,km,cb:E/km*100,cw:W/km*100,aut:XV[ck].kwh/(E/km*100)*100,ek:C/km}}
+const consUse=ck=>{const c=consumo(ck);return c.cb?c.cb:CSD[ck]||18};
+const FN={g:'gasolina',d:'gasóleo'};
+const CN={ford:'Ford',kia:'Kia',out:'Outro carro'};
+const carSel=(cls,v)=>`<select class="${cls}">${Object.keys(XV).map(k=>`<option value="${k}" ${k===v?'selected':''}>${esc(XV[k].n.replace(/ \(.*/,''))}</option>`).join('')}</select>`;
+// custo de um carregamento real: kWh × preço + ativação + minutos (estimados pela potência média, se o posto cobrar ao minuto)
+function regCusto(c,kwh,ck,min){if(!c||c.p==null||!kwh)return null;const V=XV[ck]||XV[carK()];
+  const kw=Math.max(1,Math.min(c.kw||(isDC(c)?50:11),isDC(c)?Math.max(...V.dc.map(x=>x[1]))*0.75:V.ac));
+  const m=min!=null?min:c.mn?kwh/kw*60:0;return {tot:kwh*c.p+(c.fee||0)+(c.mn||0)*m,m,en:kwh*c.p}}
+function regForm(r){const b=melhor(r),cs=conns(r),j=b?b.j:0,ck=carK();
+  return `<div class="xlg" hidden data-k="${esc(key(r))}"><b>⚡ Carreguei aqui</b>
+<label>Carro ${carSel('xlgcar',ck)}</label>
+<label>Ficha <select class="xlgf">${cs.map((c,k)=>`<option value="${k}" ${k===j?'selected':''}>${esc(c.f)} ${c.kw?c.kw+' kW':''}${c.p!=null?' · '+eur(c.p)+'/kWh':''}</option>`).join('')}</select></label>
+<label><b>kWh carregados</b> <input type="number" class="xlgk" min="0" step="0.01" inputmode="decimal" placeholder="o que a app mostra no fim"></label>
+<div class="xlgv"></div>
+<details class="xlgx"><summary>Mais (data, quilómetros, custo, minutos)</summary>
 <label>Data <input type="datetime-local" class="xlgd" value="${hojeL()}"></label>
-<label>Ficha <select class="xlgf">${cs.map((c,k)=>`<option value="${k}" ${k===j?'selected':''}>${esc(c.f)} ${c.kw?c.kw+' kW':''}</option>`).join('')}</select></label>
-<label>kWh carregados <input type="number" class="xlgk" min="0" step="0.01" inputmode="decimal" value="${b?b.s.kwh.toFixed(1):''}"></label>
-<label>Custo total (€) <input type="number" class="xlgc" min="0" step="0.01" inputmode="decimal" value="${b?b.s.tot.toFixed(2):''}"></label>
-<small>Vem preenchido com a estimativa: corrige com o que a app ou o carregador mostrar no fim.</small>
+<label>Conta-quilómetros (km) <input type="number" class="xlgkm" min="0" step="1" inputmode="numeric" placeholder="opcional"></label>
+<label>Minutos ligado <input type="number" class="xlgmn" min="0" step="1" inputmode="numeric" placeholder="só conta se o posto cobrar ao minuto"></label>
+<label>Custo total (€) <input type="number" class="xlgc" min="0" step="0.01" inputmode="decimal" placeholder="calculado"></label>
+<small>O custo é calculado com o preço da ficha. Escreve aqui o valor da app só se for diferente. Com os quilómetros, o site calcula o consumo real do carro.</small></details>
 <button type="button" class="xlgs go">Guardar</button></div>`}
-function regSave(box){const r=KM.get(box.dataset.k);if(!r)return;const kwh=nf(box.querySelector('.xlgk').value),c=nf(box.querySelector('.xlgc').value);
-  if(!kwh||kwh<=0||c==null){toast('Preenche os kWh e o custo.');return}
-  const cn=conns(r)[+box.querySelector('.xlgf').value]||{};
-  S.log.push({d:box.querySelector('.xlgd').value||hojeL(),k:key(r),n:r[0],l:r[3],o:r[4],f:(cn.f||'')+(cn.kw?' '+cn.kw+' kW':''),dc:cn.f?isDC(cn):false,kwh,c});
-  S.log.sort((a,b)=>a.d<b.d?-1:1);sv();box.hidden=true;toast(`Carregamento registado: ${kwh.toLocaleString('pt-PT')} kWh, ${eur(c)} (${eur(c/kwh,3)}/kWh).`);logFill()}
-function logFill(){const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').textContent=L_.length?`· ${L_.length} registos`:'';
+function regCalc(box){const r=KM.get(box.dataset.k);if(!r)return null;const c=conns(r)[+box.querySelector('.xlgf').value],ck=box.querySelector('.xlgcar').value,kwh=nf(box.querySelector('.xlgk').value),mn=nf(box.querySelector('.xlgmn').value);
+  const x=regCusto(c,kwh,ck,mn),v=box.querySelector('.xlgv');
+  v.innerHTML=!kwh?'<small>Escreve os kWh: o custo aparece aqui.</small>':x?`Custo: <b>${eur(x.tot)}</b> <small>(${kwh.toLocaleString('pt-PT')} kWh × ${eur(c.p,3)}${c.fee?' + ativação '+eur(c.fee):''}${c.mn?' + ~'+Math.round(x.m)+' min × '+eur(c.mn,3):''})</small>`:'<small>Sem preço nesta ficha: escreve o custo em «Mais».</small>';
+  return {r,c,ck,kwh,x}}
+function regSave(box){const q=regCalc(box);if(!q)return;const {r,c,ck,kwh,x}=q,cm=nf(box.querySelector('.xlgc').value),km=nf(box.querySelector('.xlgkm').value);
+  const cu=cm!=null?cm:x?x.tot:null;if(!kwh||kwh<=0||cu==null){toast(!kwh?'Escreve os kWh carregados.':'Escreve o custo em «Mais».');return}
+  const s={d:box.querySelector('.xlgd').value||hojeL(),k:key(r),n:r[0],l:r[3],o:r[4],f:(c&&c.f||'')+(c&&c.kw?' '+c.kw+' kW':''),dc:c&&c.f?isDC(c):false,kwh,c:Math.round(cu*100)/100,car:ck};if(km)s.km=km;
+  S.log.push(s);S.car=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();box.hidden=true;toast(`Carregamento registado (${CN[ck]}): ${kwh.toLocaleString('pt-PT')} kWh, ${eur(s.c)} (${eur(s.c/kwh,3)}/kWh).`);logFill()}
+document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b&&!e.target.classList.contains('xlgc'))regCalc(b)});
+document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b)regCalc(b)});
+function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').textContent=L_.length?`· ${L_.length} registos`:'';
   if(!L_.length){el.innerHTML='<p>Ainda sem registos. Abre um posto no mapa e toca em 🔌 Registar carregamento, ou regista um carregamento em casa aqui em baixo.</p>';return}
-  const M=new Map();L_.forEach(s=>{const m=s.d.slice(0,7);if(!M.has(m))M.set(m,{nf:0,kf:0,cf:0,h:0,nc:0,kc:0,cc:0});const o=M.get(m);
-    if(s.casa){o.nc++;o.kc+=s.kwh;o.cc+=s.c}else{o.nf++;o.kf+=s.kwh;o.cf+=s.c;o.h+=emCasa(s)}});
+  const M=new Map();L_.forEach(s=>{const m=s.d.slice(0,7),ck=s.car||'?';if(!M.has(m))M.set(m,new Map());const G=M.get(m);if(!G.has(ck))G.set(ck,{nf:0,kf:0,cf:0,h:0,nc:0,kc:0,cc:0,b:0,ns:0,ks:0});const o=G.get(ck);
+    o.b+=bat(s);if(s.solar){o.ns++;o.ks+=s.kwh}else if(s.casa){o.nc++;o.kc+=s.kwh;o.cc+=s.c}else{o.nf++;o.kf+=s.kwh;o.cf+=s.c;o.h+=emCasa(s)}});
   const mes=m=>new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'long',year:'numeric'}),k1=v=>v.toLocaleString('pt-PT',{maximumFractionDigits:1});
-  const sg=v=>v>=0?`<b class="xmenos">+${eur(v)}</b>`:`<b class="xmais">−${eur(-v)}</b>`;
-  let h=`<h4>Resumo por mês</h4><p class="xlgh"><small>Poupança fora de casa = o que pagarias pela mesma energia em casa (${eur(S.hp,3)}/kWh, com as perdas da tomada) menos o que pagaste fora. Positivo: ficou mais barato fora. Negativo: teria sido mais barato em casa. O preço e as perdas de casa mudam-se no menu Custo.</small></p>`;
-  [...M].sort((a,b)=>a[0]<b[0]?1:-1).forEach(([m,o])=>{h+=`<div class="xrm"><b class="xrt">${mes(m).replace(/^./,c=>c.toUpperCase())}</b>`;
-    if(o.nf)h+=`<div>🔌 <b>Fora de casa:</b> ${o.nf} ${o.nf===1?'carregamento':'carregamentos'} · ${k1(o.kf)} kWh · pagaste <b>${eur(o.cf)}</b> (${eur(o.cf/o.kf,3)}/kWh). Em casa pagarias ${eur(o.h)}.</div><div class="xrp">Poupança fora de casa: ${sg(o.h-o.cf)}</div>`;
-    if(o.nc)h+=`<div>🏠 <b>Em casa:</b> ${o.nc} ${o.nc===1?'carregamento':'carregamentos'} · ${k1(o.kc)} kWh · pagaste <b>${eur(o.cc)}</b></div>`;
-    h+=`<div class="xrtot">Total pago no mês: <b>${eur(o.cf+o.cc)}</b> · ${k1(o.kf+o.kc)} kWh</div></div>`});
+  const sg=v=>v>=0?`<b class="xmenos">+${eur(v)}</b>`:`<b class="xmais">−${eur(-v)}</b>`,F=S.fuel;
+  // consumo real por carro
+  let h='<h4>🚗 Consumo real</h4><div class="xcons">'+['kia','ford'].concat(L_.some(s=>s.car==='out')?['out']:[]).map(ck=>{const c=consumo(ck),nm=esc(XV[ck].n.replace(/ \(.*/,''));
+    if(!c.cb)return `<p><b>${nm}:</b> <small>ainda sem quilómetros. Escreve os km do mês no resumo aqui em baixo. Até lá uso ${String(CSD[ck]).replace('.',',')} kWh/100 km.</small></p>`;
+    const n=x=>x.toLocaleString('pt-PT',{maximumFractionDigits:1});
+    return `<p><b>${nm}:</b> ${n(c.cb)} kWh/100 km na bateria <small>(${n(c.cw)} com as perdas do carregamento)</small> · autonomia real ≈ <b>${Math.round(c.aut)} km</b> com ${XV[ck].kwh} kWh <small>· ${k1(c.km)} km${c.mes?' (km por mês)':''}, ${c.n} ${c.n===1?'carregamento':'carregamentos'}</small><br>💶 Custo real: <b>${eur(c.ek*100)}/100 km</b> <small>(casa, solar e postos juntos)</small> · em ${FN[F.t]}: ${eur(F.l*F.p)}/100 km <button type="button" class="cl xcu" data-ck="${ck}">Usar nas rotas</button></p>`}).join('')+
+    '<small>Para ser certo, regista todos os carregamentos (também os de casa). Escreve os km de cada carro em cada mês, no resumo por mês aqui em baixo (o conta-quilómetros em «Mais» é opcional).</small>'+'</div>';
+  h+=mesHtml()+ondeHtml()+solHtml()+wbHtml()+prevHtml()+esHtml()+anoHtml();
+  h+=`<h4>Resumo por mês</h4><p class="xlgh"><small>Poupança fora de casa = o que pagarias pela mesma energia em casa (preço de casa de cada carro, com as perdas da tomada; menu Custo) menos o que pagaste fora. Positivo: ficou mais barato fora. Negativo: teria sido mais barato em casa.</small></p>
+<p class="xlgh xfuel">⛽ Comparar com <select id="xfut"><option value="g" ${F.t==='g'?'selected':''}>gasolina</option><option value="d" ${F.t==='d'?'selected':''}>gasóleo</option></select> a <input type="number" id="xfup" min="0.5" max="4" step="0.01" inputmode="decimal" value="${F.p}"> €/L, carro a combustível com <input type="number" id="xful" min="2" max="20" step="0.1" inputmode="decimal" value="${F.l}"> L/100 km</p>`;
+  [...M].sort((a,b)=>a[0]<b[0]?1:-1).forEach(([m,G])=>{h+=`<div class="xrm"><b class="xrt">${mes(m).replace(/^./,c=>c.toUpperCase())}</b>`;let tk=0,tc=0,tf=0;
+    [...G].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([ck,o])=>{const car=XV[ck];h+=`<div class="xrc"><b>🚗 ${car?esc(car.n.replace(/ \(.*/,'')):'Sem carro indicado <small>(edita com ✏️)</small>'}</b>`;
+      if(o.nf)h+=`<div>🔌 <b>Fora de casa:</b> ${o.nf} ${o.nf===1?'carregamento':'carregamentos'} · ${k1(o.kf)} kWh · pagaste <b>${eur(o.cf)}</b> (${eur(o.cf/o.kf,3)}/kWh). Em casa pagarias ${eur(o.h)}.</div><div class="xrp">Poupança fora de casa: ${sg(o.h-o.cf)}</div>`;
+      if(o.nc)h+=`<div>🏠 <b>Em casa:</b> ${o.nc} ${o.nc===1?'carregamento':'carregamentos'} · ${k1(o.kc)} kWh · pagaste <b>${eur(o.cc)}</b></div>`;
+      if(o.ns)h+=`<div>☀️ <b>Solar:</b> ${o.ns} ${o.ns===1?'carregamento':'carregamentos'} · ${k1(o.ks)} kWh · 0 € → poupaste ${sg(o.ks*hpOf(ck))} <small>(ao preço de casa)</small></div>`;
+      const kr=car&&S.kmm[ck]&&S.kmm[ck][m]>0?S.kmm[ck][m]:null,km=kr||o.b/consUse(car?ck:carK())*100,fu=km*F.l/100*F.p,pg=o.cf+o.cc;tk+=o.kf+o.kc+o.ks;tc+=pg;tf+=fu;
+      if(car)h+=`<div class="xkmr">📏 Km feitos neste mês: <input type="number" class="xkmi" data-c="${ck}" data-m="${m}" min="0" step="1" inputmode="numeric" value="${kr??''}" placeholder="km"> ${kr?`<small>· ${(o.b/kr*100).toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh/100 km · ${eur(pg/kr*100)}/100 km</small>`:''}</div>`;
+      h+=`<div>⛽ ${kr?'Os ':'Os ~'}${Math.round(km)} km em ${FN[F.t]} custariam ${eur(fu)} → ${sg(fu-pg)}</div></div>`});
+    h+=`<div class="xrtot">Total do mês: ${k1(tk)} kWh · pagaste <b>${eur(tc)}</b>${G.size>1?` · em ${FN[F.t]} ${eur(tf)} → ${sg(tf-tc)}`:''}</div></div>`});
   h+='<h4>Carregamentos</h4>';
   const G=new Map();L_.forEach((s,i)=>{const m=s.d.slice(0,7);if(!G.has(m))G.set(m,[]);G.get(m).push(i)});
   const ms=[...G.keys()].sort().reverse();
@@ -1170,15 +1653,15 @@ function logFill(){const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').tex
       ix.map(i=>{const s=L_[i];if(i===LGE)return `<li class="xlge" data-i="${i}"><label>Data <input type="datetime-local" class="xe-d" value="${esc(s.d)}"></label>
 <label>Posto <input type="text" class="xe-n" value="${esc(s.casa?'Casa':s.n)}"></label><label>Ficha <input type="text" class="xe-f" value="${esc(s.f||'')}"></label>
 <label>kWh <input type="number" class="xe-k" min="0" step="0.01" inputmode="decimal" value="${s.kwh}"></label><label>Custo € <input type="number" class="xe-c" min="0" step="0.01" inputmode="decimal" value="${s.c}"></label>
-<label class="ck"><input type="checkbox" class="xe-h" ${s.casa?'checked':''}> Em casa</label><span><button type="button" class="go" data-sv="${i}">Guardar</button> <button type="button" class="cl" data-cx="1">Cancelar</button></span></li>`;
-        return `<li><span>${esc(s.d.slice(8,10)+'/'+s.d.slice(5,7)+' '+s.d.slice(11,16))} · <b>${esc(s.casa?'🏠 Casa':s.n)}</b>${s.l?' · '+esc(s.l):''}${s.f&&!s.casa?' · '+esc(s.f):''}</span><span>${s.kwh.toLocaleString('pt-PT')} kWh · ${eur(s.c)} · ${eur(s.c/s.kwh,3)}/kWh <button type="button" data-ed="${i}" title="Editar" aria-label="Editar este registo">✏️</button><button type="button" data-del="${i}" title="Apagar" aria-label="Apagar este registo">✕</button></span></li>`}).join('')+'</ul></details>'});
+<label>Carro ${carSel('xe-car',s.car||'')}</label><label>km <input type="number" class="xe-km" min="0" step="1" inputmode="numeric" value="${s.km??''}" placeholder="—"></label><label class="ck"><input type="checkbox" class="xe-h" ${s.casa?'checked':''}> Em casa</label><span><button type="button" class="go" data-sv="${i}">Guardar</button> <button type="button" class="cl" data-cx="1">Cancelar</button></span></li>`;
+        return `<li><span>${esc(s.d.slice(8,10)+'/'+s.d.slice(5,7)+' '+s.d.slice(11,16))} · <b>${esc(s.solar?'☀️ Solar':s.casa?'🏠 Casa':s.n)}</b>${s.l?' · '+esc(s.l):''}${s.f&&!s.casa?' · '+esc(s.f):''} · <small>${s.car?esc(CN[s.car]||s.car):'carro?'}${s.km?' · '+s.km.toLocaleString('pt-PT')+' km':''}</small></span><span>${s.kwh.toLocaleString('pt-PT')} kWh · ${eur(s.c)} · ${eur(s.c/s.kwh,3)}/kWh <button type="button" data-ed="${i}" title="Editar" aria-label="Editar este registo">✏️</button><button type="button" data-del="${i}" title="Apagar" aria-label="Apagar este registo">✕</button></span></li>`}).join('')+'</ul></details>'});
   el.innerHTML=h}
 let LGE=-1;const LGO=new Map();
 function logCsv(){const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  return 'data;posto;localidade;operador;ficha;kwh;custo;casa\n'+S.log.map(s=>[s.d,s.casa?'Casa':s.n,s.l||'',s.o||'',s.f||'',String(s.kwh).replace('.',','),String(s.c).replace('.',','),s.casa?1:0].map(q).join(';')).join('\n')+'\n'}
+  return 'data;posto;localidade;operador;ficha;kwh;custo;casa;carro;km;solar\n'+S.log.map(s=>[s.d,s.casa?'Casa':s.n,s.l||'',s.o||'',s.f||'',String(s.kwh).replace('.',','),String(s.c).replace('.',','),s.casa?1:0,s.car||'',s.km||'',s.solar?1:''].map(q).join(';')).join('\n')+'\n'}
 function logImport(t){const ls=t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).filter(Boolean).map(csvl);let n=0;
   const have=new Set(S.log.map(s=>s.d+'|'+s.n+'|'+s.kwh));
-  ls.forEach(c=>{const kwh=nf(c[5]),cu=nf(c[6]);if(!c[0]||!kwh||cu==null)return;const casa=c[7]==='1';const s={d:c[0],n:casa?'Casa':c[1],l:c[2],o:c[3],f:c[4],kwh,c:cu,casa};
+  ls.forEach(c=>{const kwh=nf(c[5]),cu=nf(c[6]);if(!c[0]||!kwh||cu==null)return;const casa=c[7]==='1';const s={d:c[0],n:casa?'Casa':c[1],l:c[2],o:c[3],f:c[4],kwh,c:cu,casa};{const ck=(c[8]||'').trim().toLowerCase();if(XV[ck])s.car=ck;else if(/kia/.test(ck))s.car='kia';else if(/ford/.test(ck))s.car='ford';const km=nf(c[9]);if(km)s.km=km;if(c[10]==='1'){s.solar=true;s.c=0}}
     const r=[...KM.values()].find(r=>r[0]===c[1]&&r[3]===c[2]);if(r)s.k=key(r);s.dc=/CCS|CHAdeMO|DC/.test(c[4]||'');if(have.has(s.d+'|'+s.n+'|'+s.kwh))return;S.log.push(s);n++});
   S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();return n}
 // ---- modo carro: ecrã simples com os 3 postos baratos mais perto
@@ -1204,7 +1687,7 @@ function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('
 function mcClose(){MC.on=false;$('xmc').hidden=true;document.body.classList.remove('xmcon');if(MC.w!=null)navigator.geolocation.clearWatch(MC.w);MC.w=null;if(MC.lk){MC.lk.release().catch(()=>{});MC.lk=null}st.shown=60;render()}
 document.addEventListener('visibilitychange',()=>{if(MC.on&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>MC.lk=l).catch(()=>{})});
 // ---- guardar no site (Cloudflare KV, função /dados) com um código pessoal: o mesmo em todos os aparelhos
-const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref'];
+const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','cons','nb','wb','schm','schcar','hpc','hkc','sol','kmm','soh','dia','dt','mt','mf','desde','lmax','vl'];
 const SY={c:'',t:null};
 try{SY.c=localStorage.getItem('ev-sync')||''}catch(e){}
 const syMsg=t=>{const e=$('xsys');if(e)e.textContent=t};
@@ -1236,7 +1719,7 @@ function layout(){
   const q=s=>f.querySelector(s),par=el=>el&&el.closest('label')||el;
   const grp=(t,els)=>{const d=document.createElement('div');d.className='xg';d.innerHTML=`<div class="xgt">${t}</div><div class="xgb"></div>`;els.filter(Boolean).forEach(e=>d.lastChild.appendChild(e));return d};
   const area=document.createElement('div');area.id='xarea';area.className='xarea';f.before(area);
-  const E={};['es','na','subpd','subio','ch','hd','xop','xcfp','xord','xfav','loc','mx','xinst','rt','xal','mud','xlgp','xsyp'].forEach(k=>E[k]=$(k));
+  const E={};['es','na','subpd','subio','ch','hd','xop','xcfp','xord','xfav','loc','mx','xinst','rt','xal','mud','xlgp','xcarp','xsch','xsyp'].forEach(k=>E[k]=$(k));
   const chips=[...f.querySelectorAll('.chip[data-c]')];
   const mx=E.mx&&E.mx.closest('.rg'),pre=q('.pre');
   const pF=document.createElement('div');pF.className='xpanel';pF.id='xp-f';pF.hidden=true;
@@ -1247,9 +1730,10 @@ function layout(){
     Object.assign(document.createElement('p'),{className:'xgh',textContent:'O custo aparece em cada posto (com todas as fichas) e serve para "Ordenar: Custo do carregamento" e para o planeador de rotas.'}));
   E.xcfp.open=true;E.xcfp.querySelector('summary').hidden=true;E.xcfp.classList.add('xin');
   // barra rápida: localidade, ordenar, favoritos
-  const quick=document.createElement('div');quick.className='xq';quick.append(E.loc,par(E.xord),E.xfav);
+  const quick=document.createElement('div');quick.className='xq';const bs=document.createElement('div');bs.className='xsrch';bs.innerHTML='<input type="search" id="xsq" placeholder="🔎 Procurar posto ou morada" aria-label="Procurar posto por nome ou morada" autocomplete="off"><div id="xsr" class="xsr" hidden role="listbox"></div>';quick.append(bs,E.loc,par(E.xord),E.xfav);
+  {const tm=$('tm');if(tm&&!$('xaa')){const b=document.createElement('button');b.type='button';b.id='xaa';b.className=tm.className;b.title='Letra maior';b.setAttribute('aria-pressed',document.documentElement.dataset.letra==='g');b.textContent='A+';b.addEventListener('click',()=>{const g=document.documentElement.dataset.letra!=='g';document.documentElement.dataset.letra=g?'g':'';b.setAttribute('aria-pressed',g);try{localStorage.setItem('ev-letra',g?'g':'')}catch(e){}});tm.after(b)}}
   // menus
-  const M=[['f','🔎 Filtros',pF],['c','⚡ Custo',pC],['rt','🧭 Rota',E.rt],['xal','⭐ Alertas',E.xal],['mud','🔔 Mudanças',E.mud],['xlgp','📒 Carregamentos',E.xlgp],['xsyp','☁️ Sincronizar',E.xsyp]].filter(m=>m[2]);
+  const M=[['f','🔎 Filtros',pF],['c','⚡ Custo',pC],['rt','🧭 Rota',E.rt],['xal','⭐ Alertas',E.xal],['mud','🔔 Mudanças',E.mud],['xlgp','📒 Carregamentos',E.xlgp],['xcarp','🚗 Carro',E.xcarp],['xsch','🏠 Schneider',E.xsch],['xsyp','☁️ Sincronizar',E.xsyp]].filter(m=>m[2]);
   const nav=document.createElement('nav');nav.id='xnav';nav.className='xnav';nav.setAttribute('aria-label','Menus');
   nav.innerHTML=M.map(([k,t])=>`<button type="button" data-m="${k}" aria-expanded="false">${t}${k==='f'?' <span id="xfc" class="xbadge" hidden></span>':''}</button>`).join('');
   area.before(nav);nav.after(quick);
@@ -1270,8 +1754,9 @@ function fCount(){setTimeout(()=>{const b=$('xfc');if(!b)return;let n=0;
   const dc={p:true,a:true,g:true,c:true,s:false};for(const k in dc)if(!!st.cat[k]!==dc[k])n++;
   if(st.mx<MXA)n++;if(!allK())n++;if(OPS)n++;if(st.na)n++;if(st.es>0)n++;if(st.ch)n++;if(st.sub.pd||st.sub.io)n++;
   b.hidden=!n;b.textContent=n},0)}
-return {opOk,kwOk,favOk,cmp,li,star,pop,init,pick,rsum,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
+return {obd:{S,sv,XV,curva},opOk,kwOk,favOk,cmp,li,star,pop,init,pick,rsum,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
 })();
+window.EVX=X;
 /*/xt*/
 """
 X_HOOKS = [
@@ -1289,11 +1774,24 @@ X_HOOKS = [
 ]
 
 
+NOME_SITE = "Poupar como um Xixaro"
+
+
+def _nome_site(html):
+    """Titulo da pagina e cabecalho com o nome do site (o endereco fica igual)."""
+    import re
+    html = re.sub(r"<title>[^<]*</title>", f"<title>{NOME_SITE}</title>", html, count=1)
+    html = re.sub(r"(<h1[^>]*>)[^<]*(</h1>)", lambda m: m.group(1) + NOME_SITE + m.group(2), html, count=1)
+    html = re.sub(r'<meta name="(?:application-name|apple-mobile-web-app-title)" content="[^"]*">', "", html)
+    return html.replace("</title>", f'</title><meta name="application-name" content="{NOME_SITE}"><meta name="apple-mobile-web-app-title" content="{NOME_SITE}">', 1)
+
+
 def aplicar_extras_ui(html):
     """Filtros de potencia (AC/DC) e operadores, custo estimado por ficha com curva de carga, historico de preco,
     favoritos, rotas guardadas e localizacao. Blocos marcados: retira e volta a pôr. Se a pagina nao tiver
     os trechos esperados, deixa-a como esta (nao estraga a atualizacao)."""
     import re
+    html = _nome_site(html)
     s = html
     s = re.sub(r"<!--xf-->.*?<!--/xf-->\n?", "", s, flags=re.S)
     s = re.sub(r"<!--xr-->.*?<!--/xr-->", "", s, flags=re.S)
@@ -1328,14 +1826,234 @@ def aplicar_extras_ui(html):
     return s
 
 
-def _ntfy(titulo, linhas, prioridade=3, tags=("electric_plug",), clique=None):
+X_OBD = r"""<!--xobd--><style id="xobdcss">
+.xob{min-height:44px;padding:0 14px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.xobd{width:min(460px,94vw);max-height:88vh;overflow-y:auto;box-sizing:border-box;padding:16px;border:1.5px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--ink);font-size:15px}
+.xobd::backdrop{background:#0008}.xobd h3{margin:0 0 8px;font-size:18px}.xobd p{margin:8px 0}.xobd small{color:var(--mute)}
+.xobd button{min-height:44px;padding:0 14px;margin:4px 4px 4px 0;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.xobd button.go{background:var(--p);color:#fff;border-color:var(--p)}.xobd button:disabled{opacity:.5}.xobd [hidden]{display:none!important}
+.xobv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0}.xobv b{text-align:right}.xobv .g{font-size:26px}
+#xobm{padding:8px 10px;border-radius:8px;background:var(--card);white-space:pre-line}#xoba{padding:12px;border-radius:10px;background:#fff4d6;color:#5c3d00;font-weight:600}.xobd input[type=number]{width:4.5em;min-height:40px;font:inherit}.xobd select{min-height:44px;font:inherit}.xobd details{margin:10px 0}.xobd summary{min-height:36px;cursor:pointer;font-weight:600}.xobg{width:100%;display:block}.xobg text{font-size:11px;fill:var(--mute)}.xobg line{stroke:var(--line)}.xobg path{fill:none;stroke:var(--p);stroke-width:2}.xobg circle{fill:var(--p);stroke:var(--bg);stroke-width:2}.xobd table{width:100%;border-collapse:collapse}.xobd td,.xobd th{text-align:left;padding:4px;border-bottom:1px solid var(--line);font-size:13px}
+#xobl{width:100%;box-sizing:border-box;font:12px monospace}
+</style>
+<dialog class="xobd" id="xobd" aria-labelledby="xobt"><h3 id="xobt">🔋 Ler do carro</h3>
+<p><label>Carro <select id="xobk"><option value="kia">Kia e-Niro</option><option value="ford">Ford Explorer (experimental)</option></select></label></p><p id="xoba" role="alert" hidden></p>
+<p id="xobm" role="status"></p>
+<div id="xobc"><p><b>1.</b> Liga o dongle à ficha OBD e liga o carro (ou põe-no a carregar). Fecha o Car Scanner ou outra app que use o dongle.</p>
+<p><b>2.</b> Nas definições de Bluetooth do telemóvel, emparelha o dongle (costuma chamar-se OBDII; o PIN costuma ser 1234 ou 0000).</p>
+<p><b>3.</b> Tenta primeiro este:<br><button type="button" class="go" id="xobs">Ligar ao dongle</button></p>
+<p>O dongle não aparece na lista ou dá erro? Pode ser do outro tipo de Bluetooth:<br><button type="button" id="xobb">Tentar Bluetooth LE</button></p></div>
+<div id="xobr" hidden><div class="xobv"><span>Bateria</span><b class="g" id="xo-soc"></b><span>Potência</span><b id="xo-kw"></b><span>Temperatura da bateria</span><b id="xo-t"></b><span id="xo-sl">Saúde da bateria</span><b id="xo-soh"></b><span>Conta-quilómetros</span><b id="xo-km"></b></div>
+<p id="xobn"></p><p><label>Avisar aos <input type="number" id="xobz" min="20" max="100" step="5" inputmode="numeric"> %</label> <label><input type="checkbox" id="xobw"> e quando deixar de compensar</label></p><small>O aviso toca com esta página aberta e o ecrã ligado. O ecrã fica ligado enquanto carrega.</small><br>
+<button type="button" class="go" id="xobu">Usar na rota</button><button type="button" id="xobi">⚡ Começar carregamento</button><button type="button" id="xobf" hidden>🏁 Terminar carregamento</button></div>
+<div id="xobe" hidden><p id="xobet"></p><button type="button" class="go" id="xobh">🏠 Foi em casa</button><button type="button" id="xobp">🔌 Foi num posto</button><button type="button" id="xobx">Descartar</button></div>
+<p><button type="button" id="xobq">Fechar</button></p>
+<details id="xobgd"><summary>📈 Saúde da bateria do Kia</summary><div id="xobg"></div></details>
+<details><summary>Detalhes técnicos (se algo falhar)</summary><textarea id="xobl" rows="8" readonly aria-label="Registo técnico"></textarea><button type="button" id="xoby">Copiar</button></details></dialog>
+<script>/*xobd*/
+window.addEventListener('load',()=>{
+const $=i=>document.getElementById(i),K='ev-obd',pt=(v,d)=>v.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+if(!$('xobd')||!$('xobd').showModal)return;
+let D={};try{D=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
+const Q=window.EVX&&window.EVX.obd||null,CK=()=>D.car==='ford'?'ford':'kia',CN={kia:'Kia',ford:'Ford'};
+if(D.alvo==null)D.alvo=80;if(D.comp==null)D.comp=true;
+let cap=null,mxp=0,mal=0,avisado={},som=null,lock=null,link=null,rx='',wake=null,last=null,tm=null,LG=[],busy=false,gen=0;
+const say=t=>{$('xobm').textContent=t;$('xobm').hidden=!t};
+const log=t=>{LG.push(t);LG=LG.slice(-120);$('xobl').value=LG.join('\n')};
+const feed=t=>{rx+=t;if(rx.includes('>')&&wake)wake()};
+class Erro extends Error{}
+// ---- ligação: Bluetooth clássico (porta série) ou Bluetooth LE
+async function abrirSerie(port){
+  await port.open({baudRate:38400});
+  const w=port.writable.getWriter(),r=port.readable.getReader(),td=new TextDecoder(),L={tipo:'clássico',ok:true};
+  (async()=>{try{for(;;){const {value,done}=await r.read();if(done)break;feed(td.decode(value,{stream:true}))}}catch(e){log('! '+e.message)}caiu(L)})();
+  L.send=s=>w.write(new TextEncoder().encode(s));
+  L.close=async()=>{L.ok=false;try{await r.cancel()}catch(e){}try{r.releaseLock();w.releaseLock()}catch(e){}try{await port.close()}catch(e){}};
+  return L}
+const u=x=>'0000'+x+'-0000-1000-8000-00805f9b34fb';
+const SV=[u('fff0'),u('ffe0'),u('18f0'),u('ffb0'),'e7810a71-73ae-499d-8c15-faa9aef0c3f2','6e400001-b5a3-f393-e0a9-e50e24dcca9e','49535343-fe7d-4ae5-8fa9-9fafd205e455'];
+async function abrirBLE(dev){
+  const g=await dev.gatt.connect(),L={tipo:'LE',ok:true},td=new TextDecoder();
+  try{
+    let svs=[];try{svs=await g.getPrimaryServices()}catch(e){}
+    for(const s of svs){const cs=await s.getCharacteristics();log('serviço '+s.uuid+': '+cs.map(c=>c.uuid.slice(4,8)).join(','));
+      const n=cs.find(c=>c.properties.notify||c.properties.indicate),w=cs.find(c=>c!==n&&(c.properties.write||c.properties.writeWithoutResponse))||cs.find(c=>c.properties.write||c.properties.writeWithoutResponse);
+      if(!n||!w)continue;
+      const ou=e=>feed(td.decode(e.target.value));await n.startNotifications();n.addEventListener('characteristicvaluechanged',ou);L.off=()=>n.removeEventListener('characteristicvaluechanged',ou);
+      L.send=async t=>{const b=new TextEncoder().encode(t);for(let i=0;i<b.length;i+=20){const p=b.slice(i,i+20);if(w.properties.write)await w.writeValueWithResponse(p);else await w.writeValueWithoutResponse(p)}};
+      break}
+    if(!L.send)throw new Erro('Este aparelho não parece ser um dongle OBD que o site conheça. Copia os detalhes técnicos e envia-mos.');
+  }catch(e){try{g.disconnect()}catch(_){}throw e}
+  dev.addEventListener('gattserverdisconnected',()=>caiu(L),{once:true});
+  L.close=async()=>{L.ok=false;L.off();try{g.disconnect()}catch(e){}};
+  return L}
+function caiu(L){if(!L.ok)return;L.ok=false;if(L.off)L.off();if(link===L){link=null;gen++;clearTimeout(tm);if(wake)wake();vista();say('A ligação ao dongle caiu. Aproxima o telemóvel e liga outra vez.')}}
+// ---- comandos ELM327 (só leitura)
+async function cmd(c,ms=5000){
+  if(!link)throw new Erro('A ligação ao dongle caiu.');
+  rx='';let t;const p=new Promise(ok=>{wake=ok;t=setTimeout(ok,ms)});
+  try{await link.send(c+'\r');if(!rx.includes('>'))await p}finally{clearTimeout(t);wake=null}
+  const r=rx;log('> '+c+'\n'+r.replace(/[\r\n]+/g,' | ').trim());
+  if(!r.includes('>'))throw new Erro('O dongle não respondeu a tempo.');
+  return r.replace('>','')}
+// junta as linhas da resposta e devolve os bytes a partir de 62xxxx
+function bytes(txt,pid){
+  const ls=txt.toUpperCase().split(/[\r\n]+/).map(x=>x.replace(/\s/g,'')).filter(Boolean);
+  const m=ls.filter(x=>/^[0-9A-F]:[0-9A-F]+$/.test(x));let h,n=null;
+  if(m.length){const c=ls.find(x=>/^[0-9A-F]{3}$/.test(x));n=c?parseInt(c,16):null;
+    if(m.some((x,i)=>parseInt(x[0],16)!==i%16))return null;h=m.map(x=>x.slice(2)).join('')}
+  else h=ls.find(x=>x.startsWith('62'+pid))||'';
+  if(!h.startsWith('62'+pid))return null;
+  if(n!=null){if(h.length<n*2)return null;h=h.slice(0,n*2)}
+  return (h.slice(6).match(/../g)||[]).map(x=>parseInt(x,16))}
+const s8=v=>v>127?v-256:v,u16=(b,i)=>b[i]*256+b[i+1],s16=(b,i)=>{const v=u16(b,i);return v>32767?v-65536:v},u32=(b,i)=>((b[i]<<24)>>>0)+(b[i+1]<<16)+(b[i+2]<<8)+b[i+3];
+async function pede(pid,min){for(let k=0;k<2;k++){const r=await cmd('22'+pid,8000),b=bytes(r,pid);if(b&&b.length>=min)return b;
+    if(/UNABLE|NO ?DATA|CAN ?ERROR/i.test(r)&&k)throw new Erro('O dongle funciona, mas o carro não respondeu. Liga o carro (botão Power) ou põe-no a carregar e tenta outra vez.')}
+  throw new Erro('O carro respondeu de forma incompleta. Alguns dongles genéricos não conseguem ler respostas longas. Tenta outra vez; se continuar, copia os detalhes técnicos e envia-mos.')}
+async function iniciar(){
+  try{await cmd('ATZ',4000)}catch(e){await cmd('ATI',4000)}
+  for(const c of ['ATE0','ATL0','ATS0','ATH0','ATCAF1','ATAT1','ATSP6'])await cmd(c);
+  await cmd('ATSTFF')}
+async function alvo(h,r){await cmd('ATSH'+h);await cmd('ATCRA'+r)}
+async function ler(comKm){return CK()==='ford'?lerFord(comKm):lerKia(comKm)}
+async function lerKia(comKm){
+  let km=last?last.km:null;
+  if(comKm){km=null;try{await alvo('7C6','7CE');const o=bytes(await cmd('22B002',6000),'B002');if(o&&o.length>=9){const v=(o[6]<<16)+(o[7]<<8)+o[8];if(v>0&&v<1e6)km=v}}catch(e){if(!link)throw e}}
+  if(comKm)await alvo('7E4','7EC');
+  const a=await pede('0101',42),b=await pede('0105',32);
+  const x={t:Date.now(),soc:b[31]/2,soh:u16(b,25)/10,kw:-(s16(a,10)/10)*(u16(a,12)/10)/1000,v:u16(a,12)/10,tx:s8(a[14]),tn:s8(a[15]),cec:u32(a,38)/10,dc:!!(a[9]&64),km};
+  if(!(x.soc>=0&&x.soc<=100)||!(x.v>200&&x.v<450))throw new Erro('Os valores lidos não fazem sentido para o e-Niro. Copia os detalhes técnicos e envia-mos.');
+  return x}
+// Ford Explorer EV (plataforma MEB da VW): endereços de 29 bits; perfil MEB do WiCAN e do evDash
+async function alvoFord(e){await cmd('ATSP7');await cmd('ATCP17');await cmd('ATSHFC'+e);await cmd('ATCRA17FE'+e)}
+async function lerFord(comKm){
+  let km=last?last.km:null;
+  if(comKm){km=null;cap=null;
+    try{await cmd('ATSP6');await alvo('710','77A');const c=bytes(await cmd('222AB2',6000),'2AB2');if(c&&c.length>=2){const v=u16(c,0)*.05;if(v>30&&v<100)cap=v}}catch(e){if(!link)throw e}
+    try{await alvoFord('0076');const o=bytes(await cmd('22295A',6000),'295A');if(o&&o.length>=3){const v=(o[0]<<16)+(o[1]<<8)+o[2];if(v>0&&v<1e6)km=v}}catch(e){if(!link)throw e}
+    await alvoFord('007B')}
+  const s=await pede('028C',1),v=await pede('1E3B',2),i=await pede('1E3D',4),t=await pede('2A0B',1);
+  const V=u16(v,0)/4,soc=Math.max(0,Math.min(100,s[0]*.4435-6.4)),x={t:Date.now(),soc,soh:null,cap,kw:(u32(i,0)-150000)/100*V/1000,v:V,tx:t[0]/2-40,tn:t[0]/2-40,cec:null,dc:false,km};
+  x.dc=x.kw>12;
+  if(!(V>200&&V<500))throw new Erro('Os valores lidos não fazem sentido para o Ford. Copia os detalhes técnicos e envia-mos.');
+  return x}
+// ---- assistente de carga
+const vk=()=>Q&&Q.XV[CK()]||{kwh:CK()==='ford'?77:64,dc:[[0,60],[100,20]]};
+// horas para ir de a% a b%: em DC segue a curva típica do carro acertada pela potência lida agora
+function horas(a,b,x){const V=vk();if(!(x.kw>.5)||b<=a)return 0;if(!x.dc||!Q)return V.kwh*(b-a)/100/x.kw;
+  const lim=Math.max(mxp,x.kw),r=Math.max(.3,Math.min(1.2,x.kw/Math.min(Q.curva(V.dc,x.soc),lim)));let h=0;
+  for(let s=a;s<b;s+=1){const d=Math.min(1,b-s);h+=V.kwh*d/100/Math.max(1,Math.min(Q.curva(V.dc,s+d/2),lim)*r)}return h}
+// a mesma energia (10 %) noutro posto rápido igual, com a bateria entre 20 e 50 %
+function noutro(x){const V=vk();if(!Q)return 0;const lim=Math.max(mxp,x.kw);let p=0;for(let s=20;s<50;s+=5)p+=Math.min(Q.curva(V.dc,s),lim)/6;return V.kwh*.1/p}
+const mi=h=>{const m=Math.max(1,Math.round(h*60));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
+function toca(){try{if(navigator.vibrate)navigator.vibrate([400,200,400,200,400]);if(som){for(let k=0;k<4;k++){const o=som.createOscillator(),g=som.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g).connect(som.destination);o.start(som.currentTime+k*.5);o.stop(som.currentTime+k*.5+.3)}}}catch(e){}}
+function alerta(k,t){$('xoba').textContent=t;$('xoba').hidden=false;if(!avisado[k]){avisado[k]=1;toca()}}
+function assiste(x){
+  const on=x.kw>.5;if(!on){$('xobn').textContent='';return}
+  if(x.dc)mxp=Math.max(mxp,x.kw);const al=D.alvo;
+  $('xobn').textContent=x.soc<al?`Chega aos ${al} % daqui a cerca de ${mi(horas(x.soc,al,x))}.`:'';
+  let dez=0,out=0;if(x.dc&&x.soc>=30&&x.soc<=90&&Q){dez=horas(x.soc,x.soc+10,x);out=noutro(x)}
+  mal=dez&&dez>=2*out?mal+1:0;
+  const extra=dez>out?` Mais 10 % aqui demoram cerca de ${mi(dez)}; a mesma energia noutro posto igual, com a bateria mais baixa, cerca de ${mi(out)}. Poupas ${mi(dez-out)}.`:'';
+  if(x.soc>=al)alerta('alvo',`🔔 Chegou aos ${pt(x.soc,0)} %. Podes parar.${extra}`);
+  else if(D.comp&&mal>=3)alerta('comp',`🔔 A carga abrandou para ${pt(x.kw,0)} kW: já compensa parar, se tiveres bateria para chegar.${extra}`);
+  else $('xoba').hidden=true}
+async function ecra(on){try{if(on&&!lock&&navigator.wakeLock&&!document.hidden){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}}
+// ---- saúde da bateria do Kia: uma leitura por dia, guardada com os outros dados do site
+const dia=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function guardaSaude(x,capc){if(!Q||CK()!=='kia'||!(x.soh>40&&x.soh<=100))return;const L=Array.isArray(Q.S.soh)?Q.S.soh:(Q.S.soh=[]),d=dia();let e=L.find(q=>q.d===d);
+  if(e&&e.soh===x.soh&&!capc)return;if(!e){e={d};L.push(e);L.sort((a,b)=>a.d<b.d?-1:1)}e.soh=x.soh;if(x.km)e.km=x.km;if(capc)e.cap=capc;Q.sv();graf()}
+function graf(){const L=(Q&&Array.isArray(Q.S.soh)?Q.S.soh:[]).filter(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&e.soh>0),el=$('xobg');
+  if(!L.length){el.innerHTML='<p>Ainda não há leituras. Cada vez que ligares o dongle ao Kia fica guardada uma por dia.</p>';return}
+  const M=new Map();L.forEach(e=>{const k=e.d.slice(0,7),m=M.get(k)||{k,n:0,s:0};m.n++;m.s+=+e.soh;if(e.km)m.km=+e.km;if(e.cap)m.cap=+e.cap;M.set(k,m)});
+  const R=[...M.values()].map(m=>({...m,v:m.s/m.n,x:+m.k.slice(0,4)*12+ +m.k.slice(5)-1})),mn=k=>k.slice(5)+'/'+k.slice(0,4);
+  let s='';if(R.length>1){const W=400,Hh=170,x0=R[0].x,x1=R[R.length-1].x,lo=Math.min(95,Math.floor((Math.min(...R.map(m=>m.v))-1)/5)*5),X_=m=>44+(m.x-x0)/(x1-x0)*(W-64),Y=v=>14+(100-v)/(100-lo)*(Hh-44);
+    s=`<svg class="xobg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Saúde da bateria do Kia por mês">`+[100,(100+lo)/2,lo].map(v=>`<line x1="44" x2="${W-14}" y1="${Y(v)}" y2="${Y(v)}"/><text x="38" y="${Y(v)+4}" text-anchor="end">${pt(v,v%1?1:0)} %</text>`).join('')+`<path d="M${R.map(m=>X_(m).toFixed(1)+' '+Y(m.v).toFixed(1)).join('L')}"/>`+R.map(m=>`<circle cx="${X_(m).toFixed(1)}" cy="${Y(m.v).toFixed(1)}" r="4.5"><title>${mn(m.k)}: ${pt(m.v,1)} %</title></circle>`).join('')+`<text x="44" y="${Hh-6}">${mn(R[0].k)}</text><text x="${W-14}" y="${Hh-6}" text-anchor="end">${mn(R[R.length-1].k)}</text></svg>`}
+  else s='<p>O gráfico aparece quando houver leituras em dois meses.</p>';
+  el.innerHTML=s+'<table><tr><th>Mês</th><th>Saúde</th><th>km</th><th>Capacidade estimada</th></tr>'+R.slice().reverse().map(m=>`<tr><td>${mn(m.k)}</td><td>${pt(m.v,1)} %</td><td>${m.km?m.km.toLocaleString('pt-PT'):'—'}</td><td>${m.cap?pt(m.cap,1)+' kWh':'—'}</td></tr>`).join('')+'</table><small>A saúde é o valor que o próprio carro calcula. A capacidade é estimada quando registas um carregamento de 30 % ou mais.</small>'}
+// ---- ecrã
+function vista(){const s=D.s,f=D.f;$('xobk').value=CK();$('xobk').disabled=!!link||!!busy||!!s||!!f;$('xobz').value=D.alvo;$('xobw').checked=!!D.comp;$('xobc').hidden=!!link||!!busy;$('xobr').hidden=!link||!last;$('xobi').hidden=!!s||!!f;$('xobf').hidden=!s;$('xobe').hidden=!f;
+  if(last){$('xo-soc').textContent=pt(last.soc,1)+' %';$('xo-kw').textContent=Math.abs(last.kw)<.1?'0 kW':pt(Math.abs(last.kw),1)+' kW '+(last.kw>0?'a carregar':'a gastar');$('xo-t').textContent=last.tn===last.tx?last.tn+' °C':last.tn+' a '+last.tx+' °C';$('xo-sl').textContent=CK()==='ford'?'Capacidade útil':'Saúde da bateria';$('xo-soh').textContent=CK()==='ford'?(last.cap?pt(last.cap,1)+' kWh':'—'):pt(last.soh,1)+' %';$('xo-km').textContent=last.km?last.km.toLocaleString('pt-PT')+' km':'—'}
+  if(f)$('xobet').textContent=`Entraram ${pt(f.bat,1)} kWh na bateria (${pt(f.a,0)} % a ${pt(f.b,0)} %). Com as perdas, o carregador deve marcar cerca de ${pt(f.kwh,1)} kWh.`+(f.av?' '+f.av:'')}
+async function ciclo(g){if(g!==gen||!link||!$('xobd').open)return;
+  if(!busy){try{busy=true;last=await ler(false);if(g===gen){if(D.s){D.s.mx=Math.max(D.s.mx||0,last.kw);if(last.dc)D.s.dc=true;save()}assiste(last);ecra(last.kw>.5);guardaSaude(last);say('Ligado ao carro. Os valores atualizam sozinhos.')}}catch(e){if(g===gen&&link)say(e.message)}finally{busy=false;vista()}}
+  if(g===gen)tm=setTimeout(()=>ciclo(g),5000)}
+async function ligar(ble){
+  if(busy)return;const g=++gen;last=null;clearTimeout(tm);$('xoba').hidden=true;try{som=som||new AudioContext();som.resume()}catch(e){}
+  try{
+    if(link){const l=link;link=null;await l.close()}
+    let L;
+    if(ble){if(!navigator.bluetooth)throw new Erro('Este browser não consegue ligar-se a dongles. Abre o site no Chrome do telemóvel Android.');
+      const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SV});busy=true;vista();say('A ligar ao dongle…');log('LE: '+(d.name||'sem nome'));L=await abrirBLE(d)}
+    else{if(!navigator.serial)throw new Erro(navigator.bluetooth?'Este browser só suporta Bluetooth LE. Atualiza o Chrome do telemóvel ou usa o outro botão.':'Este browser não consegue ligar-se a dongles. Abre o site no Chrome do telemóvel Android.');
+      const ps=await navigator.serial.getPorts(),p=ps.length===1&&!D.falhou?ps[0]:await navigator.serial.requestPort();busy=true;vista();say('A ligar ao dongle…');
+      try{L=await abrirSerie(p)}catch(e){D.falhou=1;save();throw e}}
+    link=L;log('ligado, Bluetooth '+L.tipo);say('Dongle ligado. A falar com o carro…');
+    try{await iniciar()}catch(e){if(!ble)D.falhou=1;save();throw new Erro('Liguei-me ao aparelho, mas não responde como um dongle OBD. Confirma que escolheste o dongle certo'+(ble?'.':' ou tenta o Bluetooth LE.'))}
+    last=await ler(true);delete D.falhou;save();mxp=last.dc?last.kw:0;mal=0;avisado={};assiste(last);ecra(last.kw>.5);guardaSaude(last);say('Ligado ao carro. Os valores atualizam sozinhos.');busy=false;tm=setTimeout(()=>ciclo(g),5000)
+  }catch(e){log('! '+e.name+': '+e.message);const l=link;link=null;if(l)await l.close();
+    say(e instanceof Erro?e.message:e.name==='NotFoundError'?'Não escolheste nenhum dongle. Se ele não aparece na lista, confirma que está emparelhado (Bluetooth normal) ou tenta o outro botão.':'Não consegui ligar ao dongle. Desliga-o da ficha OBD, volta a ligá-lo, fecha outras apps que o usem e tenta outra vez. Se continuar, tenta o outro botão.')
+  }finally{busy=false;vista()}}
+function abrir(){if(!link){say(navigator.serial||navigator.bluetooth?'':'Este browser não consegue ligar-se a dongles. Abre o site no Chrome do telemóvel Android.')}vista();if(!$('xobd').open)$('xobd').showModal();if(link){clearTimeout(tm);ciclo(gen)}}
+const fechar=()=>$('xobd').close(),muda=(el,v,ev)=>{if(!el)return;el.value=v;el.dispatchEvent(new Event(ev||'change',{bubbles:true}))};
+const menu=k=>{const b=document.querySelector(`#xnav button[data-m="${k}"]`);if(b&&b.getAttribute('aria-expanded')!=='true')b.click()};
+$('xobs').addEventListener('click',()=>ligar(false));$('xobb').addEventListener('click',()=>ligar(true));$('xobq').addEventListener('click',fechar);
+$('xoby').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('xobl').value);say('Detalhes copiados.')}catch(e){$('xobl').select()}});
+$('xobu').addEventListener('click',()=>{if(!last)return;const c=$('rcar');if(c&&c.value!==CK())muda(c,CK());const v=Math.max(5,Math.min(100,Math.round(last.soc)));const r=$('rb0');if(r){r.value=v;muda(r,v,'input');muda(r,v)}fechar();menu('rt')});
+$('xobi').addEventListener('click',()=>{if(!last)return;D.s={t:last.t,soc:last.soc,cec:last.cec,km:last.km,mx:last.kw,dc:last.dc};save();vista();say('Início guardado. Podes fechar o site. No fim, antes de arrancares, volta aqui, liga ao dongle e carrega em Terminar.')});
+$('xobf').addEventListener('click',()=>{const s=D.s;if(!last||!s)return;const h=Math.max(.02,(last.t-s.t)/36e5),kv=CK()==='ford'?(last.cap||77):64,est=(last.soc-s.soc)*kv/100;let bat=last.cec==null?est:last.cec-s.cec,av=last.cec==null?'No Ford é uma estimativa pela percentagem.':'';
+  if(last.soc<=s.soc&&!(bat>=.2)){say('A bateria não subiu desde o início. Ainda não há nada para registar.');return}
+  if(s.km&&last.km&&last.km-s.km>1)av='Atenção: o carro andou desde o início, por isso confirma os kWh.';
+  if(bat<=0||Math.abs(bat-est)>Math.max(3,est*.25)){if(est>0){bat=est;av='Calculei pela percentagem da bateria, porque o contador do carro não bateu certo. Confirma os kWh.'}else{say('Não consegui calcular os kWh. Regista este carregamento à mão.');return}}
+  let l=CK()==='ford'?[15,10,9,6,8]:[15,12,12,6,8];try{const q=JSON.parse(localStorage.getItem('ev-x1')).loss[CK()];if(Array.isArray(q)&&q.length===5)l=q}catch(e){}
+  if(last.cec!=null&&!av&&last.soc-s.soc>=30)guardaSaude(last,Math.round(bat/(last.soc-s.soc)*1000)/10);
+  const pw=Math.max(s.mx||0,h>.1?bat/h:0),dc=s.dc||last.dc||pw>12,p=dc?(pw<=50?l[3]:l[4]):(pw<=3.7?l[0]:l[1]);
+  D.f={car:CK(),t:s.t,a:s.soc,b:last.soc,bat,kwh:Math.round(bat*(1+p/100)*10)/10,km:last.km,av};delete D.s;save();vista();say('')});
+$('xobx').addEventListener('click',()=>{delete D.f;save();vista()});
+const local=t=>{const d=new Date(t);return new Date(t-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+let casa=false;
+$('xobh').addEventListener('click',()=>{const f=D.f;if(!f)return;fechar();menu('xlgp');setTimeout(()=>{muda($('xlgcr'),f.car||'kia');const so=$('xlgcso');if(so&&so.checked)so.click();$('xlgcd').value=local(f.t);if(f.km)$('xlgckm').value=f.km;muda($('xlgck'),f.kwh,'input');casa=true;$('xlgck').scrollIntoView({block:'center'});$('xlgck').focus()},50)});
+$('xobp').addEventListener('click',()=>{say('Abre o posto no mapa e carrega em ⚡ Carreguei aqui: os kWh já aparecem preenchidos. Se a app do posto mostrar outro valor, usa esse.')});
+// limpa a leitura guardada só depois de o registo ter sido aceite
+const nlog=()=>{try{return (JSON.parse(localStorage.getItem('ev-x1')).log||[]).length}catch(e){return 0}};
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!D.f)return;
+  if((t.closest('#xlgcs')&&casa)||(t.closest('.xlgs')&&t.closest('.xlg')&&t.closest('.xlg').dataset.obd)){const n=nlog();setTimeout(()=>{if(nlog()>n){delete D.f;casa=false;save();vista()}},0);return}
+},true);
+document.addEventListener('click',e=>{const t=e.target,f=D.f;if(!f||!t.closest||!t.closest('.xlgb'))return;const p=t.closest('.xp'),b=p&&p.querySelector('.xlg');
+  setTimeout(()=>{if(!b||b.hidden||b.querySelector('.xlgk').value)return;muda(b.querySelector('.xlgcar'),f.car||'kia');if(f.km)b.querySelector('.xlgkm').value=f.km;muda(b.querySelector('.xlgk'),f.kwh,'input');b.dataset.obd=1},0)});
+const botao=(depois)=>{if(!depois)return;const b=document.createElement('button');b.type='button';b.className='xob';b.textContent='🔋 Ler do carro';b.addEventListener('click',abrir);depois.after(b)};
+botao($('rb0')&&$('rb0').closest('label'));botao($('xlgcs'));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&link&&$('xobd').open){clearTimeout(tm);ciclo(gen)}});
+$('xobd').addEventListener('close',()=>{clearTimeout(tm);ecra(false)});
+$('xobk').addEventListener('change',e=>{D.car=e.target.value;last=null;save();vista()});
+$('xobz').addEventListener('change',e=>{D.alvo=Math.max(20,Math.min(100,parseInt(e.target.value)||80));avisado={};$('xoba').hidden=true;save();vista()});
+$('xobw').addEventListener('change',e=>{D.comp=e.target.checked;save()});
+$('xobgd').addEventListener('toggle',()=>{if($('xobgd').open)graf()});
+vista();
+});/*/xobd*/</script><!--/xobd-->"""
+
+
+def aplicar_obd_ui(html):
+    """Botao 'Ler do Kia': le a bateria pelo dongle OBD Bluetooth (Chrome no Android). Bloco marcado: retira e volta a pôr."""
+    import re
+    s = re.sub(r"<!--xobd-->.*?<!--/xobd-->\n?", "", html, flags=re.S)
+    i = s.rfind("</body>")
+    if i < 0:
+        i = len(s)
+    return s[:i] + X_OBD + "\n" + s[i:]
+
+
+def _ntfy(titulo, linhas, prioridade=3, tags=("electric_plug",), clique=None, seq=None):
     """Envia uma mensagem para a app ntfy (variavel NTFY_TOPIC). Devolve False se nao houver topico."""
     topico = os.environ.get("NTFY_TOPIC", "").strip()
     if not topico:
         print("Aviso: NTFY_TOPIC nao definido, nada enviado.")
         return False
-    corpo = {"topic": topico, "title": titulo, "message": "\n".join(linhas) or "Ver no site.",
+    corpo = {"topic": topico, "title": titulo, "message": ("\n".join(linhas) or "Ver no site.") + "\n— Poupar como um Xixaro",
              "tags": list(tags), "priority": prioridade, "click": clique or SITE_URL}
+    if seq:
+        corpo["sequence_id"] = seq  # a app ntfy substitui a notificacao anterior com o mesmo id
     email = os.environ.get("NTFY_EMAIL", "").strip()
     if email:
         corpo["email"] = email
@@ -1347,8 +2065,8 @@ def _ntfy(titulo, linhas, prioridade=3, tags=("electric_plug",), clique=None):
     return True
 
 
-def _alertas_site():
-    """Favoritos e limites guardados no site (funcao /dados), com o codigo pessoal no segredo SYNC_CODE."""
+def _dados_site():
+    """Dados guardados no site (funcao /dados) com o codigo pessoal do segredo SYNC_CODE. {} se nao houver."""
     cod = os.environ.get("SYNC_CODE", "").strip()
     if not cod:
         return {}
@@ -1356,9 +2074,16 @@ def _alertas_site():
         req = urllib.request.Request(SITE_URL + "dados", headers={"X-Codigo": cod, "User-Agent": "electro-atualizacao/1"})
         j = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8") or "{}")
     except Exception as e:
-        print(f"  aviso: nao consegui ler os favoritos do site ({e})")
+        print(f"  aviso: nao consegui ler os dados do site ({e})")
         return {}
-    d = (j or {}).get("dados") or {}
+    return (j or {}).get("dados") or {}
+
+
+def _alertas_site():
+    """Favoritos e limites guardados no site (funcao /dados), com o codigo pessoal no segredo SYNC_CODE."""
+    d = _dados_site()
+    if not d:
+        return {}
     al, out = d.get("al") or {}, {}
     for k in d.get("fav") or []:
         p = str(k).split("|")
@@ -1367,7 +2092,7 @@ def _alertas_site():
         a = al.get(k) or {}
         lim = a.get("l")
         out[(p[0], p[1], "|".join(p[2:]))] = {"limite": float(lim) if isinstance(lim, (int, float)) else None,
-                                              "avariado": a.get("o") is not False}
+                                              "avariado": a.get("o") is not False, "livre": bool(a.get("lv"))}
     print(f"  favoritos lidos do site: {len(out)}")
     return out
 
@@ -1399,41 +2124,458 @@ def _pts(fich):
     return json.loads(html[i + len("const PTS="):j].replace("<\\/", "</"))
 
 
+def _subidas_fichas(cv, cn):
+    """Fichas (tipo + kW) com preco por kWh, ativacao ou preco por minuto mais alto do que antes."""
+    if not isinstance(cv, list) or not isinstance(cn, list):
+        return []
+    e = lambda v, d=2: f"{v:.{d}f}".replace(".", ",") + " €"
+    velho = {}
+    for c in cv:
+        if isinstance(c, list) and len(c) >= 5:
+            velho.setdefault((c[0], c[1]), c)
+    out, vistos = [], set()
+    for c in cn:
+        if not isinstance(c, list) or len(c) < 5 or (c[0], c[1]) in vistos or (c[0], c[1]) not in velho:
+            continue
+        vistos.add((c[0], c[1]))
+        o, p = velho[(c[0], c[1])], []
+        for k, nome, d in ((2, "kWh", 2), (3, "ativação", 2), (4, "minuto", 3)):
+            a, b = o[k], c[k]
+            if isinstance(a, (int, float)) and isinstance(b, (int, float)) and b - a >= 0.005:
+                p.append(f"{nome} {e(a, d)} → {e(b, d)}")
+        if p:
+            out.append(f"{c[0]}{' ' + str(c[1]) + ' kW' if c[1] else ''}: " + ", ".join(p))
+    return out
+
+
 def avisar_favoritos(L_hoje, site=None):
-    """Avisos dos favoritos com mudanca de preco hoje: abaixo do limite, acima do limite, subida grande."""
+    """Avisos dos favoritos depois da recolha de precos de hoje.
+    1) Aviso proprio sempre que um favorito sobe de preco (preco mais baixo ou qualquer ficha: kWh, ativacao, minuto).
+    2) Outro aviso para descidas e para o limite escolhido."""
     al = ler_alertas()
     if not al:
         return
+    fich = {}
     if site:  # comparar diretamente com a versao do site antes da recolha de hoje (apanha todos os precos)
         bak = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(site))), f"site_antes_{time.strftime('%Y-%m-%d')}.html")
         if os.path.exists(bak) and os.path.exists(site):
             try:
-                velho = {(x[0], x[1], x[2]): x[7] for x in _pts(bak)}
+                velho = {(x[0], x[1], x[2]): x for x in _pts(bak)}
                 fmt = lambda v: "" if v is None else f"{v:.2f}".replace(".", ",")
-                L_hoje = [["", "preco", x[0], x[1], x[2], x[4], x[3], fmt(velho.get((x[0], x[1], x[2]))), fmt(x[7]), ""]
-                          for x in _pts(site) if (x[0], x[1], x[2]) in al and (x[0], x[1], x[2]) in velho]
+                L_hoje = []
+                for x in _pts(site):
+                    k = (x[0], x[1], x[2])
+                    if k in al and k in velho:
+                        L_hoje.append(["", "preco", x[0], x[1], x[2], x[4], x[3], fmt(velho[k][7]), fmt(x[7]), ""])
+                        sf = _subidas_fichas(velho[k][17] if len(velho[k]) > 17 else None, x[17] if len(x) > 17 else None)
+                        if sf:
+                            fich[k] = sf
             except Exception as e:
                 print(f"  aviso: nao consegui comparar com {bak} ({e}); uso o historico.")
+        else:
+            print(f"  aviso: sem {bak}; comparo so o preco mais baixo pelo historico.")
     f = lambda v: float(v.replace(",", ".")) if v else None
     e = lambda v: "sem preço" if v is None else f"{v:.2f}".replace(".", ",") + " €"
-    linhas, urg = [], False
+    sub, linhas, urg = [], [], False
     for r in L_hoje:
-        a = al.get((r[2], r[3], r[4]))
+        k = (r[2], r[3], r[4])
+        a = al.get(k)
         if not a:
             continue
         antes, dep = f(r[7]), f(r[8])
         lim, nome = a["limite"], f"{r[2][:32]} ({r[6]})"
-        if lim is not None and dep is not None and dep < lim and (antes is None or antes >= lim):
+        subiu = antes is not None and (dep is None or dep - antes >= 0.005)
+        if subiu or k in fich:
+            t = f"⬆️ {nome}: "
+            if subiu:
+                t += f"{e(antes)} → {e(dep)}/kWh" + (f" (+{round((dep / antes - 1) * 100)} %)" if dep is not None and antes > 0 else "")
+                if lim is not None and antes < lim and (dep is None or dep >= lim):
+                    t += f", já não está abaixo do teu limite de {e(lim)}"
+            sub.append(t + ("" if not k in fich else ("\n   " if subiu else "") + "; ".join(fich[k])))
+        elif lim is not None and dep is not None and dep < lim and (antes is None or antes >= lim):
             linhas.append(f"✅ {nome}: {e(antes)} → {e(dep)}, abaixo do teu limite de {e(lim)}"); urg = True
-        elif lim is not None and antes is not None and antes < lim and (dep is None or dep >= lim):
-            linhas.append(f"⬆️ {nome}: {e(antes)} → {e(dep)}, deixou de estar abaixo de {e(lim)}")
-        elif antes and dep is not None and dep >= antes * 1.25 and dep - antes >= 0.05:
-            linhas.append(f"⚠️ {nome}: subiu {round((dep / antes - 1) * 100)} % ({e(antes)} → {e(dep)})")
-        elif antes is not None and dep is not None and abs(dep - antes) >= 0.005:
-            linhas.append(f"{'⬇️' if dep < antes else '⬆️'} {nome}: {e(antes)} → {e(dep)}")
+        elif antes is not None and dep is not None and antes - dep >= 0.005:
+            linhas.append(f"⬇️ {nome}: {e(antes)} → {e(dep)}")
+    try:
+        lmax = _lmax(_dados_site())
+    except Exception:
+        lmax = 0.35
+    caro = []
+    if lmax is not None:
+        for r in L_hoje:
+            k = (r[2], r[3], r[4])
+            if k not in al:
+                continue
+            antes, dep = f(r[7]), f(r[8])
+            if dep is not None and dep > lmax + 1e-9 and (antes is None or antes <= lmax + 1e-9):
+                caro.append(f"🔴 {r[2][:32]} ({r[6]}): {e(antes)} → {e(dep)}/kWh")
+    if caro:
+        _ntfy(f"🔴 Acima de {lmax:.2f} €/kWh: {len(caro)} {'favorito' if len(caro) == 1 else 'favoritos'}".replace(".", ",", 1), caro,
+              prioridade=5, tags=("red_circle", "star"))
+    if sub:
+        _ntfy(f"⬆️ Subiu o preço: {len(sub)} {'favorito' if len(sub) == 1 else 'favoritos'}", sub,
+              prioridade=5, tags=("arrow_up", "star"))
+    else:
+        print("  favoritos: nenhuma subida de preco hoje.")
     if linhas:
         _ntfy(f"⭐ Favoritos: {len(linhas)} {'mudança' if len(linhas) == 1 else 'mudanças'} de preço", linhas,
               prioridade=5 if urg else 4, tags=("star",))
+
+LD_PERDAS = {"ford": [15, 10, 9, 6, 8], "kia": [15, 12, 12, 6, 8], "out": [15, 10, 9, 6, 8]}
+CARROS = {"ford": ("Ford Explorer", 77, 18), "kia": ("Kia e-Niro", 64, 17), "out": ("Outro carro", 60, 18)}
+
+
+def resumo_semanal(site):
+    """Domingo: resumo dos ultimos 7 dias por carro (gasto, poupanca fora de casa, comparacao com combustivel)
+    e favoritos que mudaram de preco. Le os carregamentos do site (segredo SYNC_CODE)."""
+    import csv, datetime
+    d = _dados_site()
+    hoje = datetime.date.today()
+    ini = (hoje - datetime.timedelta(days=6)).isoformat()
+    e = lambda v: f"{v:.2f}".replace(".", ",") + " €"
+    sg = lambda v: ("+" if v >= 0 else "−") + e(abs(v))
+    linhas = []
+    if not d:
+        linhas.append("Sem carregamentos: falta o segredo SYNC_CODE ou o ☁️ Guardar no site.")
+    hp, hk = float(d.get("hp") or 0.15), float(d.get("hk") or 7.4)
+    loss = d.get("loss") or {}
+    fuel = d.get("fuel") or {"t": "g", "p": 1.70, "l": 6}
+    cons = d.get("cons") or {}
+    log = [s for s in (d.get("log") or []) if isinstance(s, dict) and s.get("kwh")]
+
+    hpc, hkc = d.get("hpc") or {}, d.get("hkc") or {}
+    hpo = lambda ck: float(hpc.get(ck)) if hpc.get(ck) is not None else hp
+    hko = lambda ck: float(hkc.get(ck)) if hkc.get(ck) is not None else hk
+
+    def lp(ck, dc, pw):
+        l = loss.get(ck) or LD_PERDAS.get(ck) or LD_PERDAS["ford"]
+        return (l[3] if pw <= 50 else l[4]) / 100 if dc else (l[0] if pw <= 3.7 else l[1] if pw <= 11 else l[2]) / 100
+
+    def lch(s, ck):
+        return lp(ck, False, hko(ck)) if s.get("casa") else lp(ck, True, 100) if s.get("dc") else lp(ck, False, 11)
+
+    def consumo(ck):
+        L = sorted([s for s in log if s.get("car") == ck], key=lambda s: s.get("d", ""))
+        ix = [i for i, s in enumerate(L) if s.get("km")]
+        if len(ix) >= 2:
+            km = L[ix[-1]]["km"] - L[ix[0]]["km"]
+            if km >= 50:
+                return sum(L[i]["kwh"] / (1 + lch(L[i], ck)) for i in range(ix[0] + 1, ix[-1] + 1)) / km * 100
+        return cons.get(ck) or CARROS[ck][2]
+
+    sem = [s for s in log if ini <= str(s.get("d", ""))[:10] <= hoje.isoformat()]
+    fn = "gasolina" if fuel.get("t") != "d" else "gasóleo"
+    for ck in sorted({s.get("car") or "?" for s in sem}, key=lambda c: ["kia", "ford", "out"].index(c) if c in CARROS else 9):
+        S_ = [s for s in sem if (s.get("car") or "?") == ck]
+        k = ck if ck in CARROS else "kia"
+        fora = [s for s in S_ if not s.get("casa")]
+        casa = [s for s in S_ if s.get("casa")]
+        pago = sum(s["c"] for s in S_)
+        kwh = sum(s["kwh"] for s in S_)
+        em_casa = sum(s["kwh"] / (1 + lch(s, k)) * (1 + lp(k, False, hko(k))) * hpo(k) for s in fora)
+        km = sum(s["kwh"] / (1 + lch(s, k)) for s in S_) / consumo(k) * 100
+        comb = km * float(fuel.get("l") or 6) / 100 * float(fuel.get("p") or 1.7)
+        nome = CARROS[ck][0] if ck in CARROS else "Sem carro indicado"
+        t = f"🚗 {nome}: {len(S_)} {'carregamento' if len(S_) == 1 else 'carregamentos'}, {kwh:.1f} kWh, pagaste {e(pago)}".replace(".", ",", 1)
+        if fora:
+            t += f"\n   Poupança fora de casa: {sg(em_casa - sum(s['c'] for s in fora))}"
+        sol = sum(s["kwh"] for s in S_ if s.get("solar"))
+        if sol:
+            t += f"\n   ☀️ Solar: {sol:.1f} kWh a 0 €, poupaste {e(sol * hpo(k))}".replace(".", ",", 1)
+        t += f"\n   vs {fn} (~{round(km)} km): {sg(comb - pago)}"
+        linhas.append(t)
+    if d and not sem:
+        linhas.append("Nenhum carregamento registado esta semana.")
+    # favoritos que mudaram de preco na semana
+    fav = {tuple(str(k).split("|", 2)) for k in (d.get("fav") or [])} | set(ler_alertas().keys())
+    fich = os.path.join(os.path.dirname(os.path.abspath(site)), "historico.csv")
+    mud = []
+    if fav and os.path.exists(fich):
+        f = lambda v: float(v.replace(",", ".")) if v else None
+        with open(fich, encoding="utf-8-sig", newline="") as fh:
+            for r in csv.reader(fh, delimiter=";"):
+                if len(r) > 8 and r[1] == "preco" and ini <= r[0] <= hoje.isoformat() and (r[2], r[3], r[4]) in fav:
+                    a, b = f(r[7]), f(r[8])
+                    if a is not None and b is not None and abs(b - a) >= 0.005:
+                        mud.append(f"{'⬆️' if b > a else '⬇️'} {r[2][:30]} ({r[6]}): {e(a)} → {e(b)}")
+    linhas.append("⭐ Favoritos: " + ("sem mudanças de preço esta semana." if not mud else f"{len(mud)} mudanças"))
+    linhas += mud[:15]
+    _ntfy(f"📊 Resumo da semana ({(hoje - datetime.timedelta(days=6)).strftime('%d/%m')} a {hoje.strftime('%d/%m')})", linhas,
+          prioridade=3, tags=("bar_chart",))
+
+
+def resumo_mensal(site, forcar=False):
+    """Ultimo dia do mes: gasto e poupanca por carro, o que correu bem e uma dica. Corre nos dias 28-31 e so envia
+    se amanha for dia 1 (ou se for pedido a mao, forcar=True)."""
+    import datetime
+    hoje = datetime.date.today()
+    if not forcar and (hoje + datetime.timedelta(days=1)).day != 1:
+        print("  resumo do mes: hoje nao e o ultimo dia do mes.")
+        return
+    d = _dados_site() or {}
+    e = lambda v: f"{v:.2f}".replace(".", ",") + " €"
+    sg = lambda v: ("+" if v >= 0 else "−") + e(abs(v))
+    k1 = lambda v: f"{v:.1f}".replace(".", ",")
+    hp, hk = float(d.get("hp") or 0.15), float(d.get("hk") or 7.4)
+    hpc, hkc, loss = d.get("hpc") or {}, d.get("hkc") or {}, d.get("loss") or {}
+    hpo = lambda ck: float(hpc.get(ck)) if hpc.get(ck) is not None else hp
+    hko = lambda ck: float(hkc.get(ck)) if hkc.get(ck) is not None else hk
+    fuel, cons, kmm = d.get("fuel") or {"t": "g", "p": 1.70, "l": 6}, d.get("cons") or {}, d.get("kmm") or {}
+
+    def lp(ck, dc, pw):
+        l = loss.get(ck) or LD_PERDAS.get(ck) or LD_PERDAS["ford"]
+        return (l[3] if pw <= 50 else l[4]) / 100 if dc else (l[0] if pw <= 3.7 else l[1] if pw <= 11 else l[2]) / 100
+
+    lch = lambda s, ck: lp(ck, False, hko(ck)) if s.get("casa") else lp(ck, True, 100) if s.get("dc") else lp(ck, False, 11)
+    em_casa = lambda s, ck: s["kwh"] / (1 + lch(s, ck)) * (1 + lp(ck, False, hko(ck))) * hpo(ck)
+    log = [s for s in (d.get("log") or []) if isinstance(s, dict) and s.get("kwh") and s.get("c") is not None]
+    m = hoje.strftime("%Y-%m")
+    ant = (hoje.replace(day=1) - datetime.timedelta(days=1)).strftime("%Y-%m")
+    mes = [s for s in log if str(s.get("d", ""))[:7] == m]
+    MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+    titulo = f"🗓️ O teu {MESES[hoje.month - 1]}"
+    if not d:
+        _ntfy(titulo, ["Sem carregamentos: falta o segredo SYNC_CODE ou o ☁️ Guardar no site."], prioridade=3, tags=("calendar",))
+        return
+    if not mes:
+        _ntfy(titulo, ["Nenhum carregamento registado este mês. Regista-os no site (⚡ Carreguei aqui) para teres o resumo."], prioridade=3, tags=("calendar",))
+        return
+    fn = "gasolina" if fuel.get("t") != "d" else "gasóleo"
+    linhas, tot, tpou, tcomb, fora_caro, kdc, kall = [], 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+    for ck in sorted({s.get("car") or "?" for s in mes}, key=lambda c: ["kia", "ford", "out"].index(c) if c in CARROS else 9):
+        S_ = [s for s in mes if (s.get("car") or "?") == ck]
+        k = ck if ck in CARROS else "kia"
+        fora = [s for s in S_ if not s.get("casa")]
+        pago, kwh = sum(s["c"] for s in S_), sum(s["kwh"] for s in S_)
+        pf = sum(em_casa(s, k) - s["c"] for s in fora)
+        bat = sum(s["kwh"] / (1 + lch(s, k)) for s in S_)
+        kr = (kmm.get(k) or {}).get(m)
+        km = kr if isinstance(kr, (int, float)) and kr > 0 else bat / float(cons.get(k) or CARROS[k][2]) * 100
+        comb = km * float(fuel.get("l") or 6) / 100 * float(fuel.get("p") or 1.7)
+        tot += pago; tpou += pf; tcomb += comb
+        fora_caro += sum(max(0, s["c"] - em_casa(s, k)) for s in fora)
+        kdc += sum(s["kwh"] for s in fora if s.get("dc")); kall += kwh
+        nome = CARROS[ck][0] if ck in CARROS else "Sem carro indicado"
+        t = f"🚗 {nome}: {e(pago)} em {len(S_)} {'carregamento' if len(S_) == 1 else 'carregamentos'} ({k1(kwh)} kWh, {'' if kr else '~'}{round(km)} km"
+        t += f", {e(pago / km * 100)}/100 km)" if km > 0 else ")"
+        if fora:
+            t += f"\n   Poupança fora de casa: {sg(pf)}"
+        sol = sum(s["kwh"] for s in S_ if s.get("solar"))
+        if sol:
+            t += f"\n   ☀️ Solar: {k1(sol)} kWh a 0 €, poupaste {e(sol * hpo(k))}"
+        t += f"\n   vs {fn}: {sg(comb - pago)}"
+        linhas.append(t)
+    pa = sum(s["c"] for s in log if str(s.get("d", ""))[:7] == ant)
+    t = f"💶 Total do mês: {e(tot)} · vs {fn}: {sg(tcomb - tot)}"
+    if pa:
+        t += f" · mês anterior {e(pa)} ({'+' if tot >= pa else '−'}{round(abs(tot / pa - 1) * 100)} %)"
+    linhas.append(t)
+    # o que correu bem
+    fora = [s for s in mes if not s.get("casa") and s["kwh"] >= 3]
+    bom = []
+    if fora:
+        b = min(fora, key=lambda s: s["c"] / s["kwh"])
+        bom.append(f"🏆 Mais barato fora: {str(b.get('n') or 'posto')[:30]} a {e(b['c'] / b['kwh']).replace(' €', ' €/kWh')} ({str(b['d'])[8:10]}/{str(b['d'])[5:7]})")
+        g = max(fora, key=lambda s: em_casa(s, s.get("car") if s.get("car") in CARROS else "kia") - s["c"])
+        gv = em_casa(g, g.get("car") if g.get("car") in CARROS else "kia") - g["c"]
+        if gv > 0.5:
+            bom.append(f"👍 Melhor carregamento: {str(g.get('n') or 'posto')[:30]}, poupaste {e(gv)} face a casa")
+    sol = sum(s["kwh"] for s in mes if s.get("solar"))
+    if sol:
+        bom.append(f"☀️ {k1(sol)} kWh do sol, de graça")
+    if bom:
+        linhas.append("✅ Correu bem:\n   " + "\n   ".join(bom))
+    # uma dica simples
+    if fora_caro >= 2:
+        dica = f"Pagaste {e(fora_caro)} a mais em postos mais caros do que casa. Quando der, carrega em casa ou usa ⚡ \"Onde carregar hoje\"."
+    elif kall and kdc / kall > 0.4:
+        dica = f"{round(kdc / kall * 100)} % da energia foi em DC rápido. Em viagem, para aos 80 %: acima disso o carregamento fica lento e caro."
+    elif not any((kmm.get(ck) or {}).get(m) for ck in ("kia", "ford")):
+        dica = "Escreve os km de cada carro neste mês (📒 Carregamentos): o consumo e o custo por km ficam certos."
+    else:
+        dica = "Bom mês! Confirma os favoritos e o limite de preço em ⭐ Alertas para não perderes descidas."
+    linhas.append("💡 " + dica)
+    _ntfy(titulo, linhas, prioridade=3, tags=("calendar", "bar_chart"))
+
+
+def avisar_perto(L, site):
+    """Postos novos ou que baixaram hoje para menos do limite, perto do local guardado no site (S.nb)."""
+    import math
+    nb = (_dados_site() or {}).get("nb") or {}
+    if not nb.get("on") or nb.get("lat") is None or not site or not os.path.exists(site):
+        return
+    lim, raio = float(nb.get("l") or 0.15), float(nb.get("r") or 20)
+    pos = {(x[0], x[1], x[2]): x for x in _pts(site)}
+    f = lambda v: float(v.replace(",", ".")) if v else None
+    def hav(a, b, c, d):
+        t = math.pi / 180
+        x, y = math.sin((c - a) * t / 2), math.sin((d - b) * t / 2)
+        return 12742 * math.asin(math.sqrt(x * x + math.cos(a * t) * math.cos(c * t) * y * y))
+    linhas, vistos = [], set()
+    for r in L:
+        if len(r) < 9 or r[1] not in ("novo", "preco"):
+            continue
+        k = (r[2], r[3], r[4]); antes, dep = f(r[7]), f(r[8])
+        if k in vistos or k not in pos or dep is None or dep >= lim or (antes is not None and antes <= dep):
+            continue
+        x = pos[k]; d = hav(nb["lat"], nb["lon"], x[12], x[13])
+        if d <= raio:
+            vistos.add(k)
+            e = lambda v: f"{v:.2f}".replace(".", ",") + " €"
+            linhas.append(f"💚 {r[2][:32]} ({r[6]}), a {d:.0f} km: " + (f"{e(antes)} → {e(dep)}" if antes is not None else f"novo, {e(dep)}") + "/kWh")
+    if linhas:
+        _ntfy(f"💚 Preço baixo perto de ti: {len(linhas)} {'posto' if len(linhas) == 1 else 'postos'}", linhas, prioridade=4, tags=("green_heart",))
+    else:
+        print("  perto: nenhum posto novo abaixo do limite perto do local guardado.")
+
+
+CARRO_PY = {"kia": {"n": "Kia e-Niro", "kwh": 64, "ac": 7.2, "dc": 77, "pl": ("T2", "CCS")},
+            "ford": {"n": "Ford Explorer", "kwh": 77, "ac": 11, "dc": 135, "pl": ("T2", "CCS")},
+            "out": {"n": "Outro carro", "kwh": 60, "ac": 11, "dc": 100, "pl": None}}
+
+
+def avisar_barato(site):
+    """Todos os dias: o posto mais barato perto do local guardado no site (S.nb), com o custo para o carro.
+    Usa sempre o mesmo sequence_id, por isso a notificacao de ontem e substituida pela de hoje."""
+    import math
+    d = _dados_site() or {}
+    nb, dia = d.get("nb") or {}, d.get("dia") or {}
+    if not dia.get("on") or nb.get("lat") is None or not site or not os.path.exists(site):
+        return
+    raio = float(dia.get("r") or 15)
+    ck = d.get("car") if d.get("car") in CARRO_PY else "kia"
+    V = CARRO_PY[ck]
+    sa, sb = float(d.get("sa") or 20), float(d.get("sb") or 80)
+    sb = max(sa + 1, min(100, sb))
+    loss = (d.get("loss") or {}).get(ck) or [15, 12, 12, 6, 8]
+    def hav(a, b, c, e):
+        t = math.pi / 180
+        x, y = math.sin((c - a) * t / 2), math.sin((e - b) * t / 2)
+        return 12742 * math.asin(math.sqrt(x * x + math.cos(a * t) * math.cos(c * t) * y * y))
+    e2 = lambda v, n=2: f"{v:.{n}f}".replace(".", ",") + " €"
+    res = []
+    for x in _pts(site):
+        if x[7] is None or not x[14] or (len(x) > 16 and x[16] == "O"):
+            continue
+        dist = hav(nb["lat"], nb["lon"], x[12], x[13])
+        if dist > raio:
+            continue
+        cs = x[17] if len(x) > 17 and isinstance(x[17], list) and x[17] else [["DC" if (x[5] or 0) > 22 else "AC", x[5] or 0, x[7], x[9] or 0, x[10] or 0, 1]]
+        best = None
+        for c in cs:
+            f, kw, p, fee, mn = c[0], float(c[1] or 0), c[2], float(c[3] or 0), float(c[4] or 0)
+            if p is None:
+                continue
+            dc = f in ("CCS", "CHAdeMO", "DC") or (f not in ("T2", "AC") and kw > 22)
+            if V["pl"] and f not in ("AC", "DC") and f not in V["pl"]:
+                continue
+            pw = max(1.0, min(kw or (50 if dc else 11), V["dc"] * 0.7 if dc else V["ac"]))
+            l = (loss[3] if pw <= 50 else loss[4]) / 100 if dc else (loss[1] if pw <= 11 else loss[2]) / 100
+            kwh = V["kwh"] * (sb - sa) / 100 * (1 + l)
+            h = kwh / pw
+            tot = kwh * p + fee + mn * h * 60
+            if best is None or tot < best[0]:
+                best = (tot, f, kw, p, fee, mn, h)
+        if best:
+            res.append((best[0], dist, x, best))
+    if not res:
+        print("  barato: nenhum posto com preco no raio escolhido.")
+        return
+    res.sort(key=lambda r: (r[0], r[1]))
+    linhas = []
+    for k, (tot, dist, x, b) in enumerate(res[:3]):
+        _, f, kw, p, fee, mn, h = b
+        extra = (f" + ativação {e2(fee)}" if fee else "") + (f" + {e2(mn, 3)}/min" if mn else "")
+        linhas.append(f"{k + 1}. {x[0][:30]} ({x[3]}, {dist:.0f} km): {f} {kw:g} kW, {e2(p, 3)}/kWh{extra} → ≈ {e2(tot)}, ~{round(h * 60)} min")
+    t0 = res[0][2]
+    _ntfy(f"💶 Mais barato perto de ti hoje: {e2(res[0][0])} ({V['n']}, {sa:g}→{sb:g} %)", linhas, prioridade=3,
+          tags=("moneybag",), clique=f"{SITE_URL}#p={t0[12]:.5f},{t0[13]:.5f}", seq="barato-do-dia")
+
+
+DATAS_NOME = {"seg": "Seguro", "iuc": "IUC", "ipo": "Inspeção"}
+
+
+def avisar_datas():
+    """Seguro, IUC e inspecao de cada carro (guardados no site): aviso a 30, 7, 1 e 0 dias."""
+    import datetime
+    d = _dados_site() or {}
+    dt = d.get("dt") or {}
+    hoje = datetime.date.today()
+    linhas = []
+    for ck, nome in (("kia", "Kia e-Niro"), ("ford", "Ford Explorer"), ("out", "Outro carro")):
+        for k, n in DATAS_NOME.items():
+            x = (dt.get(ck) or {}).get(k) or {}
+            try:
+                dia = datetime.date.fromisoformat(str(x.get("d") or ""))
+            except ValueError:
+                continue
+            falta = (dia - hoje).days
+            if falta in (30, 7, 1, 0):
+                custo = x.get("c")
+                quando = "hoje" if falta == 0 else "amanhã" if falta == 1 else f"daqui a {falta} dias"
+                linhas.append(f"📅 {nome}: {n} {quando} ({dia.strftime('%d/%m/%Y')})" + (f", {custo:.2f} €".replace(".", ",") if isinstance(custo, (int, float)) else ""))
+    if linhas:
+        _ntfy("📅 Datas dos carros", linhas, prioridade=4, tags=("calendar",))
+    else:
+        print("  datas: nada a avisar hoje.")
+
+
+MANUT_N = {"pr": ("Ver a pressão dos pneus", 30), "rev": ("Revisão", 365)}
+
+
+def _lmax(d):
+    x = (d or {}).get("lmax") or {}
+    if x.get("on") is False:
+        return None
+    try:
+        return float(x.get("v", 0.35))
+    except (TypeError, ValueError):
+        return 0.35
+
+
+def avisar_manut():
+    """Pneus e manutencao de cada carro (guardados no site): pressao, rotacao e revisao (por data ou km)."""
+    import datetime
+    d = _dados_site() or {}
+    mt = d.get("mt") or {}
+    hoje = datetime.date.today()
+    linhas = []
+    for ck, nome in (("kia", "Kia e-Niro"), ("ford", "Ford Explorer"), ("out", "Outro carro")):
+        m = mt.get(ck) or {}
+        odo = m.get("odo") if isinstance(m.get("odo"), (int, float)) else None
+        def dia(x):
+            try:
+                return datetime.date.fromisoformat(str(x or "")[:10])
+            except ValueError:
+                return None
+        pr = m.get("pr") or {}
+        d0 = dia(pr.get("d"))
+        if d0:
+            n = int(pr.get("n") or 30)
+            falta = n - (hoje - d0).days
+            if falta == 0 or (falta < 0 and -falta % 7 == 0):
+                linhas.append(f"🛞 {nome}: ver a pressão dos pneus" + (f" (última há {(hoje - d0).days} dias)"))
+        rv = m.get("rev") or {}
+        d0 = dia(rv.get("d"))
+        if d0:
+            try:
+                due = d0.replace(year=d0.year + max(1, round((rv.get("nd") or 365) / 365)))
+            except ValueError:
+                due = d0 + datetime.timedelta(days=int(rv.get("nd") or 365))
+            falta = (due - hoje).days
+            if falta in (30, 7, 0):
+                linhas.append(f"🔧 {nome}: revisão " + ("hoje" if falta == 0 else f"daqui a {falta} dias") + f" ({due.strftime('%d/%m/%Y')})")
+        if odo is not None and hoje.weekday() == 0:  # km: lembrete as segundas, quando faltam 1000 km ou menos
+            for k, t, dn in (("rev", "revisão", 30000), ("rot", "rodar os pneus", 10000)):
+                x = m.get(k) or {}
+                if isinstance(x.get("km"), (int, float)):
+                    falta = x["km"] + (x.get("nkm") or dn) - odo
+                    if falta <= 1000:
+                        linhas.append(f"🔧 {nome}: {t} " + (f"daqui a {round(falta)} km" if falta > 0 else f"passou há {round(-falta)} km"))
+    if linhas:
+        _ntfy("🔧 Manutenção dos carros", linhas, prioridade=4, tags=("wrench",))
+    else:
+        print("  manutencao: nada a avisar hoje.")
 
 
 def avisar_estado(P, antes):
@@ -1444,9 +2586,13 @@ def avisar_estado(P, antes):
     linhas = []
     for x, est0 in zip(P, antes):
         a = al.get((x[0], x[1], x[2]))
-        if not a or not a["avariado"]:
+        if not a:
             continue
         est = x[16] if len(x) > 16 else None
+        if a.get("livre") and est0 == "C" and est == "A":
+            linhas.append(f"🟢 {x[0][:32]} ({x[3]}): ficou livre")
+        if not a["avariado"]:
+            continue
         if est == "O" and est0 != "O":
             linhas.append(f"⚠️ {x[0][:32]} ({x[3]}): fora de serviço")
         elif est0 == "O" and est in ("A", "C"):
@@ -1459,7 +2605,7 @@ def avisar_estado(P, antes):
 
 
 PWA_MANIFEST = {
-    "name": "Carregadores Electroverse", "short_name": "Carregadores", "lang": "pt-PT",
+    "name": "Poupar como um Xixaro", "short_name": "Xixaro", "lang": "pt-PT",
     "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1f6feb",
     "description": "Preços, estado e rotas dos carregadores da Electroverse",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
@@ -1567,6 +2713,22 @@ def avisar(site):
     dia = time.strftime("%Y-%m-%d")
     L = [r for r in L if r[0] == dia]
     try:
+        avisar_barato(site)
+    except Exception as e:
+        print(f"Aviso do mais barato do dia nao enviado: {e}")
+    try:
+        avisar_manut()
+    except Exception as e:
+        print(f"Aviso da manutencao nao enviado: {e}")
+    try:
+        avisar_datas()
+    except Exception as e:
+        print(f"Aviso das datas nao enviado: {e}")
+    try:
+        avisar_perto(L, site)
+    except Exception as e:
+        print(f"Aviso de preco baixo perto nao enviado: {e}")
+    try:
         avisar_favoritos(L, site)
     except Exception as e:
         print(f"Aviso dos favoritos nao enviado: {e}")
@@ -1626,9 +2788,20 @@ def main():
     ap.add_argument("--so-estado", action="store_true",
                     help="nao recolhe precos: so atualiza o estado (livre/fora de servico) dos postos do site (minutos)")
     ap.add_argument("--publicar", action="store_true", help="no fim publica no Cloudflare Pages (wrangler)")
+    ap.add_argument("--semanal", action="store_true",
+                    help="so envia para o telemovel o resumo da semana (carregamentos por carro e favoritos)")
+    ap.add_argument("--mensal", action="store_true",
+                    help="resumo do mes no telemovel (so no ultimo dia do mes, salvo --forcar)")
+    ap.add_argument("--forcar", action="store_true", help="com --mensal: envia mesmo que nao seja o ultimo dia")
     ap.add_argument("--avisar", action="store_true",
                     help="so envia para o telemovel (ntfy, variavel NTFY_TOPIC) o resumo das mudancas de hoje do historico.csv")
     a = ap.parse_args()
+    if a.semanal:
+        resumo_semanal(a.site)
+        return
+    if a.mensal:
+        resumo_mensal(a.site, a.forcar)
+        return
     if a.avisar:
         avisar(a.site)
         return

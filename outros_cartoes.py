@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""Compara o preco da Electroverse com o de outros cartoes, posto a posto.
+
+Fontes (lidas uma vez por dia):
+  - tarifas de cada cartao: tabela da Plan2Charge (tarifarios CEME de OCarroEletrico.com);
+  - tarifa do operador em cada posto: MOBI.E (data.mobie.pt).
+As opcoes Electroverse da Plan2Charge ficam sempre de fora.
+
+Grava outros.json e outros.js ao lado do index.html e acrescenta o outros.js a pagina.
+Nao altera mais nada. Se uma fonte falhar, fica tudo como estava.
+
+Uso: python outros_cartoes.py --site cf/site/index.html
+"""
+import argparse, hashlib, json, math, os, re, sys, time, urllib.request
+import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
+
+P2C = "https://energy.plan2charge.app/"
+MOBIE = "https://data.mobie.pt/data/"
+FORA = re.compile(r"electroverse|octopus", re.I)   # nunca entram na comparacao
+# marcas de carros: so para quem tem esse carro ou contrato
+MARCA = re.compile(r"porsche|audi|bmw|mini|mercedes|elli|hyundai", re.I)
+RESERVADO = re.compile(r"frota|fleet|business|colaborador|associad|s[oó]cio acp|clientes?\b", re.I)
+ABERTO = re.compile(r"n[aã]o (s[oó]cio|clientes?)|cliente ceme", re.I)
+
+
+def baixar(url, tenta=3):
+    for k in range(tenta):
+        try:
+            q = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
+            with urllib.request.urlopen(q, timeout=90) as r:
+                return r.read(64 * 1024 * 1024)
+        except Exception as e:
+            erro = e
+            time.sleep(5 * (k + 1))
+    raise RuntimeError(f"{url}: {erro}")
+
+
+def euros(t):
+    m = re.search(r"-?\d+(?:[.,]\d+)?", t or "")
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+def ler_ceme(xml):
+    """Tarifas CEME, sem IVA: energia (com acesso as redes), IEC e ativacao. Junta BT e MT do mesmo cartao."""
+    grupos = {}
+    for e in ET.fromstring(xml).iter("Entry"):
+        g = lambda k: (e.findtext(k) or "").strip()
+        nome, plano, ciclo = g("CEME"), g("Tarifario"), g("Ciclo")
+        if not nome or FORA.search(nome + " " + plano):
+            continue
+        ch, va, at, iec = (euros(g(k)) for k in ("Cheias", "Vazio", "TarifadeActivacao", "IEC"))
+        if ch is None or va is None or not 0 < ch < 2 or not 0 < va < 2:
+            continue
+        x = grupos.setdefault((nome, plano, ciclo), {"n": nome, "p": plano, "c": {"Diário": "d", "Semanal": "s"}.get(ciclo, ""),
+            "at": at or 0, "iec": iec or 0, "idx": int(g("Tipo") == "Indexado"), "bundle": g("Bundle").upper() == "TRUE", "e": {}})
+        for nv in (g("NiveldeTensao") or "BT").split("/"):   # tarifa repetida: fica a mais cara
+            x["e"][nv] = max(x["e"].get(nv, [0, 0]), [ch, va])
+        x["at"] = max(x["at"], at or 0)
+    out = []
+    varios = Counter((n, p) for n, p, _ in grupos)
+    for (n, p, ciclo), x in grupos.items():
+        e = x["e"]
+        # A MOBI.E ja nao publica o nivel de tensao do posto: usa-se o preco mais alto dos dois (nunca promete poupanca a mais)
+        x["e"] = max(e.values())
+        if varios[(n, p)] > 1 and ciclo:
+            x["p"] = f"{p} (ciclo {ciclo.lower()})"
+        x["ac"] = int("(AC)" in p)
+        t = f"{n} {p}"
+        x["r"] = int(x.pop("bundle") or bool(MARCA.search(t)) or bool(RESERVADO.search(t) and not ABERTO.search(t)))
+        out.append(x)
+    return out
+
+
+def ler_fixos(txt):
+    """Cartoes de preco fixo (roaming), com IVA, no formato OCPI."""
+    out = []
+    for x in json.loads(txt):
+        nome, plano = str(x.get("ceme") or "").strip(), str(x.get("tarifario") or "").strip()
+        if x.get("country") != "PT" or not nome or FORA.search(nome + " " + plano):
+            continue
+        comps, ok = [], True
+        for el in x.get("ocpi") or []:
+            r = el.get("restrictions") or {}
+            if set(r) - {"party_id", "power_type", "min_power", "max_power", "min_duration", "max_duration", "start_time", "end_time"}:
+                ok = False   # restricao desconhecida: melhor nao mostrar do que mostrar errado
+            for c in el.get("price_components") or []:
+                if c.get("type") not in ("FLAT", "ENERGY", "TIME"):
+                    ok = False
+                    continue
+                d = {"t": c["type"][0], "v": float(c["price"])}
+                if r.get("party_id"): d["op"] = str(r["party_id"]).split("-")
+                elif nome == "Atlante": d["op"] = ["ATL"]
+                elif nome == "EDP Charge": d["op"] = ["EDP"]
+                if r.get("power_type"): d["pt"] = r["power_type"][:2]
+                for a, b in (("min_power", "k0"), ("max_power", "k1"), ("min_duration", "d0"), ("max_duration", "d1")):
+                    if r.get(a) is not None: d[b] = float(r[a])
+                if r.get("start_time") and r.get("end_time"): d["h"] = [r["start_time"], r["end_time"]]
+                comps.append(d)
+        if not ok or not any(c["t"] == "E" for c in comps):
+            continue
+        en = [c for c in comps if c["t"] == "E"]
+        geral = any("op" not in c for c in en)
+        sub, t = euros(str(x.get("subscricao") or "")) or 0, f"{nome} {plano}"
+        out.append({"n": nome, "p": plano, "f": comps, "sub": sub,
+                    "q": int(geral and nome != "GoldEnergy"),  # sem lista de operadores: confirmar se o posto aceita
+                    "r": int(bool(sub or (geral and nome != "GoldEnergy") or MARCA.search(t) or (RESERVADO.search(t) and not ABERTO.search(t))))})
+    # quem tem preco fixo em DC usa a tarifa CEME so em AC
+    return out
+
+
+def cartoes():
+    c = ler_ceme(baixar(P2C + "ceme.php"))
+    try:
+        c += ler_ceme(baixar(P2C + "missing_ceme.php"))
+    except Exception as e:
+        print(f"  aviso: tarifas complementares nao lidas ({e})")
+    f = ler_fixos(baixar(P2C + "flat_ceme.php").decode("utf-8", "replace"))
+    if len(c) < 30 or len(f) < 5:
+        raise RuntimeError(f"tabela da Plan2Charge com formato inesperado ({len(c)} CEME, {len(f)} fixos)")
+    dc = {x["n"] for x in f if any(k["t"] == "E" and k.get("pt") == "DC" for k in x["f"])}
+    for x in c:
+        if x["n"] in dc: x["ac"] = 1
+    vistos, out = {}, []
+    for x in c + f:
+        k = x["n"] + "|" + x["p"]
+        if k in vistos:   # duas versoes da mesma tarifa: fica a mais cara
+            if "e" in x and "e" in vistos[k] and x["e"] > vistos[k]["e"]:
+                vistos[k].update(x)
+            continue
+        vistos[k] = x
+        out.append(x)
+    assert not any(FORA.search(x["n"] + x["p"]) for x in out)
+    return out
+
+
+def metros(a, b, c, d):
+    return math.hypot((a - c) * 111200, (b - d) * 111200 * math.cos(math.radians(a)))
+
+
+def ler_pts(html):
+    i = html.find("const PTS=")
+    if i < 0:
+        raise SystemExit("Nao encontrei a lista de postos na pagina.")
+    return json.JSONDecoder().raw_decode(html[i + len("const PTS="):])[0]
+
+
+def chave(p):
+    return f"{p[0]}|{p[12]:.5f}|{p[13]:.5f}"
+
+
+FICHA = {"Mennekes": "T2", "CCS": "CCS", "CHAdeMO": "CHAdeMO"}
+
+
+def cruzar(P, S, T):
+    """Para cada posto do site: operador, rede e tarifas do operador por ficha."""
+    cod = re.compile(r"[A-Z]{3}-\d{5}")
+    por, grelha = {}, defaultdict(list)
+    for s in S:
+        if s.get("lat") is None or s.get("lng") is None:
+            continue
+        por.setdefault(s["code"], s); por.setdefault(s["name"], s)
+        grelha[(round(s["lat"] * 500), round(s["lng"] * 500))].append(s)
+
+    def perto(p, r):
+        a, b, o = round(p[12] * 500), round(p[13] * 500), []
+        for i in (-1, 0, 1):
+            for j in (-1, 0, 1):
+                for s in grelha.get((a + i, b + j), ()):
+                    d = metros(p[12], p[13], s["lat"], s["lng"])
+                    if d <= r: o.append((d, s))
+        return sorted(o, key=lambda x: x[0])
+
+    # aprende que nome na Electroverse corresponde a que operador na MOBI.E
+    par, viz = defaultdict(Counter), []
+    for p in P:
+        m = cod.search(str(p[0])); s = por.get(m.group(0)) if m else None
+        if s and metros(p[12], p[13], s["lat"], s["lng"]) > 300: s = None
+        v = perto(p, 75); viz.append((s, v))
+        if s: par[p[4]][s["partyId"]] += 1
+        elif v and v[0][0] < 5: par[p[4]][v[0][1]["partyId"]] += 1
+    certo = {o: {k for k, n in c.items() if n >= 3 and n >= .02 * sum(c.values()) or n >= .3 * sum(c.values())} for o, c in par.items()}
+
+    sets, idx, out, cont = [], {}, {}, Counter()
+    def conj(comps):
+        k = json.dumps(comps)
+        if k not in idx: idx[k] = len(sets); sets.append(comps)
+        return idx[k]
+    for p, (s, v) in zip(P, viz):
+        if s:
+            L = [s]; cont["codigo"] += 1
+        else:
+            L = [x for d, x in v if d <= 25 and x["partyId"] in certo.get(p[4], ())] or \
+                [x for d, x in v if x["partyId"] in certo.get(p[4], ())][:1]
+            if not L:
+                cont["sem par"] += 1; continue
+            L = [x for x in L if x["partyId"] == L[0]["partyId"]]
+            cont["coordenadas"] += 1
+        f = defaultdict(set)
+        for x in L:
+            t = T["stations"].get(x["code"]) or T["stations"].get(x["name"]) or {}
+            for k in x.get("sockets") or []:
+                tipo = FICHA.get(k.get("connector")); n = re.search(r"(\d+)$", str(k.get("evse") or ""))
+                if not tipo or not n: continue
+                si = next((v_ for k_, v_ in t.items() if k_.isdigit() and int(k_) == int(n.group(1))), None)
+                if si is None or not 0 <= si < len(T["sets"]): continue
+                comps = [[c["plan"][0], {"charge": "c", "kWh": "k", "min": "m"}[c["unit"]], c["price"], c.get("after") or 0, c.get("until")]
+                         for c in T["sets"][si] if c.get("unit") in ("charge", "kWh", "min") and c.get("plan") in ("regular", "adhoc")]
+                if comps: f[tipo].add(conj(comps))
+        cont["com tarifa" if f else "so operador"] += 1
+        reg = 1 if p[12] < 34 else 2 if p[13] < -20 else 0   # Madeira, Acores, continente
+        out[chave(p)] = [L[0]["partyId"], int(any(x.get("mobieNetwork") for x in L)), reg, {k: sorted(v_) for k, v_ in f.items()}]
+    return sets, out, cont
+
+
+JS = r"""/* Outros cartoes: compara a Electroverse com outros cartoes em cada posto. Gerado por outros_cartoes.py. */
+(()=>{
+const X=window.EVX;if(!X||!X.obd||!X.pop||!X.opOk)return;
+const {S,sv,XV,curva}=X.obd,$=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const IVA=[1.23,1.22,1.16],MIN=0.05; // continente, Madeira, Açores; diferença mínima para contar
+let D=null,R=new Map(),CC=new Map(),CT='';
+const chave=r=>r[0]+'|'+(+r[12]).toFixed(5)+'|'+(+r[13]).toFixed(5);
+const id=c=>c.n+'|'+c.p,AH={n:'Sem cartão',p:'pagamento no posto',ah:1,r:0};
+const todos=()=>[AH,...D.cartoes];
+const usa=c=>Array.isArray(S.oc)?S.oc.includes(id(c)):!c.r;
+
+// ---- mesma simulação da app: carro, perdas e conector
+const carro=()=>XV[S.car]?S.car:(XV[($('rcar')||{}).value]?$('rcar').value:'ford');
+const subs=()=>{try{return JSON.parse(localStorage.getItem('ev-f2')||'{}').sub||{}}catch(e){return {}}};
+const desc=(r,s)=>r[4]==='Powerdot'&&s.pd?.25:r[4]==='IONITY'&&s.io?.4:0;
+function fichas(r,s){const d=1-desc(r,s),p0=r[7]==null?null:r[7]*d,px=r[8]!=null?r[8]*d:p0;
+  if(Array.isArray(r[17])&&r[17].length)return r[17].map(c=>({f:c[0]||'?',kw:+c[1]||0,p:c[2]==null?null:c[2]*d,fee:+c[3]||0,mn:+c[4]||0}));
+  const pc=[...new Set(String(r[6]||'').split(';').map(Number).filter(v=>v>0))].sort((a,b)=>b-a),mx=+r[5]||0,L=[],k=(kw,p)=>({f:kw>22?'DC':'AC',kw,p,fee:+r[9]||0,mn:+r[10]||0});
+  pc.forEach(kw=>L.push(k(kw,p0)));
+  if(mx&&!pc.includes(mx))L.unshift(k(mx,pc.length?px:p0));
+  if(!L.length)L.push(k(0,p0));
+  if(mx>22&&!L.some(c=>c.f==='AC'))L.push(k(22,px));
+  return L}
+const eDC=c=>['CCS','CHAdeMO','CCS1','DC'].includes(c.f)||(c.f!=='T2'&&c.f!=='AC'&&c.kw>22);
+const serve=(c,V)=>!V.pl||c.f==='AC'||c.f==='DC'||V.pl.includes(c.f);
+function carga(ck,dc,kw){const V=XV[ck],l=S.loss[ck],a=Math.max(0,Math.min(99,S.sa)),b=Math.max(a+1,Math.min(100,S.sb));let h=0,E=0;
+  for(let s=a;s<b;s++){const q=Math.min(1,b-s),e=V.kwh*q/100,pw=Math.max(1,Math.min(dc?curva(V.dc,s+q/2):V.ac,kw||(dc?50:11))),
+    i=e*(1+(dc?(pw<=50?l[3]:l[4]):(pw<=3.7?l[0]:pw<=11?l[1]:l[2]))/100);h+=i/pw;E+=i}return {E,h}}
+const CG=new Map();
+const cargaC=(dc,kw)=>{const k=dc+'|'+kw;let v=CG.get(k);if(!v)CG.set(k,v=carga(carro(),dc,kw));return v};
+
+// ---- horas de vazio (hora de Portugal continental)
+const lx=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const verao=d=>{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Lisbon',timeZoneName:'longOffset'}).formatToParts(d).find(x=>x.type==='timeZoneName').value;return /\+01/.test(p)};
+function vazio(c,dia,m,ver){ // m = minutos desde a meia-noite
+  if(c==='d')return m<480||m>=1320;
+  if(c!=='s')return false;
+  if(dia==='Sun')return true;
+  if(dia==='Sat')return ver?m<540||(m>=840&&m<1200)||m>=1320:m<570||(m>=780&&m<1110)||m>=1320;
+  return m<420}
+const FV=new Map();
+function fracVazio(c,h){if(!c)return 0;const n=Math.max(1,Math.min(288,Math.ceil(h*12))),t0=Math.floor(Date.now()/3e5),k=c+n+'|'+t0;if(FV.has(k))return FV.get(k);
+  let v=0;const ver=verao(new Date());for(let i=0;i<n;i++){const p={};lx.formatToParts(new Date(t0*3e5+(i+.5)*h*36e5/n)).forEach(x=>p[x.type]=x.value);if(vazio(c,p.weekday,+p.hour*60+ +p.minute,ver))v++}
+  FV.set(k,v/n);return v/n}
+
+// ---- custo com cada cartão
+const parte=(a,b,m)=>Math.max(0,Math.min(m,b==null?Infinity:b)-a); // minutos do escalão que a carga apanha
+function operador(comps,pl,E,m){let t=0,ha=false,en=false;for(const [p,u,v,a,b] of comps){if(p!==pl)continue;ha=true;
+  if(u==='c')t+=v;else if(u==='m')t+=v*parte(a,b,m);else{en=true;t+=v*E*parte(a,b,m)/m}}return ha?{t,en}:null}
+function hora(h,ini,dur){ // fração do tempo [ini, ini+dur] (min) dentro do horário
+  if(!h)return 1;const q=s=>+s.slice(0,2)*60+ +s.slice(3,5),a=q(h[0]),b=q(h[1]),p={};lx.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+  const t0=+p.hour*60+ +p.minute+ini;let n=0;for(let i=0;i<20;i++){const t=(t0+(i+.5)*dur/20)%1440;if(a<=b?t>=a&&t<=b:t>=a||t<=b)n++}return n/20}
+function fixo(c,op,dc,kw,E,m){const L=c.f.filter(k=>(!k.op||k.op.includes(op))&&(!k.pt||k.pt===(dc?'DC':'AC'))&&(k.k0==null||kw>=k.k0)&&(k.k1==null||kw<=k.k1));
+  const so=t=>{const a=L.filter(k=>k.t===t),b=a.filter(k=>k.op);return b.length?b:a};
+  const en=so('E');if(!en.length)return null;let t=en[0].v*E;const f=so('F');if(f.length)t+=f[0].v;
+  so('T').forEach(k=>{const a=(k.d0||0)/60,d=parte(a,k.d1!=null?k.d1/60:null,m);if(d>0)t+=k.v*d*hora(k.h,a,d)});return t}
+function precos(r,c){ // [{c,t}] por ordem de preço, para a ficha c
+  const x=R.get(chave(r));if(!x)return [];const [op,rede,reg,fs]=x,dc=eDC(c),{E,h}=cargaC(dc,c.kw),m=h*60,iv=IVA[reg];
+  const nomes=c.f==='DC'?['CCS','CHAdeMO']:c.f==='AC'?['T2']:[c.f==='CCS1'?'CCS':c.f],tf=nomes.map(n=>fs[n]).find(v=>v&&v.length)||[];
+  // várias tomadas do mesmo tipo com tarifas diferentes: conta a mais cara
+  const pior=pl=>{let w=null;for(const i of tf){const o=operador(D.sets[i],pl,E,m);if(!o)return null;if(w==null||o.t>w)w=o.t}return w};
+  const reg_=pior('r'),ah=pior('a'),out=[];
+  for(const k of todos()){if(!usa(k))continue;let t=null;
+    if(k.ah)t=ah==null?null:ah*iv;
+    else if(k.f)t=k.n==='GoldEnergy'&&!rede?null:fixo(k,op,dc,c.kw,E,m);
+    else if(rede&&reg_!=null&&!(k.ac&&dc)){const v=fracVazio(k.c,h);t=(reg_+E*(k.e[0]*(1-v)+k.e[1]*v+k.iec)+k.at)*iv}
+    if(t!=null&&isFinite(t))out.push({c:k,t})}
+  return out.sort((a,b)=>a.t-b.t)}
+const ev=(r,c)=>{if(c.p==null||r[14]===0)return null;const {E,h}=cargaC(eDC(c),c.kw);return E*c.p+c.fee+c.mn*h*60};
+function melhorFicha(r,s){const V=XV[carro()];let b=null,j0=-1;fichas(r,s).forEach((c,j)=>{if(!serve(c,V))return;const t=ev(r,c),h=cargaC(eDC(c),c.kw).h;if(t!=null&&(!b||t<b.t-1e-9||(Math.abs(t-b.t)<1e-9&&h<b.h))){b={c,t,h};j0=j}
+  });if(!b){const L=fichas(r,s),j=L.findIndex(c=>serve(c,V));if(j>=0){b={c:L[j],t:null};j0=j}}return b?{...b,j:j0}:null}
+const assina=()=>[carro(),S.sa,S.sb,JSON.stringify(S.loss),JSON.stringify(S.oc||0),JSON.stringify(subs()),Math.floor(Date.now()/3e5)].join('|');
+function ganho(r){const a=assina();if(a!==CT){CT=a;CC=new Map();CG.clear();FV.clear()}
+  if(CC.has(r))return CC.get(r);const b=melhorFicha(r,subs());let g=null;if(b&&b.t!=null){const p=precos(r,b.c)[0];if(p)g=b.t-p.t}CC.set(r,g);return g}
+
+// ---- no posto
+const data=()=>D.dia.split('-').reverse().slice(0,2).join('/');
+function corpo(r,sel){if(assina()!==CT)ganho(r);const s=subs(),L=fichas(r,s),b=melhorFicha(r,s),j=sel??(b?b.j:-1),c=L[j];if(!c)return '';
+  const x=R.get(chave(r)),te=ev(r,c),ps=precos(r,c);
+  const nome=`<b>💳 Outros cartões</b> <small>${esc(c.f)} ${c.kw?c.kw+' kW':''}, se carregares agora</small>`;
+  if(!ps.length)return nome+`<div class="oc-n">${!x?'Este posto não aparece nos dados da MOBI.E.':'Sem preços de outros cartões para esta ficha.'}</div>`;
+  const p=ps[0],df=te==null?null:te-p.t;
+  let h=nome+(df==null?'':df>=MIN?`<div class="oc-m oc-v">Mais barato com ${esc(p.c.n)}: poupas ${eur(df)} face à Electroverse${p.c.q?' (se o posto aceitar este cartão)':''}</div>`:df<=-MIN?`<div class="oc-m">✅ A Electroverse é a mais barata: ${eur(-df)} menos do que a melhor alternativa</div>`:`<div class="oc-m">Custa praticamente o mesmo que a Electroverse</div>`);
+  h+='<ol>'+ps.slice(0,3).map(k=>{const d=te==null?null:te-k.t;return `<li><span>${esc(k.c.n)} <small>${esc(k.c.p)}${k.c.sub?', '+eur(k.c.sub)+'/mês não incluídos':''}${k.c.q?' · ⚠️ confirma na app se aceita este posto':''}</small></span><b>${eur(k.t)}${d==null||Math.abs(d)<.005?'':`<small class="${d>0?'oc-b':'oc-c'}">${d>0?'−':'+'}${eur(Math.abs(d))}</small>`}</b></li>`}).join('')+'</ol>';
+  h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (menu ⚡ Custo). Fontes: <a href="https://plan2charge.app/" target="_blank" rel="noopener">Plan2Charge</a>, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
+  return h}
+const VI=new Map(),pop0=X.pop;
+X.pop=r=>{const h=pop0(r);if(!D)return h;try{const k=chave(r);VI.set(k,r);const b=corpo(r);if(!b)return h;const t=`<div class="oc" data-k="${esc(k)}">${b}</div>`,i=h.indexOf('<div class="xocw"');return i<0?h+t:h.slice(0,i)+t+h.slice(i)}catch(e){console.warn('outros cartões',e);return h}};
+document.addEventListener('change',e=>{const i=e.target;if(!i||i.type!=='radio'||!i.closest)return;const c=i.closest('.xc'),p=c&&c.closest('.xp'),o=p&&p.querySelector('.oc');if(!o)return;const r=VI.get(o.dataset.k),v=+i.value;if(r)o.innerHTML=corpo(r,v)},true);
+
+// ---- filtro e "Os meus cartões"
+const ok0=X.opOk;X.opOk=r=>ok0(r)&&(!S.ocf||!D||(ganho(r)||0)>=MIN);
+const refaz=()=>{const e=$('na');if(e)e.dispatchEvent(new Event('change'))};
+const css=document.createElement('style');css.textContent=`.oc{margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.oc small{color:var(--mute);font-weight:400}.oc ol{list-style:none;margin:6px 0;padding:0}.oc li{display:flex;gap:8px;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}.oc li span{min-width:0;overflow-wrap:anywhere}.oc li b{flex:none;text-align:right;white-space:nowrap}.oc li b small{display:block}.oc small.oc-b,.oc .oc-v{color:#1a7f37}.oc small.oc-c{color:#cf222e}html[data-theme=dark] .oc small.oc-b,html[data-theme=dark] .oc .oc-v{color:#4ac26b}html[data-theme=dark] .oc small.oc-c{color:#ff7b72}.oc-m{font-weight:700;margin-top:4px}.oc-n{color:var(--mute);font-size:12px}.oc-p{display:flex;flex-direction:column;gap:8px;max-width:640px}.oc-p .oc-l{max-height:45vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}.oc-p .oc-l label{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.oc-p .oc-l label[hidden]{display:none}.oc-p input[type=checkbox],.oc-f input{width:20px;height:20px;accent-color:var(--p);flex:none}.oc-p small{color:var(--mute)}.oc-p input[type=search]{min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}.oc-bt{display:flex;gap:8px;flex-wrap:wrap}.oc-bt button{min-height:44px;padding:0 14px;font:inherit;font-size:14px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.oc-f{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}`;document.head.appendChild(css);
+const grupo=(t,el)=>{const d=document.createElement('div');d.className='xg';d.innerHTML=`<div class="xgt">${t}</div><div class="xgb"></div>`;d.lastChild.append(el);return d};
+function paineis(){
+  const pf=$('xp-f'),pc=$('xp-c');
+  if(pf&&!$('oc-f')){const l=document.createElement('label');l.className='oc-f';l.innerHTML='<input type="checkbox" id="oc-f"> Só postos mais baratos com outro cartão';pf.append(grupo('Outros cartões',l));
+    const c=$('oc-f');c.checked=!!S.ocf;c.addEventListener('change',()=>{S.ocf=c.checked;sv();refaz()})}
+  if(pc&&!$('oc-l')){const d=document.createElement('div');d.className='oc-p';
+    d.innerHTML=`<div>Escolhe os cartões que tens ou podes pedir. Em cada posto comparo-os com a Electroverse.</div><input type="search" id="oc-q" placeholder="Procurar cartão" aria-label="Procurar cartão"><div class="oc-bt"><button type="button" data-a="p">Repor os recomendados</button><button type="button" data-a="n">Desmarcar todos</button></div><div class="oc-l" id="oc-l"></div><small>Marcados de início: os que qualquer pessoa pode pedir, sem mensalidade. Os outros pedem contrato, ser sócio, mensalidade ou ter um carro da marca. Tarifas da Plan2Charge de ${data()}. Quando o preço depende da tensão do posto, conto o mais alto.</small>`;
+    pc.append(grupo('Os meus cartões',d));lista();
+    $('oc-l').addEventListener('change',()=>{const vis=[...$('oc-l').querySelectorAll('input')];S.oc=vis.filter(i=>i.checked).map(i=>i.value);sv();if(S.ocf)refaz()});
+    $('oc-q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('oc-l').querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))});
+    d.querySelector('.oc-bt').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;if(a==='p')delete S.oc;else S.oc=[];sv();lista();if(S.ocf)refaz()})}
+}
+function lista(){$('oc-l').innerHTML=todos().map((c,i)=>[c,i]).sort((a,b)=>(a[0].r-b[0].r)||a[0].n.localeCompare(b[0].n,'pt')).map(([c])=>`<label><input type="checkbox" value="${esc(id(c))}" ${usa(c)?'checked':''}><span>${esc(c.n)} <small>${esc(c.p)}${c.sub?' · '+eur(c.sub)+'/mês':''}${c.idx?' · preço indexado, muda todos os dias':''}</small></span></label>`).join('')}
+fetch('outros.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(j=>{if(!j||!j.cartoes)return;D=j;R=new Map(Object.entries(j.postos));paineis();if(S.ocf)refaz();window.EVOC={precos,fichas,ev,ganho,melhorFicha,D,fixo,fracVazio}}).catch(()=>{});
+})();
+"""
+
+
+def injetar(site, html, pasta):
+    """Grava o outros.js e acrescenta-o a pagina (uma so vez)."""
+    open(os.path.join(pasta, "outros.js"), "w", encoding="utf-8").write(JS)
+    tag = f'<!--xoc--><script defer src="outros.js?v={hashlib.sha1(JS.encode()).hexdigest()[:8]}"></script><!--/xoc-->'
+    s = re.sub(r"<!--xoc-->.*?<!--/xoc-->\n?", "", html, flags=re.S)
+    i = s.rfind("</body>"); i = len(s) if i < 0 else i
+    s = s[:i] + tag + "\n" + s[i:]
+    if s != html: open(site, "w", encoding="utf-8").write(s)
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--site", default=os.path.join("cf", "site", "index.html"))
+    ap.add_argument("--recalcular", action="store_true", help="volta a cruzar os postos mesmo que ja tenha sido feito hoje (depois da recolha de precos)")
+    a = ap.parse_args()
+    pasta = os.path.dirname(os.path.abspath(a.site))
+    fj, hoje = os.path.join(pasta, "outros.json"), time.strftime("%Y-%m-%d")
+    html = open(a.site, encoding="utf-8").read()
+    P = ler_pts(html)
+    velho = None
+    if os.path.exists(fj):
+        try: velho = json.load(open(fj, encoding="utf-8"))
+        except ValueError: pass
+    feito = velho and velho.get("dia") == hoje
+    try:
+        if feito and not a.recalcular:
+            print("Outros cartoes ja atualizados hoje.")
+            return injetar(a.site, html, pasta)
+        if feito:
+            cart = velho["cartoes"]; print("Tabela da Plan2Charge ja lida hoje.")
+        else:
+            cart = cartoes(); print(f"{len(cart)} tarifas de outros cartoes (sem Electroverse).")
+        T = json.loads(baixar(MOBIE + "tariffs.json")); S = json.loads(baixar(MOBIE + "stations.json"))["stations"]
+        sets, postos, cont = cruzar(P, S, T)
+        if cont["com tarifa"] < .5 * len(P):
+            raise RuntimeError(f"so {cont['com tarifa']} de {len(P)} postos com tarifa")
+        novo = {"dia": hoje, "cartoes": cart, "sets": sets, "postos": postos}
+        open(fj, "w", encoding="utf-8").write(json.dumps(novo, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+        print(f"{len(P)} postos: " + ", ".join(f"{v} {k}" for k, v in cont.items()))
+    except Exception as e:
+        print(f"::warning::Outros cartoes nao atualizados: {e}. Ficam os dados anteriores.")
+        if not velho: return 0
+    return injetar(a.site, html, pasta)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

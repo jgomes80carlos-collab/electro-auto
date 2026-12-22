@@ -4,16 +4,20 @@ on:
   schedule:
     - cron: "30 5 * * *"    # todos os dias, 05:30 UTC: recolha completa de precos (so PT)
     - cron: "15 */3 * * *"  # de 3 em 3 horas, a partir das 00:15 UTC: so o estado (livre, a carregar, fora de servico)
+    - cron: "0 19 * * 0"    # domingo, 19:00 UTC: resumo da semana no telemovel
+    - cron: "0 20 28-31 * *"  # dias 28 a 31, 20:00 UTC: resumo do mes (o script so envia no ultimo dia do mes)
   workflow_dispatch:
     inputs:
       modo:
-        description: "precos (recolha completa, ~3 h) ou estado (minutos)"
+        description: "precos (recolha completa, ~3 h), estado (minutos) semanal ou mensal (resumos no telemovel)"
         required: true
         default: "estado"
         type: choice
         options:
           - estado
           - precos
+          - semanal
+          - mensal
 
 # As duas tarefas nunca correm ao mesmo tempo: a segunda espera pela primeira.
 concurrency:
@@ -66,12 +70,18 @@ jobs:
         with:
           path: saida
           key: recolha-${{ github.run_id }}
+      # Outros cartoes (Plan2Charge + MOBI.E): se falhar, ficam os dados anteriores e o resto segue.
+      - name: Comparar com outros cartoes
+        if: steps.recolha.outputs.completa == '1'
+        continue-on-error: true
+        run: python outros_cartoes.py --site cf/site/index.html --recalcular
       - name: Guardar o site atualizado no repositorio
         if: steps.recolha.outputs.completa == '1'
         run: |
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
           git add cf/site/index.html cf/site/historico.csv
+          git add cf/site/outros.json cf/site/outros.js || true
           git commit -m "Precos atualizados $(date -u +%Y-%m-%d)" || echo "Sem alteracoes"
           git pull --rebase origin main
           git push
@@ -107,11 +117,16 @@ jobs:
           NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
           SYNC_CODE: ${{ secrets.SYNC_CODE }}     # codigo pessoal do "Guardar no site" (favoritos e limites)
         run: python atualizar_pt_es.py --so-estado --site cf/site/index.html
+      # Outros cartoes (Plan2Charge + MOBI.E): se falhar, ficam os dados anteriores e o resto segue.
+      - name: Comparar com outros cartoes
+        continue-on-error: true
+        run: python outros_cartoes.py --site cf/site/index.html
       - name: Guardar o site atualizado no repositorio
         run: |
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
           git add cf/site/index.html cf/site/historico.csv cf/site/ocupacao.json
+          git add cf/site/outros.json cf/site/outros.js || true
           git commit -m "Estado atualizado $(date -u +%Y-%m-%d_%H:%M)" || echo "Sem alteracoes"
           git pull --rebase origin main
           git push
@@ -121,3 +136,35 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@3 pages deploy site --project-name electro-estado-carregadores --branch main --commit-dirty=true
+
+  semanal:
+    if: github.event.schedule == '0 19 * * 0' || (github.event_name == 'workflow_dispatch' && inputs.modo == 'semanal')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Resumo da semana no telemovel
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
+          SYNC_CODE: ${{ secrets.SYNC_CODE }}     # le os carregamentos guardados no site
+        run: python atualizar_pt_es.py --semanal --site cf/site/index.html
+
+  mensal:
+    if: github.event.schedule == '0 20 28-31 * *' || (github.event_name == 'workflow_dispatch' && inputs.modo == 'mensal')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Resumo do mes no telemovel
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
+          SYNC_CODE: ${{ secrets.SYNC_CODE }}     # le os carregamentos guardados no site
+        run: python atualizar_pt_es.py --mensal --site cf/site/index.html ${{ github.event_name == 'workflow_dispatch' && '--forcar' || '' }}
