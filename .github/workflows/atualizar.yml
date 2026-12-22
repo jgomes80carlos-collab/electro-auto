@@ -162,7 +162,7 @@ jobs:
           git add cf/site/outros.json cf/site/outros.js || true
           git commit -m "Estado atualizado $(date -u +%Y-%m-%d_%H:%M)" || echo "Sem alteracoes"
           # se outra tarefa gravou o site entretanto, fica a versao dela (a proxima corrida volta a atualizar)
-          git pull --rebase origin main || { echo "Conflito com outra atualizacao: fica a versao mais recente do repositorio"; git rebase --abort; git reset --hard origin/main; }
+          git pull --rebase origin main || { echo "Conflito com outra atualizacao: fica a versao mais recente do repositorio"; git rebase --abort || true; git reset --hard origin/main; }
           git push
       - name: Publicar no Cloudflare Pages
         working-directory: cf
