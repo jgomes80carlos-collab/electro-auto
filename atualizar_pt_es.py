@@ -1331,7 +1331,8 @@ function schRows(){const {R,ci,ki,ui,un,fi,mi}=SCH,cap=XV.kia.kwh*1.35;
   // os que já estavam escritos à mão (casa, sem hora de fim): juntam-se à sessão mais próxima com energia parecida; os duvidosos ficam assinalados
   const N=L_.filter(r=>r.ok&&!r.dup),pr=[];
   S.log.forEach(s=>{if(!s.casa||s.solar||s.fim||s.src==='sch'||(s.car&&s.car!=='kia'))return;const t=Date.parse(s.d);if(!isFinite(t))return;
-    N.forEach(r=>{const a=r.t0,b=r.t1||r.t0,ds=t<a?a-t:t>b?t-b:0,dk=Math.abs(s.kwh-r.k),h=ds/36e5;if(h>12&&s.d.slice(0,10)!==r.d.slice(0,10))return;
+    N.forEach(r=>{const a=r.t0,b=r.t1||r.t0,ds=t<a?a-t:t>b?t-b:0,dk=Math.abs(s.kwh-r.k),h=ds/36e5;if(h>12&&s.d.slice(0,10)!==r.d.slice(0,10)&&!(h<=36&&dk<=.15))return;  // hora trocada: aceita até 36 h se os kWh forem iguais
+      
       if(dk<=Math.max(1,r.k*.15))pr.push([h+dk*2,s,r]);else if(h<=1)r.dv=s})});
   const us=new Set();pr.sort((x,y)=>x[0]-y[0]).forEach(([,s,r])=>{if(r.mao||us.has(s))return;r.mao=s;us.add(s)});
   N.forEach(r=>{if(r.dv&&(r.mao||us.has(r.dv)))delete r.dv});
