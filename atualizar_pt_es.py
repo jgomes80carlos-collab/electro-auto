@@ -1017,7 +1017,7 @@ X_LOG = """<!--xlg--><details class="rt" id="xsyp"><summary>☁️ Guardar no si
 <details class="xsec" data-sk="imp1"><summary><span>Onde está o ficheiro?</span><em></em></summary><div class="xsb"><p>Na app <b>Wiser Home</b>: Controlo › Todos › EVlink Home Smart › Histórico › ícone de transferir. A app só exporta os últimos 30 dias. Os carregamentos que escreveste à mão juntam-se aos do ficheiro.</p></div></details>
 <details class="xsec" data-sk="imp2"><summary><span>Exportar para Excel</span><em></em></summary><div class="xsb"><p><button type="button" id="xxls" class="go">Exportar tudo para Excel</button></p><p><small>Um separador por carro, o resumo por mês (km, energia, custos), a manutenção e as datas.</small></p></div></details>
 <details class="xsec" data-sk="imp3"><summary><span>CSV dos carregamentos</span><em></em></summary><div class="xsb"><p><button type="button" id="xlge" class="cl">Exportar CSV</button> <label class="cl xlgil">Importar CSV <input type="file" id="xlgi" accept=".csv,text/csv" hidden></label></p></div></details></div></div></details>
-<div id="xmc" hidden role="dialog" aria-label="Modo carro"><div class="xmch"><b>🚗 Modo carro</b><span id="xmcs"></span><button type="button" id="xmcx" aria-label="Sair do modo carro">✕</button></div><div id="xmcl"></div><p class="xmcm">Não mexas no telemóvel a conduzir: pede a quem vai contigo ou para o carro.</p></div><!--/xlg-->
+<div id="xmc" hidden role="dialog" aria-label="Modo carro"><div class="xmch"><div><b>Modo carro</b><span id="xmcs"></span></div><button type="button" id="xmcx" aria-label="Sair do modo carro">✕</button></div><div id="xmcl"></div><p class="xmcm">Não mexas no telemóvel a conduzir: pede a quem vai contigo ou para o carro.</p></div><!--/xlg-->
 """
 X_MCB = """<!--xmcb--><button type="button" id="xmcb" class="xmcbt">🚗 Modo carro</button><!--/xmcb-->"""
 X_PWA = """<!--xpwa--><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#063a52"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><!--/xpwa-->"""
@@ -1288,7 +1288,7 @@ details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6
 .xpe{display:inline-flex;flex-direction:column;padding-left:18px;position:relative;font-weight:600;font-size:15px;line-height:1.2}.xpe[hidden]{display:none}.xpe small{font-weight:400;font-size:12px!important}.xpe::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%;background:#8b97a0}.xpe[data-e=A]::before{background:#22a06b}.xpe[data-e=C]::before{background:#eda320}.xpe[data-e=O]::before{background:#c2372b}
 .xpa{grid-template-columns:1.25fr 1fr}.pp .xpa .xnv{display:grid;grid-template-columns:1.2fr 1fr;gap:1px;padding:0;border-radius:12px;overflow:hidden;align-items:stretch}.pp .xpa .xnv a{display:grid;place-items:center;border-radius:0;font-size:14px}
 /* símbolo do operador */
-.xop{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:hsl(var(--h) 58% 36%);color:#fff;font:700 14px/1 var(--tit);letter-spacing:-.02em}.xop3{font-size:12px}.xopv{background:hsl(var(--h) 88% 38%)}.xph>.xop{flex:none;width:40px;height:40px;font-size:17px}.xph>.xop3{font-size:14px}
+.xol{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:hsl(var(--h) 58% 36%);color:#fff;font:700 14px/1 var(--tit);letter-spacing:-.02em}.xop3{font-size:12px}.xopv{background:hsl(var(--h) 88% 38%)}.xph>.xol{flex:none;width:40px;height:40px;font-size:17px}.xph>.xol.xop3{font-size:14px}
 .xopp2{position:relative;width:32px;height:32px;grid-row:1/3;margin-top:2px}.xopp2 i{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;margin:0!important;border:2px solid var(--bg);box-sizing:content-box}li button[data-i]{column-gap:14px;grid-template-columns:32px minmax(0,1fr) auto}
 /* bolhas */
 .xbol span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;box-shadow:0 2px 8px rgb(10 30 45/.35)}.xbol b{display:grid;place-items:center;width:calc(100% - 11px);height:calc(100% - 11px);border-radius:50%;background:var(--bg);color:var(--ink);font:700 13.5px/1 var(--tit)}.xbol:hover span{filter:brightness(1.08)}.xbol:focus-visible{outline:3px solid var(--casa);border-radius:50%}
@@ -1321,6 +1321,15 @@ details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6
 .leaflet-container .leaflet-control-layers-toggle{background-image:none!important;display:grid;place-items:center;width:44px;height:44px}.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}
 .leaflet-control-layers-toggle::before{content:"";width:24px;height:24px;background:var(--bt);-webkit-mask:var(--cam) center/contain no-repeat;mask:var(--cam) center/contain no-repeat;--cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5z'/%3E%3Cpath d='m3 12.500 9 5 9-5'/%3E%3Cpath d='m3 17 9 5 9-5'/%3E%3C/svg%3E")}
 :root[data-theme=dark] .xgeo{color:var(--bt)}
+/* modo carro com as cores do site */
+#xmc{background:var(--areia,var(--bg));color:var(--ink);padding:0 14px 20px;box-sizing:border-box}:root[data-theme=dark] #xmc{background:#04121c}
+.xmch{flex-wrap:nowrap;margin:0 -14px;padding:14px;background:#063a52;color:#fff}.xmch>div{flex:1;min-width:0}.xmch b{display:block;font-size:22px;line-height:1.2}.xmch span{display:block;color:#cfe3ea;font-size:15px;line-height:1.35;margin-top:2px}.xmch button{flex:none;width:52px;height:52px;border:0;background:rgb(255 255 255/.14);font-size:22px}
+.xmcc{padding:16px;border-radius:18px;background:var(--bg);box-shadow:var(--sh)}.xmcn{justify-content:flex-start;align-items:center;gap:12px;font-size:20px}.xmcn>div{flex:1;min-width:0}.xmcn b{display:block;font:600 21px/1.2 var(--tit);color:var(--ink);white-space:normal;overflow-wrap:anywhere}.xmcn small{display:block;font-size:15.5px;font-weight:400;color:var(--mute);margin-top:3px}.xmcn .xol{flex:none;width:44px;height:44px;font-size:18px}.xmcn .xol.xop3{font-size:14px}
+.xmci{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0;color:var(--ink)}.xmci>b{padding:7px 12px 8px;border-radius:12px;font:600 24px/1.1 var(--tit);white-space:nowrap}.xmci>b small{font-size:14px}.xmci .xpe{font-size:17px}.xmci .xpe::before{top:6px}.xmct{margin-left:auto;text-align:right}.xmct b{display:block;font:600 19px/1.2 var(--tit);white-space:nowrap}.xmct small{color:var(--mute);font-size:13px}
+.xmcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0;padding:0;background:none}.xmcg>*{all:unset;box-sizing:border-box;display:grid;place-items:center;min-height:58px;border-radius:14px;border:1px solid var(--bd);color:var(--ink);font-size:18px;font-weight:600;text-align:center;cursor:pointer}.xmcg>:first-child{background:var(--bt);border-color:var(--bt);color:var(--btx)}.xmcg>:focus-visible{outline:3px solid var(--casa)}.xmcm{color:var(--mute)}
+/* preços no telemóvel: as linhas de «Em casa» ocupam o seu lugar */
+@media (max-width:859px){#xp-c>.xg{flex:1 0 100%;min-width:0}#xp-c .xcf{flex-wrap:wrap;width:100%}#xp-c #xcar{flex:1 0 calc(100% - 40px);min-width:0}#xp-c :is(#xsa,#xsb){flex:1 1 90px}}
+:root[data-theme=dark] .leaflet-control-scale-line{background:rgb(13 36 54/.85);border-color:#8fb0c0;color:#e6f0f4;text-shadow:none}
 </style>"""
 X_JS = r"""/*xt*/
 const X=(()=>{
@@ -2311,14 +2320,13 @@ function mcPick(){if(!ME)return {L:[],R:0};
   for(const R of [10,25,50,100]){const c=base.filter(x=>x.d<=R);if(c.length>=3||R===100){const t=x=>{const b=custo(x.r,x.i);return b?b.s.tot:1e9};c.sort((a,b)=>t(a)-t(b)||a.d-b.d);return {L:c.slice(0,3),R}}}}
 function mcDraw(){if(!MC.on)return;const box=$('xmcl');
   if(!ME){box.innerHTML='<p class="xmcm">A obter a tua localização…</p>';return}
-  const {L:Lx,R}=mcPick();$('xmcs').textContent=`Mais baratos para carregar ${S.sa}→${S.sb} % a menos de ${R} km · filtros do mapa ativos`;
+  const {L:Lx,R}=mcPick();$('xmcs').textContent=`Os mais baratos a menos de ${R} km, para carregar de ${S.sa} a ${S.sb} %${filtN()?' (com os teus filtros)':''}`;
   if(!Lx.length){box.innerHTML='<p class="xmcm">Nenhum posto com os filtros atuais por perto.</p>';return}
-  box.innerHTML=Lx.map((x,k)=>{const b=custo(x.r,x.i);return `<div class="xmcc"><div class="xmcn"><span>${k+1}. ${esc(x.r[0])}</span><b>${eur(ep(x.r))}<small>/kWh</small></b></div>
-<div class="xmci">${fk(x.d)} · ${esc(x.r[3])} · ${esc(x.r[4])}${x.r[9]?' · + '+eur(x.r[9])+' ativação':''}${b?` · ${S.sa}→${S.sb} %: ≈ ${eur(b.s.tot)}`:''}</div>
-<div class="xmcv" data-p="${x.r[12]},${x.r[13]}">${x.r[16]?'Última leitura: '+(ESL[x.r[16]]||''):''}</div>
-<a class="xmcg" href="https://www.google.com/maps/dir/?api=1&destination=${x.r[12]},${x.r[13]}" target="_blank" rel="noopener">Navegar ➜</a></div>`}).join('');
+  box.innerHTML=Lx.map(x=>{const b=custo(x.r,x.i),n=NIV(x.r),d=`${x.r[12]},${x.r[13]}`;return `<div class="xmcc"><div class="xmcn">${opB(x.r[4])}<div><b>${esc(x.r[0])}</b><small>${fk(x.d)} · ${esc(x.r[3])} · ${esc(x.r[4])}</small></div></div>
+<div class="xmci"><b style="background:${COR[n]};color:${n==='m'||n==='s'?'#1d1500':'#fff'}">${eur(ep(x.r))}<small>/kWh</small></b>${estE(x.r)}${b?`<span class="xmct"><b>≈ ${eur(b.s.tot)}</b><small>a carga</small></span>`:''}</div>
+<div class="xmcg"><a href="https://www.google.com/maps/dir/?api=1&destination=${d}" target="_blank" rel="noopener">Google Maps</a>${wzA(x.r[12],x.r[13])}</div></div>`}).join('');
   if(location.protocol==='https:')fetch('/estado?p='+Lx.map(x=>x.r[12]+','+x.r[13]).join(';')).then(x=>x.ok?x.json():[]).then(j=>{
-    box.querySelectorAll('.xmcv').forEach((el,k)=>{const v=j[k];if(v&&v.evses){const a=v.evses.AVAILABLE||0;el.innerHTML=`Agora: <b class="${a?'xok':'xko'}">${a} ${a===1?'livre':'livres'}</b>, ${(v.evses.CHARGING||0)} a carregar`}})}).catch(()=>{})}
+    box.querySelectorAll('.xmcc').forEach((el,k)=>estP(el.querySelector('.xpe'),j[k]))}).catch(()=>{})}
 function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('xmcon');mcDraw();
   if(navigator.geolocation)MC.w=navigator.geolocation.watchPosition(p=>{const n={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};
     const mv=!MC.last||hav(MC.last.lat,MC.last.lon,n.lat,n.lon)>0.5;ME=n;if(mv||Date.now()-MC.t>60000){MC.last=n;MC.t=Date.now();drawMe();mcDraw()}},
@@ -2415,12 +2423,13 @@ const wz=(la,lo)=>`https://waze.com/ul?ll=${la}%2C${lo}&navigate=yes`,wzA=(la,lo
 // ---- símbolo do operador: iniciais numa cor própria, sempre a mesma
 const OPC={'Galp Power':['G',20,1],'EDP Charge':['EDP',352],'WOWPLUG':['W',275],'Powerdot':['PD',158],'Atlante':['A',205],'Continente':['C',0],'Repsol':['R',30,1],'Iberdrola | bp pulse':['bp',130],'Iberdrola Clientes':['I',100],'Tesla':['T',356],'Prio':['P',215],'Mobi.E':['M',190],'IONITY':['IO',310]};
 function opI(o){if(OPC[o])return OPC[o];const w=String(o||'?').replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/),t=(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase();let h=7;for(const c of String(o))h=(h*31+c.charCodeAt(0))%360;return [t,h]}
-const opB=o=>{const [t,h,v]=opI(o);return `<span class="xop${t.length>2?' xop3':''}${v?' xopv':''}" style="--h:${h}" title="${esc(o)}" aria-hidden="true">${esc(t)}</span>`};
+const opB=o=>{const [t,h,v]=opI(o);return `<span class="xol${t.length>2?' xop3':''}${v?' xopv':''}" style="--h:${h}" title="${esc(o)}" aria-hidden="true">${esc(t)}</span>`};
 const opP=r=>`<span class="xopp2">${opB(r[4])}<i style="background:${colorOf(r)}"></i></span>`;
 // ---- estado junto ao preço: o da última leitura e, logo que chega, o de agora
 const EST={A:['Livre','A'],C:['Ocupado','C'],O:['Fora de serviço','O'],U:['Sem estado','U']};
 const estE=r=>{const e=EST[r[16]];return e?`<span class="xpe" data-e="${e[1]}">${e[0]}<small>${esc(String(ESD).slice(-5))}</small></span>`:'<span class="xpe" data-e="U" hidden></span>'};
-function estV(el,j){const p=el&&el.closest('.pp'),b=p&&p.querySelector('.xpe'),e=j&&j.evses;if(!b||!e)return;const k=e.AVAILABLE?'A':e.CHARGING?'C':e.OUTOFORDER?'O':'U',n=k==='A'?e.AVAILABLE:0;
+const estV=(el,j)=>{const p=el&&el.closest('.pp');if(p)estP(p.querySelector('.xpe'),j)};
+function estP(b,j){const e=j&&j.evses;if(!b||!e)return;const k=e.AVAILABLE?'A':e.CHARGING?'C':e.OUTOFORDER?'O':'U',n=k==='A'?e.AVAILABLE:0;
   b.hidden=false;b.dataset.e=k;b.innerHTML=(n>1?n+' livres':EST[k][0])+'<small>agora</small>'}
 // ---- histórico: última mudança em poucas palavras
 function histR(r){const ev=(H&&H.get(key(r))||[]).filter(e=>e[1]!=='saiu'),e=ev[ev.length-1];if(!e)return '';if(e[1]==='novo'||e[2]==null||e[3]==null)return 'desde '+dd(e[0]);
