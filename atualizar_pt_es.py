@@ -1541,8 +1541,8 @@ function pick(total,first,au){
 async function rotaFim(stops,vivo){RT.mos=null;RT.todos=false;RT.nt=cur.length;RT.par=stops;if(!stops.length){RT.alts=[];return}
   const A=(RT.alts||[]).flat(),nv=A.filter(x=>!RT.fs.has(x.i)).slice(0,12);
   if(nv.length)(await vivo(nv,1)).forEach(i=>RT.bad.add(i));
-  const tk={...RT.tk};tomar(A);Object.assign(RT.tk,tk);
-  RT.alts=(RT.alts||[]).map(g=>g.filter(x=>x.tk&&!RT.bad.has(x.i)));
+  const tk={...RT.tk},tv=Math.max(0,S.tv||0),ord=x=>x.tk.s.tot+tv*x.tk.s.h+x.off*(.3+tv*.065)+(S.pm==='p'?5*x.off:0);tomar(A);Object.assign(RT.tk,tk);
+  RT.alts=(RT.alts||[]).map(g=>g.filter(x=>x.tk&&!RT.bad.has(x.i)).sort((x,y)=>ord(x)-ord(y)));
   RT.mos=[...new Set([...stops,...RT.alts.flat()].map(x=>x.i))]}
 function rotaLs(){if(!RT.off||!RT.mos)return null;if(RT.todos)return `<li class="xrlh"><button type="button" class="more" data-rtd="0">Mostrar só as paragens e alternativas</button></li>`;
   const li=(x,n,s)=>{const d=s&&s.tk?x.tk.s.tot-s.tk.s.tot:0;return `<li class="${n?'xrlp':''}"><button data-i="${x.i}"><i style="background:${colorOf(x.r)}"></i><span class="nm">${n?`<b class="xrln">${n}</b>`:''}${star(x.r)}${esc(x.r[0])}</span><span class="pr">${eur(x.tk.s.tot)}<small class="xli">${n?'~'+fmin(x.tk.s.h):Math.abs(d)<.005?'o mesmo':(d>0?'mais ':'menos ')+eur(Math.abs(d))}</small></span><span class="mt"><span><span class="rk">km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</span> · ${esc(x.r[3])}<br>${tomN(x.tk.c)}, ${eur(x.tk.c.p)}/kWh · ${n?'':'~'+fmin(x.tk.s.h)+', '}de ${Math.round(x.ch)} a ${Math.round(x.L)} %</span></span></button></li>`};
