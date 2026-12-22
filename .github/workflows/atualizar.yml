@@ -83,7 +83,8 @@ jobs:
           git add cf/site/index.html cf/site/historico.csv
           git add cf/site/outros.json cf/site/outros.js || true
           git commit -m "Precos atualizados $(date -u +%Y-%m-%d)" || echo "Sem alteracoes"
-          git pull --rebase origin main
+          # se outra tarefa gravou o site entretanto, fica a versao dela (a proxima corrida volta a atualizar)
+          git pull --rebase origin main || { echo "Conflito com outra atualizacao: fica a versao mais recente do repositorio"; git rebase --abort; git reset --hard origin/main; }
           git push
       - name: Publicar no Cloudflare Pages
         if: steps.recolha.outputs.completa == '1'
@@ -128,7 +129,8 @@ jobs:
           git add cf/site/index.html cf/site/historico.csv cf/site/ocupacao.json
           git add cf/site/outros.json cf/site/outros.js || true
           git commit -m "Estado atualizado $(date -u +%Y-%m-%d_%H:%M)" || echo "Sem alteracoes"
-          git pull --rebase origin main
+          # se outra tarefa gravou o site entretanto, fica a versao dela (a proxima corrida volta a atualizar)
+          git pull --rebase origin main || { echo "Conflito com outra atualizacao: fica a versao mais recente do repositorio"; git rebase --abort; git reset --hard origin/main; }
           git push
       - name: Publicar no Cloudflare Pages
         working-directory: cf
