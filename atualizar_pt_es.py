@@ -1316,6 +1316,11 @@ details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6
   .xfv{display:block;flex:1 0 100%;position:sticky;bottom:0;margin:0;padding:10px 0 14px;background:var(--bg)}.xfv button{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--bt);color:var(--btx);font:inherit;font-weight:600;font-size:16px;cursor:pointer}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none!important}}
+/* botão para mudar de mapa: desenho próprio (a imagem do Leaflet não vem com a página) */
+.leaflet-control-layers{background:var(--bg)!important;color:var(--ink)!important;border-radius:12px!important}.leaflet-control-layers label{font-size:15px;line-height:1.3;padding:7px 4px;cursor:pointer}
+.leaflet-container .leaflet-control-layers-toggle{background-image:none!important;display:grid;place-items:center;width:44px;height:44px}.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}
+.leaflet-control-layers-toggle::before{content:"";width:24px;height:24px;background:var(--bt);-webkit-mask:var(--cam) center/contain no-repeat;mask:var(--cam) center/contain no-repeat;--cam:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5z'/%3E%3Cpath d='m3 12.500 9 5 9-5'/%3E%3Cpath d='m3 17 9 5 9-5'/%3E%3C/svg%3E")}
+:root[data-theme=dark] .xgeo{color:var(--bt)}
 </style>"""
 X_JS = r"""/*xt*/
 const X=(()=>{
