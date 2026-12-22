@@ -1124,7 +1124,7 @@ document.addEventListener('click',e=>{const t=e.target;
 $('xlgl').addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('xlgm'))LGO.set(d.dataset.m,d.open)},true);
 // apagar pede um segundo toque (sem janelas de confirmação)
 function confirmar(b){if(b.dataset.ok){return true}b.dataset.ok=1;b.textContent='Apagar?';b.classList.add('xdel');setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='✕';b.classList.remove('xdel')}},3000);return false}
-$('xlgl').addEventListener('change',e=>{const i=e.target;if(i.id==='xsolk'||i.id==='xsolp'){const v=nf(i.value);if(v!=null&&v>=0){S.sol[i.id==='xsolk'?'kwp':'pct']=Math.min(i.id==='xsolp'?100:30,v);sv();logFill()}return}if(i.id==='xfut'||i.id==='xfup'||i.classList.contains('xful')){const v=nf(i.value);if(i.id==='xfut')S.fuel.t=i.value;else if(v>0){if(i.id==='xfup')S.fuel.p=v;else(S.fuel.lc=S.fuel.lc||{})[i.dataset.c]=v}sv();logFill();return}});
+$('xlgl').addEventListener('change',e=>{const i=e.target;if(i.id==='xsolk'||i.id==='xsolp'){const v=nf(i.value);if(v!=null&&v>=0){S.sol[i.id==='xsolk'?'kwp':'pct']=Math.min(i.id==='xsolp'?100:30,v);sv();logFill()}return}if(i.id==='xfut'||i.id==='xfup'||i.classList.contains('xful')){const v=nf(i.value);if(i.id==='xfut')S.fuel.t=i.value;else if(i.id==='xfup'){if(v>0)S.fuel.px=v;else delete S.fuel.px}else if(v>0){(S.fuel.lc=S.fuel.lc||{})[i.dataset.c]=v}sv();logFill();return}});
 document.addEventListener('click',e=>{const b=e.target.closest('.xcu');if(!b)return;const ck=b.dataset.ck,c=consumo(ck);if(!c.cb)return;S.cons[ck]=Math.round(c.cb*10)/10;sv();consRota();toast(`Rotas do ${CN[ck]} passam a usar ${String(S.cons[ck]).replace('.',',')} kWh/100 km.`)});
 function consRota(){const r=$('rcar'),c=$('rcs');if(!r||!c)return;const v=S.cons[r.value];if(v){c.value=v;c.dispatchEvent(new Event('input',{bubbles:true}))}}
 $('rcar')&&$('rcar').addEventListener('change',()=>setTimeout(consRota,0));
@@ -1270,7 +1270,7 @@ function wbHtml(ck){const A=wbOf(ck),D=A.d||'',L_=S.log.filter(s=>ckOf(s)===ck),
 function prevHtml(){const now=new Date(),m=now.toISOString().slice(0,7),L_=S.log.filter(s=>s.d.slice(0,7)===m);if(!L_.length)return '';
   const dia=now.getDate(),tot=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),f=tot/Math.max(1,dia);
   const pg=L_.reduce((a,s)=>a+s.c,0),kw=L_.reduce((a,s)=>a+s.kwh,0),fo=L_.filter(s=>!s.casa),pf=fo.reduce((a,s)=>a+emCasa(s)-s.c,0);
-  const km=L_.reduce((a,s)=>a+bat(s)/consUse(ckOf(s))*100,0),fu=L_.reduce((a,s)=>a+bat(s)/consUse(ckOf(s))*flOf(ckOf(s)),0)*S.fuel.p,ks=L_.filter(s=>s.solar).reduce((a,s)=>a+s.kwh*hpOf(ckOf(s)),0);
+  const km=L_.reduce((a,s)=>a+bat(s)/consUse(ckOf(s))*100,0),fu=L_.reduce((a,s)=>a+bat(s)/consUse(ckOf(s))*flOf(ckOf(s)),0)*fpM(m),ks=L_.filter(s=>s.solar).reduce((a,s)=>a+s.kwh*hpOf(ckOf(s)),0);
   const sg=v=>v>=0?`<b class="xmenos">+${eur(v)}</b>`:`<b class="xmais">−${eur(-v)}</b>`;
   return `<h4>📅 Previsão para este mês</h4><p>Até hoje (dia ${dia} de ${tot}): ${eur(pg)} em ${kw.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh. Ao mesmo ritmo, o mês fecha com ≈ <b>${eur(pg*f)}</b> gastos e ~${Math.round(km*f)} km${fo.length?`, poupança fora de casa ≈ ${sg(pf*f)}`:''}${ks?`, solar ≈ ${sg(ks*f)}`:''}, e vs ${FN[S.fuel.t]} ≈ ${sg((fu-pg)*f)}.</p>${dia<7?'<p><small>Ainda é cedo no mês: a previsão vai ficando mais certa.</small></p>':''}`}
 // ---- cópia de segurança (ficheiro) e reposição
@@ -1381,8 +1381,8 @@ function esHtml(){const d0=new Date(Date.now()-365*864e5).toISOString().slice(0,
   return h+'</tbody></table></div><p><small>«Só em casa» usa o preço e as perdas de casa de cada carro (o solar continua a 0 €). «Só fora» usa o que pagaste em média nos postos. «Mais solar» troca energia paga pela solar a mais, ao preço médio que pagas hoje, e muda com os kWp e a percentagem do ☀️ Solar do Ford.</small></p>'}
 // ---- resumo do ano, para partilhar
 function anoDados(){const y=String(new Date().getFullYear()),L_=S.log.filter(s=>s.d.slice(0,4)===y);if(!L_.length)return null;const F=S.fuel,FC={g:2.31,d:2.68}[F.t]||2.31;
-  let km=0,kmr=0,lit=0;['kia','ford','out'].forEach(ck=>{const m=kmMes(ck),E={};L_.forEach(s=>{if(ckOf(s)===ck){const k=s.d.slice(0,7);E[k]=(E[k]||0)+bat(s)}});Object.entries(m).forEach(([k,x])=>{if(k.slice(0,4)===y){km+=x.km;kmr+=x.km;lit+=x.km*flOf(ck)/100}});Object.keys(E).forEach(k=>{if(!m[k]){const q=E[k]/consUse(ck)*100;km+=q;lit+=q*flOf(ck)/100}})});
-  const kwh=L_.reduce((a,s)=>a+s.kwh,0),pg=L_.reduce((a,s)=>a+s.c,0),fo=L_.filter(s=>!s.casa),pf=fo.reduce((a,s)=>a+emCasa(s)-s.c,0),fu=lit*F.p,co2=Math.max(0,lit*FC-kwh*0.1);
+  let km=0,kmr=0,lit=0,fu=0;['kia','ford','out'].forEach(ck=>{const m=kmMes(ck),E={};L_.forEach(s=>{if(ckOf(s)===ck){const k=s.d.slice(0,7);E[k]=(E[k]||0)+bat(s)}});Object.entries(m).forEach(([k,x])=>{if(k.slice(0,4)===y){km+=x.km;kmr+=x.km;const l=x.km*flOf(ck)/100;lit+=l;fu+=l*fpM(k)}});Object.keys(E).forEach(k=>{if(!m[k]){const q=E[k]/consUse(ck)*100;const l=q*flOf(ck)/100;km+=q;lit+=l;fu+=l*fpM(k)}})});
+  const kwh=L_.reduce((a,s)=>a+s.kwh,0),pg=L_.reduce((a,s)=>a+s.c,0),fo=L_.filter(s=>!s.casa),pf=fo.reduce((a,s)=>a+emCasa(s)-s.c,0),co2=Math.max(0,lit*FC-kwh*0.1);
   const cnt=new Map();fo.forEach(s=>cnt.set(s.n,(cnt.get(s.n)||0)+1));const fav=[...cnt].sort((a,b)=>b[1]-a[1])[0];
   const so=L_.filter(s=>s.solar).reduce((a,s)=>a+s.kwh,0);
   return {y,km,kmr,kwh,pg,pf,fu,co2,fav,so,n:L_.length,nf:fo.length}}
@@ -1491,21 +1491,25 @@ function ctHtml(ck){const M=custoMeses(ck),ms=Object.keys(M).sort().reverse().sl
 // poupança acumulada: km desde que tens o carro × (custo por km a combustível − custo por km elétrico real)
 // comparação com gasóleo: só no menu Carro; preço igual para todos, consumo equivalente por carro (S.die)
 if(!S.die||typeof S.die!=='object')S.die={};if(!S.die.l||typeof S.die.l!=='object')S.die.l={};
-const dieOf=ck=>{const f=S.fuel.t==='d'?S.fuel:{};return {t:'d',p:S.die.p||f.p||1.91,l:S.die.l[ck]||(f.p?flOf(ck):6)}};
+const dieOf=ck=>{const f=S.fuel.t==='d'?S.fuel:{};return {t:'d',p:dpM(hojeD().slice(0,7)),l:S.die.l[ck]||(f.t?flOf(ck):6)}};
+const CBT='Preço vazio: usa a média de cada mês em Portugal (Comissão Europeia, Weekly Oil Bulletin, via DataHub). Se escreveres um preço, conta esse para todos os meses.';
 function dieHtml(ck){const F=dieOf(ck),c=consumo(ck),ekF=F.l/100*F.p,ekE=c.ek!=null?c.ek:consUse(ck)/100*hpOf(ck)*1.1;
-  const M=custoMeses(ck),y=String(new Date().getFullYear()),ok=Object.entries(M).filter(([,o])=>o.km>0).map(([m,o])=>[m,o.b>0?o:{...o,e:o.km*ekE,ee:1}]).sort((a,b)=>a[0]<b[0]?1:-1);
-  const dif=v=>`<b class="${v>=0?'xmenos':'xmais'}">${v>=0?'+':'−'}${eur(Math.abs(v))}</b>`,lin=(n,km,e,ap,ee)=>`<tr><td>${n}</td><td>${ap?'~':''}${kmF(km)}</td><td>${ee?'~':''}${eur(e)}</td><td>${eur(km*ekF)}</td><td>${dif(km*ekF-e)}</td></tr>`;
+  const M=custoMeses(ck),y=String(new Date().getFullYear()),ok=Object.entries(M).filter(([,o])=>o.km>0).map(([m,o])=>[m,{...o,...(o.b>0?{}:{e:o.km*ekE,ee:1}),g:o.km*F.l/100*dpM(m)}]).sort((a,b)=>a[0]<b[0]?1:-1);
+  const dif=v=>`<b class="${v>=0?'xmenos':'xmais'}">${v>=0?'+':'−'}${eur(Math.abs(v))}</b>`,lin=(n,km,e,ap,ee,g)=>`<tr><td>${n}</td><td>${ap?'~':''}${kmF(km)}</td><td>${ee?'~':''}${eur(e)}</td><td>${eur(g)}</td><td>${dif(g-e)}</td></tr>`;
   const Y=ok.filter(([m])=>m.startsWith(y)).map(x=>x[1]),so=k=>Y.reduce((a,o)=>a+o[k],0),mes=m=>new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'short',year:'2-digit'});
-  return `<p><label>Gasóleo a <input type="number" id="xdip" min="0.5" max="4" step="0.01" inputmode="decimal" value="${F.p}"> €/L</label> <label>carro equivalente com <input type="number" id="xdil" min="2" max="20" step="0.1" inputmode="decimal" value="${F.l}"> L/100 km</label></p>
-<div class="xano"><p>⚡ Elétrico: <b>${eur(ekE*100)}/100 km</b>${c.ek!=null?'':' <small>(estimado com o preço de casa)</small>'} · ⛽ Gasóleo: <b>${eur(ekF*100)}/100 km</b></p><p>💶 ${ekF>=ekE?'Poupas':'Pagas a mais'} <b class="${ekF>=ekE?'xmenos':'xmais'}">${eur(Math.abs(ekF-ekE)*100)}</b> em cada 100 km</p></div>
-${ok.length?`<div class="xtw"><table><thead><tr><th></th><th>Km</th><th>Elétrico</th><th>Gasóleo</th><th>Poupança</th></tr></thead><tbody>${Y.length?lin('<b>'+y+'</b>',so('km'),so('e'),Y.some(o=>!o.kr),Y.some(o=>o.ee)):''}${ok.slice(0,12).map(([m,o])=>lin(mes(m),o.km,o.e,!o.kr,o.ee)).join('')}</tbody></table></div><p><small>Só energia, sem seguro, IUC nem manutenção. Os valores com ~ são estimados: os km pela energia carregada, ou o custo pelos km quando não há carregamentos nesse mês.</small></p>`:'<p><small>Escreve os km por mês (lá em cima) ou regista carregamentos para veres a comparação por mês.</small></p>'}`}
+  return `<p><label>Gasóleo a <input type="number" id="xdip" min="0.5" max="4" step="0.001" inputmode="decimal" value="${S.die.px||''}" placeholder="${dpM(hojeD().slice(0,7)).toFixed(3).replace('.',',')}"> €/L</label> <label>carro equivalente com <input type="number" id="xdil" min="2" max="20" step="0.1" inputmode="decimal" value="${F.l}"> L/100 km</label><br><small>${CBT}</small></p>
+<div class="xano"><p>⚡ Elétrico: <b>${eur(ekE*100)}/100 km</b>${c.ek!=null?'':' <small>(estimado com o preço de casa)</small>'} · ⛽ Gasóleo: <b>${eur(ekF*100)}/100 km</b> <small>(a ${eur(F.p,3)}/L, este mês)</small></p><p>💶 ${ekF>=ekE?'Poupas':'Pagas a mais'} <b class="${ekF>=ekE?'xmenos':'xmais'}">${eur(Math.abs(ekF-ekE)*100)}</b> em cada 100 km</p></div>
+${ok.length?`<div class="xtw"><table><thead><tr><th></th><th>Km</th><th>Elétrico</th><th>Gasóleo</th><th>Poupança</th></tr></thead><tbody>${Y.length?lin('<b>'+y+'</b>',so('km'),so('e'),Y.some(o=>!o.kr),Y.some(o=>o.ee),so('g')):''}${ok.slice(0,12).map(([m,o])=>lin(mes(m)+`<br><small>${eur(dpM(m),3)}/L</small>`,o.km,o.e,!o.kr,o.ee,o.g)).join('')}</tbody></table></div><p><small>Só energia, sem seguro, IUC nem manutenção. Os valores com ~ são estimados: os km pela energia carregada, ou o custo pelos km quando não há carregamentos nesse mês.</small></p>`:'<p><small>Escreve os km por mês (lá em cima) ou regista carregamentos para veres a comparação por mês.</small></p>'}`}
 // poupança desde a compra
 function paHtml(ck){const D=S.desde[ck]=S.desde[ck]||{},F=dieOf(ck),c=consumo(ck),odo=odoOf(ck);
-  const ekE=c.ek!=null?c.ek:consUse(ck)/100*hpOf(ck)*1.1,ekF=F.l/100*F.p,km=D.km0!=null&&odo?odo-D.km0:null;
+  const ekE=c.ek!=null?c.ek:consUse(ck)/100*hpOf(ck)*1.1,km=D.km0!=null&&odo?odo-D.km0:null;
   let h=`<p><label>Tenho o carro desde <input type="month" id="xpam" value="${D.m||''}"></label> <label>com <input type="number" id="xpak" min="0" step="1" inputmode="numeric" value="${D.km0??''}" placeholder="0"> km</label></p>`;
   if(km==null||km<=0)return h+'<p><small>Escreve os km que o carro tinha quando o compraste (0 se era novo) e o conta-quilómetros de hoje, lá em cima.</small></p>';
-  const pou=km*(ekF-ekE),mo=D.m?Math.max(1,(new Date().getFullYear()-+D.m.slice(0,4))*12+new Date().getMonth()+1-+D.m.slice(5,7)):null;
-  return h+`<div class="xano"><p>🚗 ${kmF(km)} km${mo?` em ${mo} ${mo===1?'mês':'meses'}`:''}</p><p>⛽ Em ${FN[F.t]} (${String(F.l).replace('.',',')} L/100 km a ${eur(F.p)}/L): ${eur(km*ekF)}</p><p>⚡ Em elétrico (${eur(ekE*100)}/100 km${c.ek!=null?' reais':', estimado com o preço de casa'}): ${eur(km*ekE)}</p><p>💶 Poupança acumulada: <b class="${pou>=0?'xmenos':'xmais'}">${pou>=0?'':'−'}${eur(Math.abs(pou))}</b>${mo?` <small>(≈ ${eur(pou/mo)} por mês)</small>`:''}</p></div><p><small>Só energia, com o preço do gasóleo e o consumo escritos aqui em cima.</small></p>`}
+  // km por mês desde a compra: os conhecidos, e o resto repartido por igual pelos outros meses
+  const h0=hojeD().slice(0,7),ms=D.m&&D.m<=h0?Array.from({length:mDif(D.m,h0)+1},(_,i)=>mAdd(D.m,i)):[h0],KQ=kmMes(ck),kn=ms.map(m=>(KQ[m]||{}).km||0),sk=kn.reduce((a,v)=>a+v,0),nz=kn.filter(v=>!v).length;
+  const kq=sk<km&&nz?kn.map(v=>v||(km-sk)/nz):kn.map(v=>v*km/(sk||1)),pm=ms.reduce((a,m,i)=>a+kq[i]*dpM(m),0)/km,cg=km*F.l/100*pm;
+  const pou=cg-km*ekE,mo=D.m?Math.max(1,(new Date().getFullYear()-+D.m.slice(0,4))*12+new Date().getMonth()+1-+D.m.slice(5,7)):null;
+  return h+`<div class="xano"><p>🚗 ${kmF(km)} km${mo?` em ${mo} ${mo===1?'mês':'meses'}`:''}</p><p>⛽ Em ${FN[F.t]} (${String(F.l).replace('.',',')} L/100 km a ${eur(pm,3)}/L${S.die.px||ms.length<2?'':', média destes meses'}): ${eur(cg)}</p><p>⚡ Em elétrico (${eur(ekE*100)}/100 km${c.ek!=null?' reais, pelos teus carregamentos':`, estimado: ${consUse(ck).toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh/100 km × ${eur(hpOf(ck),3)}/kWh de casa + 10 % de perdas`}): ${eur(km*ekE)}</p><p>💶 Poupança acumulada: <b class="${pou>=0?'xmenos':'xmais'}">${pou>=0?'':'−'}${eur(Math.abs(pou))}</b>${mo?` <small>(≈ ${eur(pou/mo)} por mês)</small>`:''}</p></div><p><small>Só energia, com o consumo escrito aqui em cima. ${S.die.px?'':'Nos meses sem km escritos, reparte os km por igual e aplica o preço médio do gasóleo de cada mês. '}O preço de casa muda-se no menu Custo.</small></p>`}
 function mtHtml(ck){const m=mtOf(ck),odo=odoOf(ck),pr=m.pr||{},ro=m.rot||{},rv=m.rev||{};
   const st=(f,n,u)=>f==null?'<small>ainda sem registo</small>':f<0?`<b class="xmais">passou ${kmF(-f)} ${u}</b>`:f<=n?`<b class="xmais">faltam ${kmF(f)} ${u}</b>`:`<small>faltam ${kmF(f)} ${u}</small>`;
   const fpr=pr.d?(pr.n||MTD.pr)-diasDe(pr.d):null,fro=ro.km!=null&&odo?ro.km+(ro.n||MTD.rot)-odo:null;
@@ -1526,7 +1530,7 @@ function lmFill(){const b=$('xlmx');if(!b)return;$('xlmo').checked=S.lmax.on!==f
 document.addEventListener('change',e=>{const i=e.target;if(!i.id&&!(i.classList&&(i.classList.contains('xmtn')||i.classList.contains('xaq'))))return;const ck=ckC();
   if(i.id==='xcck'){carFill();return}
   if(i.classList.contains('xaq')){const A=S.aq[ck]=S.aq[ck]||{},k=i.dataset.k,v=k==='t'||k==='i'?i.value:nf(i.value);if(v===''||v==null||v<0)delete A[k];else A[k]=v;sv();setTimeout(()=>{const f=document.activeElement,q=f&&f.classList&&f.classList.contains('xaq')?f.dataset.k:null;carFill();const n=q&&document.querySelector(`#xaql [data-k="${q}"]`);if(n)n.focus()},0);return}
-  if(i.id==='xdip'||i.id==='xdil'){const v=nf(i.value);if(v>0){if(i.id==='xdip')S.die.p=v;else S.die.l[ck]=v;sv()}carFill();return}
+  if(i.id==='xdip'||i.id==='xdil'){const v=nf(i.value);if(i.id==='xdip'){if(v>0)S.die.px=v;else delete S.die.px;sv()}else if(v>0){S.die.l[ck]=v;sv()}carFill();return}
   if(i.id==='xwbc'||i.id==='xwbd'){wbOf(ck);const A=S.wb[ck]=S.wb[ck]||{};if(i.id==='xwbc'){const v=nf(i.value);if(v>=0&&v!=null)A.c=v;else delete A.c}else{const v=i.value;if(!v)delete A.d;else if(v>='2010-01'&&v<=hojeD().slice(0,7))A.d=v;else return}sv();setTimeout(()=>{const f=document.activeElement&&document.activeElement.id;carFill();if((f==='xwbc'||f==='xwbd')&&$(f))$(f).focus()},0);return}
   if(i.id==='xodo'){const v=nf(i.value);mtOf(ck).odo=v>0?v:undefined;mtOf(ck).odod=hojeD();sv();carFill();return}
   if(i.id==='xpam'||i.id==='xpak'){const D=S.desde[ck]=S.desde[ck]||{};if(i.id==='xpam')D.m=i.value||undefined;else{const v=nf(i.value);D.km0=v==null?undefined:v}sv();carFill();return}
@@ -1582,7 +1586,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.id!=='xvl'&&t.id!==
 function mesHtml(){const t=new Date(),dd=t.getDate();const ref=dd<=3?new Date(t.getFullYear(),t.getMonth()-1,15):t,m=ref.toISOString().slice(0,7);
   const L_=S.log.filter(s=>s.d.slice(0,7)===m);if(!L_.length)return '';const F=S.fuel;let tot=0,co=0,caro=0,kdc=0,kall=0;
   const nm=new Date(m+'-01T12:00').toLocaleDateString('pt-PT',{month:'long'});const rows=[];
-  ['kia','ford','out'].forEach(ck=>{const S_=L_.filter(s=>s.car===ck);if(!S_.length)return;const fo=S_.filter(s=>!s.casa),pg=S_.reduce((a,s)=>a+s.c,0),kr=(kmMes(ck)[m]||{}).km||null,km=kr||S_.reduce((a,s)=>a+bat(s),0)/consUse(ck)*100,cb=km*flOf(ck)/100*F.p;
+  ['kia','ford','out'].forEach(ck=>{const S_=L_.filter(s=>s.car===ck);if(!S_.length)return;const fo=S_.filter(s=>!s.casa),pg=S_.reduce((a,s)=>a+s.c,0),kr=(kmMes(ck)[m]||{}).km||null,km=kr||S_.reduce((a,s)=>a+bat(s),0)/consUse(ck)*100,cb=km*flOf(ck)/100*fpM(m);
     tot+=pg;co+=cb;fo.forEach(s=>{caro+=Math.max(0,s.c-emCasa(s));if(s.dc)kdc+=s.kwh});kall+=S_.reduce((a,s)=>a+s.kwh,0);
     rows.push(`<p>🚗 <b>${esc(XV[ck].n.replace(/ \(.*/,''))}</b>: ${eur(pg)} · ${kr?'':'~'}${Math.round(km)} km${km?` · ${eur(pg/km*100)}/100 km`:''}${fo.length?` · fora de casa ${(v=>v>=0?'+'+eur(v):'−'+eur(-v))(fo.reduce((a,s)=>a+emCasa(s)-s.c,0))}`:''}</p>`)});
   tot=L_.reduce((a,s)=>a+s.c,0);
@@ -1630,6 +1634,10 @@ const lossCh=s=>s.casa?lossP(ckOf(s),false,hkOf(ckOf(s))):s.dc?lossP(ckOf(s),tru
 const emCasa=s=>s.casa?s.c:s.kwh/(1+lossCh(s))*(1+lossP(ckOf(s),false,hkOf(ckOf(s))))*hpOf(ckOf(s));
 const bat=s=>s.kwh/(1+lossCh(s));  // energia que entrou na bateria
 if(!S.fuel||typeof S.fuel!=='object')S.fuel={t:'g',p:1.70,l:6};if(!S.cons||typeof S.cons!=='object')S.cons={};
+// preço do combustível: média de cada mês em Portugal (window.COMB); se escreveres um preço (px), usa esse em todos os meses
+function cbM(m,t){const C=window.COMB&&window.COMB.m;if(!C)return null;const k=Object.keys(C).sort();if(!k.length)return null;return C[C[m]?m:m>k[0]?k[k.length-1]:k[0]][t==='d'?1:0]}
+function fpM(m){return S.fuel.px||cbM(m,S.fuel.t)||S.fuel.p}
+function dpM(m){return S.die.px||(S.fuel.t==='d'&&S.fuel.px)||cbM(m,'d')||S.die.p||1.91}
 function flOf(ck){return (S.fuel.lc&&S.fuel.lc[ck])||S.fuel.l||6}  // L/100 km do carro a combustível equivalente a cada carro
 const CSD={ford:18,kia:17,out:18};  // consumo de referência (kWh/100 km na bateria) até haver registos com km
 // consumo real: energia na bateria carregada entre a primeira e a última leitura do conta-quilómetros, a dividir pelos km
@@ -1691,17 +1699,17 @@ function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const 
   let h='<h4>🚗 Consumo real</h4><div class="xcons">'+['kia','ford'].concat(L_.some(s=>s.car==='out')?['out']:[]).map(ck=>{const c=consumo(ck),nm=esc(XV[ck].n.replace(/ \(.*/,''));
     if(!c.cb)return `<p><b>${nm}:</b> <small>ainda sem quilómetros. Escreve os km do mês no resumo aqui em baixo. Até lá uso ${String(CSD[ck]).replace('.',',')} kWh/100 km.</small></p>`;
     const n=x=>x.toLocaleString('pt-PT',{maximumFractionDigits:1});
-    return `<p><b>${nm}:</b> ${n(c.cb)} kWh/100 km na bateria <small>(${n(c.cw)} com as perdas do carregamento)</small> · autonomia real ≈ <b>${Math.round(c.aut)} km</b> com ${XV[ck].kwh} kWh <small>· ${k1(c.km)} km${c.mes?' (km por mês)':''}, ${c.n} ${c.n===1?'carregamento':'carregamentos'}</small><br>💶 Custo real: <b>${eur(c.ek*100)}/100 km</b> <small>(casa, solar e postos juntos)</small> · em ${FN[F.t]}: ${eur(flOf(ck)*F.p)}/100 km <button type="button" class="cl xcu" data-ck="${ck}">Usar nas rotas</button></p>`}).join('')+
+    return `<p><b>${nm}:</b> ${n(c.cb)} kWh/100 km na bateria <small>(${n(c.cw)} com as perdas do carregamento)</small> · autonomia real ≈ <b>${Math.round(c.aut)} km</b> com ${XV[ck].kwh} kWh <small>· ${k1(c.km)} km${c.mes?' (km por mês)':''}, ${c.n} ${c.n===1?'carregamento':'carregamentos'}</small><br>💶 Custo real: <b>${eur(c.ek*100)}/100 km</b> <small>(casa, solar e postos juntos)</small> · em ${FN[F.t]}: ${eur(flOf(ck)*fpM(hojeD().slice(0,7)))}/100 km <button type="button" class="cl xcu" data-ck="${ck}">Usar nas rotas</button></p>`}).join('')+
     '<small>Para ser certo, regista todos os carregamentos (também os de casa). Escreve os km de cada carro em cada mês, no resumo por mês aqui em baixo (o conta-quilómetros em «Mais» é opcional).</small>'+'</div>';
   h+=mesHtml()+ondeHtml()+solHtml()+prevHtml()+esHtml()+anoHtml();
   h+=`<h4>Resumo por mês</h4><p class="xlgh"><small>Poupança fora de casa = o que pagarias pela mesma energia em casa (preço de casa de cada carro, com as perdas da tomada; menu Custo) menos o que pagaste fora. Positivo: ficou mais barato fora. Negativo: teria sido mais barato em casa.</small></p>
-<p class="xlgh xfuel">⛽ Comparar com <select id="xfut"><option value="g" ${F.t==='g'?'selected':''}>gasolina</option><option value="d" ${F.t==='d'?'selected':''}>gasóleo</option></select> a <input type="number" id="xfup" min="0.5" max="4" step="0.01" inputmode="decimal" value="${F.p}"> €/L, carro a combustível equivalente ${['kia','ford'].map(c=>`${c==='kia'?'ao':'e ao'} ${esc(CN[c])}: <input type="number" class="xful" data-c="${c}" min="2" max="20" step="0.1" inputmode="decimal" aria-label="L/100 km, ${esc(CN[c])}" value="${flOf(c)}">`).join(' ')} L/100 km</p>`;
+<p class="xlgh xfuel">⛽ Comparar com <select id="xfut"><option value="g" ${F.t==='g'?'selected':''}>gasolina</option><option value="d" ${F.t==='d'?'selected':''}>gasóleo</option></select> a <input type="number" id="xfup" min="0.5" max="4" step="0.001" inputmode="decimal" style="width:6.5em" value="${F.px||''}" placeholder="média"> €/L, carro a combustível equivalente ${['kia','ford'].map(c=>`${c==='kia'?'ao':'e ao'} ${esc(CN[c])}: <input type="number" class="xful" data-c="${c}" min="2" max="20" step="0.1" inputmode="decimal" aria-label="L/100 km, ${esc(CN[c])}" value="${flOf(c)}">`).join(' ')} L/100 km<br><small>${CBT}</small></p>`;
   [...M].sort((a,b)=>a[0]<b[0]?1:-1).forEach(([m,G])=>{h+=`<div class="xrm"><b class="xrt">${mes(m).replace(/^./,c=>c.toUpperCase())}</b>`;let tk=0,tc=0,tf=0;
     [...G].sort((a,b)=>a[0]<b[0]?-1:1).forEach(([ck,o])=>{const car=XV[ck];h+=`<div class="xrc"><b>🚗 ${car?esc(car.n.replace(/ \(.*/,'')):'Sem carro indicado <small>(edita com ✏️)</small>'}</b>`;
       if(o.nf)h+=`<div>🔌 <b>Fora de casa:</b> ${o.nf} ${o.nf===1?'carregamento':'carregamentos'} · ${k1(o.kf)} kWh · pagaste <b>${eur(o.cf)}</b> (${eur(o.cf/o.kf,3)}/kWh). Em casa pagarias ${eur(o.h)}.</div><div class="xrp">Poupança fora de casa: ${sg(o.h-o.cf)}</div>`;
       if(o.nc)h+=`<div>🏠 <b>Em casa:</b> ${o.nc} ${o.nc===1?'carregamento':'carregamentos'} · ${k1(o.kc)} kWh · pagaste <b>${eur(o.cc)}</b></div>`;
       if(o.ns)h+=`<div>☀️ <b>Solar:</b> ${o.ns} ${o.ns===1?'carregamento':'carregamentos'} · ${k1(o.ks)} kWh · 0 € → poupaste ${sg(o.ks*hpOf(ck))} <small>(ao preço de casa)</small></div>`;
-      const kx=car&&kmMes(ck)[m],kr=kx?kx.km:null,km=kr||o.b/consUse(car?ck:carK())*100,fu=km*flOf(car?ck:carK())/100*F.p,pg=o.cf+o.cc;tk+=o.kf+o.kc+o.ks;tc+=pg;tf+=fu;
+      const kx=car&&kmMes(ck)[m],kr=kx?kx.km:null,km=kr||o.b/consUse(car?ck:carK())*100,fu=km*flOf(car?ck:carK())/100*fpM(m),pg=o.cf+o.cc;tk+=o.kf+o.kc+o.ks;tc+=pg;tf+=fu;
       if(car)h+=`<div class="xkmr">📏 Km feitos neste mês: <input type="number" class="xkmi" data-c="${ck}" data-m="${m}" min="0" step="1" inputmode="numeric" value="${kx&&!kx.lido?kr:''}" placeholder="${kr||'km'}"> ${kr?`<small>${kx.lido?'(lidos no conta-quilómetros dos carregamentos) ':''}· ${(o.b/kr*100).toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh/100 km · ${eur(pg/kr*100)}/100 km</small>`:''}</div>`;
       h+=`<div>⛽ ${kr?'Os ':'Os ~'}${Math.round(km)} km em ${FN[F.t]} custariam ${eur(fu)} → ${sg(fu-pg)}</div></div>`});
     h+=`<div class="xrtot">Total do mês: ${k1(tk)} kWh · pagaste <b>${eur(tc)}</b>${G.size>1?` · em ${FN[F.t]} ${eur(tf)} → ${sg(tf-tc)}`:''}</div></div>`});
@@ -1847,12 +1855,64 @@ def _nome_site(html):
     return html.replace("</title>", f'</title><meta name="application-name" content="{NOME_SITE}"><meta name="apple-mobile-web-app-title" content="{NOME_SITE}">', 1)
 
 
+COMB_URL = "https://raw.githubusercontent.com/datasets/eu-fuel-prices/main/data/fuel-prices.csv"
+
+
+def comb_ler(html):
+    """Precos medios mensais do combustivel ja guardados na pagina: {"t": dia da leitura, "m": {"AAAA-MM": [gasolina, gasoleo]}}."""
+    import json, re
+    x = re.search(r"<!--xcb--><script>window\.COMB=(\{.*?\})</script><!--/xcb-->", html, flags=re.S)
+    try:
+        return json.loads(x.group(1)) if x else None
+    except ValueError:
+        return None
+
+
+def aplicar_comb(html):
+    """Media mensal dos precos semanais de Portugal com impostos (Comissao Europeia, Weekly Oil Bulletin, via DataHub).
+    Le a fonte uma vez por dia; se falhar, ficam os precos que ja estavam na pagina."""
+    import csv, io, json, re, time, urllib.request
+    dados, hoje = comb_ler(html), time.strftime("%Y-%m-%d")
+    if not dados or dados.get("t") != hoje:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(COMB_URL, headers={"User-Agent": "Mozilla/5.0"}), timeout=60) as r:
+                txt = r.read().decode("utf-8")
+            M = {}
+            for q in csv.DictReader(io.StringIO(txt)):
+                if q["country_code"] == "PT" and q["date"] >= "2010" and q["petrol_with_tax"] and q["diesel_with_tax"]:
+                    M.setdefault(q["date"][:7], []).append((float(q["petrol_with_tax"]), float(q["diesel_with_tax"])))
+            m = {k: [round(sum(x[i] for x in v) / len(v), 3) for i in (0, 1)] for k, v in sorted(M.items())}
+            if len(m) < 150 or not all(0.5 < p < 4 for v in m.values() for p in v):
+                raise ValueError("dados inesperados")
+            dados = {"t": hoje, "m": m}
+        except Exception as ex:
+            print("Precos do combustivel: nao foi possivel atualizar (%s); ficam os anteriores." % ex)
+    if not dados:
+        return html
+    s = re.sub(r"<!--xcb-->.*?<!--/xcb-->", "", html, flags=re.S)
+    return s.replace("</head>", "<!--xcb--><script>window.COMB=%s</script><!--/xcb--></head>" % json.dumps(dados, separators=(",", ":")), 1)
+
+
+def preco_comb(fuel, m, site="cf/site/index.html"):
+    """EUR/L no mes m: o preco fixo escrito no site ou, sem ele, a media desse mes."""
+    if fuel.get("px"):
+        return float(fuel["px"])
+    try:
+        with open(site, encoding="utf-8") as f:
+            M = (comb_ler(f.read()) or {}).get("m")
+    except OSError:
+        M = None
+    if not M:
+        return float(fuel.get("p") or 1.7)
+    return M[m if m in M else max(M) if m > max(M) else min(M)][1 if fuel.get("t") == "d" else 0]
+
+
 def aplicar_extras_ui(html):
     """Filtros de potencia (AC/DC) e operadores, custo estimado por ficha com curva de carga, historico de preco,
     favoritos, rotas guardadas e localizacao. Blocos marcados: retira e volta a pôr. Se a pagina nao tiver
     os trechos esperados, deixa-a como esta (nao estraga a atualizacao)."""
     import re
-    html = _nome_site(html)
+    html = aplicar_comb(_nome_site(html))
     s = html
     s = re.sub(r"<!--xf-->.*?<!--/xf-->\n?", "", s, flags=re.S)
     s = re.sub(r"<!--xr-->.*?<!--/xr-->", "", s, flags=re.S)
@@ -2335,7 +2395,7 @@ def resumo_semanal(site):
         kwh = sum(s["kwh"] for s in S_)
         em_casa = sum(s["kwh"] / (1 + lch(s, k)) * (1 + lp(k, False, hko(k))) * hpo(k) for s in fora)
         km = sum(s["kwh"] / (1 + lch(s, k)) for s in S_) / consumo(k) * 100
-        comb = km * float((fuel.get("lc") or {}).get(k) or fuel.get("l") or 6) / 100 * float(fuel.get("p") or 1.7)
+        comb = km * float((fuel.get("lc") or {}).get(k) or fuel.get("l") or 6) / 100 * preco_comb(fuel, hoje.strftime("%Y-%m"))
         nome = CARROS[ck][0] if ck in CARROS else "Sem carro indicado"
         t = f"🚗 {nome}: {len(S_)} {'carregamento' if len(S_) == 1 else 'carregamentos'}, {kwh:.1f} kWh, pagaste {e(pago)}".replace(".", ",", 1)
         if fora:
@@ -2441,7 +2501,7 @@ def resumo_mensal(site, forcar=False):
         kr = (kmm.get(k) or {}).get(m)
         kr = kr if isinstance(kr, (int, float)) and kr > 0 else km_lidos(log, k, m, hoje)
         km = kr if isinstance(kr, (int, float)) and kr > 0 else bat / float(cons.get(k) or CARROS[k][2]) * 100
-        comb = km * float((fuel.get("lc") or {}).get(k) or fuel.get("l") or 6) / 100 * float(fuel.get("p") or 1.7)
+        comb = km * float((fuel.get("lc") or {}).get(k) or fuel.get("l") or 6) / 100 * preco_comb(fuel, m)
         tot += pago; tpou += pf; tcomb += comb
         fora_caro += sum(max(0, s["c"] - em_casa(s, k)) for s in fora)
         kdc += sum(s["kwh"] for s in fora if s.get("dc")); kall += kwh
