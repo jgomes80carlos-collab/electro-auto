@@ -18,6 +18,11 @@ on:
           - precos
           - semanal
           - mensal
+      continuar:
+        description: "so para precos: aproveita a ultima recolha guardada (por exemplo, se falhou ao gravar) em vez de ler tudo de novo"
+        required: false
+        default: false
+        type: boolean
 
 # As duas tarefas nunca correm ao mesmo tempo: a segunda espera pela primeira.
 concurrency:
@@ -58,7 +63,7 @@ jobs:
           done
       # Pedido a mao num dia em que a recolha ja ficou completa: le tudo de novo, em vez de aproveitar os precos da manha.
       - name: Recomecar se a recolha de hoje ja estava completa
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && !inputs.continuar
         run: |
           HOJE=$(date -u +%Y-%m-%d)
           if [ -e "saida/electroverse_pt_todos_$HOJE.csv" ]; then
@@ -91,12 +96,26 @@ jobs:
         run: |
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
-          git add cf/site/index.html cf/site/historico.csv
-          git add cf/site/outros.json cf/site/outros.js || true
-          git commit -m "Precos atualizados $(date -u +%Y-%m-%d)" || echo "Sem alteracoes"
-          # se outra tarefa gravou o site entretanto, fica a versao dela (a proxima corrida volta a atualizar)
-          git pull --rebase origin main || { echo "Conflito com outra atualizacao: fica a versao mais recente do repositorio"; git rebase --abort; git reset --hard origin/main; }
-          git push
+          # A recolha demora horas e o repositorio pode mudar entretanto. Para nunca perder os precos: guarda os
+          # ficheiros gerados, passa para o repositorio atual e volta a po-los por cima.
+          ANTES=$(git rev-parse HEAD)
+          mkdir -p "$RUNNER_TEMP/novo"
+          for f in index.html historico.csv outros.json outros.js; do [ -e "cf/site/$f" ] && cp "cf/site/$f" "$RUNNER_TEMP/novo/"; done
+          for n in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            cp "$RUNNER_TEMP"/novo/* cf/site/
+            # se o codigo do site mudou durante a recolha, volta a montar a pagina com o codigo novo
+            if [ "$(git rev-parse HEAD)" != "$ANTES" ]; then
+              python atualizar_pt_es.py --so-estado --site cf/site/index.html || cp "$RUNNER_TEMP/novo/index.html" cf/site/index.html
+              python outros_cartoes.py --site cf/site/index.html || true
+            fi
+            git add cf/site/index.html cf/site/historico.csv
+            git add cf/site/outros.json cf/site/outros.js || true
+            git commit -m "Precos atualizados $(date -u +%Y-%m-%d)" || echo "Sem alteracoes"
+            git push origin HEAD:main && exit 0
+          done
+          exit 1
       - name: Publicar no Cloudflare Pages
         if: steps.recolha.outputs.completa == '1'
         working-directory: cf
