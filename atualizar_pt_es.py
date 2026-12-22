@@ -640,8 +640,50 @@ def garantir_estado_ui(html, quando):
     html = aplicar_portagens(html)
     html = aplicar_mudancas_ui(html)
     html = aplicar_extras_ui(html)
+    html = aplicar_tomadas(html)
     html = aplicar_obd_ui(html)
     return html
+
+
+def aplicar_tomadas(html):
+    """Rota tomada a tomada: cada paragem usa o preco, a potencia, o custo e o tempo da mesma tomada,
+    dentro dos filtros, e a tomada escolhida e confirmada ao vivo (uma avariada nao conta)."""
+    if "X.tomar(" in html:
+        return html
+    i = html.find("async function vivo(stops,lv){")
+    j = html.find("function kmDe(", i)
+    k = html.find("    if(st.es>0&&stops.length){RT.bad=new Set();")
+    m = html.find("    stops.forEach((x,k)=>RT.si[x.i]=k+1);", k)
+    trocas = [
+        (html[i:j], """// estado ao vivo: guarda as tomadas de cada paragem em RT.fs e devolve os postos todos parados
+async function vivo(stops,lv){let j=[];try{j=await getJ('/estado?p='+stops.slice(0,12).map(x=>x.r[12]+','+x.r[13]).join(';'),20000)}catch(e){}
+  if(!Array.isArray(j))j=[];
+  return stops.filter((x,k)=>{const v=j[k];RT.fs.set(x.i,v&&Array.isArray(v.fichas)?v.fichas:[]);if(!v)return false;const e=v.evses;
+    if(e){const ok=(e.AVAILABLE||0)+(e.CHARGING||0);return !ok&&(lv==2||(e.OUTOFORDER||0)>0)}
+    return !!v.estado&&(v.estado==='OUTOFORDER'||(lv==2&&v.estado!=='AVAILABLE'&&v.estado!=='CHARGING'))}).map(x=>x.i)}
+"""),
+        (html[k:m], """    const pares=[];X.tomar(stops,b0,kmPct);
+    if(stops.length){RT.bad=new Set();msg('A confirmar o estado das paragens…');
+      for(let k=0;k<8;k++){const nv=stops.filter(x=>!RT.fs.has(x.i));if(!nv.length)break;
+        const bad=new Set(await vivo(nv,Math.max(1,st.es))),fora=stops.filter(x=>bad.has(x.i)||(x.tk&&X.morta(x.i,x.tk.c)));if(!fora.length)break;
+        fora.forEach(x=>{if(bad.has(x.i))RT.bad.add(x.i);pares.push(esc(x.r[0])+(bad.has(x.i)?'':' ('+X.tomN(x.tk.c)+')'))});
+        cur=filt();({stops,gap}=pickStops(c.km,first,au));X.tomar(stops,b0,kmPct)}}
+"""),
+        ("gap:null},trocas=0;", "gap:null};"),
+        ("    if(trocas)h+=`<div>${trocas} ${trocas>1?'paragens trocadas por estarem':'paragem trocada por estar'} fora de serviço neste momento.</div>`;",
+         "    if(pares.length)h+=`<div>Fora de serviço agora, por isso não contei com: ${pares.join(', ')}.</div>`;"),
+        ("RT.bad=null;const c=corr(", "RT.bad=null;RT.fs=new Map();RT.tk={};const c=corr("),
+        ("const cs=cur.filter(([r])=>ep(r)!=null&&r[14])", "const cs=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&X.tomadas(r,i).length)"),
+        (" · <b>${eur(x.r[7])}/kWh</b>${x.r[9]?' + '+eur(x.r[9])+' ativação':''}${x.r[5]?' · '+esc(x.r[5])+' kW':''}</li>`", "${X.parTxt(x)}</li>`"),
+        ("não há postos com estes filtros a menos de", "não há tomadas a funcionar com estes filtros a menos de"),
+    ]
+    s = html
+    for a, b in trocas:
+        if min(i, j, k, m) < 0 or s.count(a) != 1:
+            print(f"  aviso: rota tomada a tomada nao aplicada (falta o trecho {a[:60]!r}); o resto foi atualizado.")
+            return html
+        s = s.replace(a, b)
+    return s
 
 
 def aplicar_portagens(s):
@@ -868,7 +910,7 @@ X_CSS = """<style id="xcss">#op,#kw{display:none!important}
 .xtoast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:900;max-width:min(420px,90%);padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 4px 14px #0004}.xtoast[hidden]{display:none}
 .xrt{display:inline-flex;gap:6px;flex-wrap:wrap}.xrt select{min-height:44px;max-width:280px}
 #xver{position:fixed;width:max-content;box-sizing:border-box;left:50%;bottom:16px;transform:translateX(-50%);z-index:3000;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--p);color:#fff;font-size:15px;box-shadow:0 6px 20px #0006;max-width:calc(100vw - 32px)}#xver button{flex:none;width:auto;min-width:max-content;min-height:40px;padding:0 14px;border:0;border-radius:8px;background:#fff;color:#111;font:inherit;font-weight:700;cursor:pointer}#xord{width:auto}header #tm{margin-left:0!important}.xlgm{border-bottom:1px solid var(--line)}.xlgm>summary{cursor:pointer;padding:8px 0;font-size:15px}.xlgm .xlgu{margin-bottom:8px}.xlgu button[data-ed]{margin-left:10px}.xlgu .xdel{color:#cf222e;font-weight:700}.xlge{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);padding:8px!important;border-radius:8px}.xlge input{min-height:38px;font:inherit;font-size:14px}.xlge input[type=number]{width:6em}.xlge input[type=text]{width:12em}.xlge .go,.xlge .cl{all:revert;min-height:38px;padding:0 14px;font:inherit;border-radius:8px;cursor:pointer}.xlge .go{background:var(--p);color:#fff;border:0}.xrm{padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;line-height:1.5}.xrm .xrt{display:block;font-size:16px;margin-bottom:4px}.xrm ul{margin:2px 0 6px;padding-left:20px}.xsrch{position:relative;flex:1 1 240px;max-width:420px}.xsrch input{width:100%;min-height:44px;font:inherit;font-size:15px;padding:0 12px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);box-sizing:border-box}.xsr{position:absolute;z-index:1300;top:48px;left:0;right:0;max-height:60vh;overflow-y:auto;background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;box-shadow:0 8px 24px #0003}.xsr[hidden]{display:none}.xsr button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.xsr button:hover,.xsr button:focus{background:var(--card)}.xsr small{color:var(--mute)}.xsr p{margin:8px 12px}.xshb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xshw{margin:-4px 0 8px;font-size:13px}.xsht{width:100%;font:inherit;font-size:12px}.xnbx{margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.xnbx input[type=number]{width:5em;min-height:36px}.xnbx small,#xnbs{color:var(--mute);font-size:13px}#xwbc{width:6.5em}html[data-letra=g] body{font-size:18px}html[data-letra=g] header,html[data-letra=g] .xnav,html[data-letra=g] .xq,html[data-letra=g] .xarea,html[data-letra=g] #ls,html[data-letra=g] .leaflet-popup-content{zoom:1.15}#xaa[aria-pressed=true]{font-weight:800}#xsch label.go{min-height:44px;padding:0 18px;display:inline-flex;align-items:center;border-radius:10px;background:var(--p);color:#fff;font-weight:700;cursor:pointer}#xschv select{min-height:38px;font:inherit;max-width:14em}#xsolk,#xsolp{width:5em}.xkmd{all:unset;cursor:pointer;color:var(--mute);margin-left:2px}#xkmm{min-height:36px;font:inherit}.xkmr input{width:6.5em;min-height:34px;font:inherit}#xdtl .xdtc{width:8em}.xano{padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#1f6feb22,#1a7f3722);border:1px solid var(--line);font-size:15px}.xano p{margin:4px 0}#xanos{min-height:40px;margin-top:8px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xwat{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid #1a7f37;border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xwxm{display:block;flex-basis:100%;font-size:13px}#xdiar{width:4.5em;min-height:36px}#xdtl input[type=date]{min-height:36px;font:inherit}#xdtl input[type=number]{width:5.5em;min-height:36px}#xdtl td{padding:4px 6px}#xdtl p{margin:8px 0 4px}#xcarp input[type=number]{width:6.5em;min-height:36px;font:inherit}#xcarp input[type=month],#xcarp select{min-height:36px;font:inherit}#xmtl td,#xctl td{padding:5px 8px;vertical-align:top}.xmtok{min-height:36px!important;padding:0 10px!important;font-size:13px!important}#xmff{margin:6px 0}#xmfx{flex:1 1 14em}.xmfimg{flex-basis:100%;max-width:100%;border-radius:8px;margin-top:6px}#xlmv{width:5em;min-height:36px}#xcarp h4{margin:14px 0 6px}.xkgg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-width:640px}.xkgg label{display:flex;align-items:center;justify-content:space-between;gap:6px}.xkgg input{width:6em!important}#xkgl button{min-width:44px}#xaql label,#xwbl label,#xpal label{display:inline-flex;align-items:center;gap:6px;margin:3px 10px 3px 0;white-space:nowrap}.xvlb{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;flex-basis:100%;padding:6px 10px;border:1.5px dashed var(--bd);border-radius:10px}.xvlb input[type=number]{width:5em;min-height:36px}.xvlb small{flex-basis:100%;color:var(--mute)}.xrc{padding:4px 0 6px;border-bottom:1px dashed var(--line)}.xrc:last-of-type{border-bottom:0}.xcons p{margin:4px 0}.xcons .cl{min-height:34px;padding:0 10px;font:inherit;font-size:13px;border:1.5px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xfuel input[type=number]{width:5.5em}.xlgv{font-size:14px;min-height:1.3em}.xlgx summary{cursor:pointer;color:var(--mute);font-size:13px}.xlgx label{margin-top:5px}.xlge select{min-height:38px;font:inherit}.xrp{font-size:16px;margin:2px 0 4px}.xrp .xmenos{color:#1a7f37}.xrp .xmais{color:#cf222e}#xlgl details.xlgm>summary{background:none!important;color:var(--ink)!important;border:0!important;border-radius:0!important;font-weight:400}.xrtot{border-top:1px solid var(--line);padding-top:4px;margin-top:4px}.xtw{overflow-x:auto}.xtw th{font-size:12px;vertical-align:bottom}.xtw th small{font-weight:400;color:var(--mute)}.xtw td,.xtw th{white-space:nowrap;padding:6px 8px}#xref{width:5.5em}.xin>summary{display:none!important}.xnav{display:flex;gap:6px;padding:0 max(3vw,14px) 8px;overflow-x:auto;scrollbar-width:thin}.xnav button{flex:none;min-height:44px;padding:0 14px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}.xnav button[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.xbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:4px;border-radius:10px;background:var(--p);color:#fff;font-size:12px}.xbadge[hidden]{display:none}.xq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 max(3vw,14px) 10px}.xarea{padding:0 max(3vw,14px)}.xarea>details.rt{padding:0 0 12px}.xarea>details.rt[hidden],.xpanel[hidden]{display:none}.xpanel{display:flex;flex-wrap:wrap;gap:10px 22px;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.xg{display:flex;flex-direction:column;gap:6px;min-width:0}.xgt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.xgb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xgh{flex-basis:100%;margin:0;font-size:13px;color:var(--mute)}.xin>.xopp{position:static;box-shadow:none;width:auto;max-height:none;border:0;padding:0;background:none}.xarea .xalb{margin-top:0}#xarea details.rt>.rtf{margin-top:0}.xvf{display:flex;flex-direction:column;gap:2px;margin-top:4px}.xvf i{font-style:normal}.xsA{color:#1a7f37;font-weight:700}.xsC{color:#9a6700}.xsO{color:#cf222e}.xoc{font-size:12px;margin:0 0 8px}.xoc table{border-collapse:separate;border-spacing:2px;margin:3px 0;width:100%}.xoc th{font-weight:600;font-size:10px;color:var(--mute);text-align:center}.xoc tr th:first-child{text-align:left;white-space:nowrap}.xoc td{text-align:center;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:2px 0}.xoc td.xna{background:var(--line);color:var(--mute)}.xoc td.xnow{outline:2px solid var(--ink)}.xlgb{width:100%;min-height:40px;margin:0 0 8px;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--p);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.xlg{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.xlg[hidden]{display:none}.xlg label{display:flex;justify-content:space-between;align-items:center;gap:6px}.xlg input,.xlg select{min-height:34px;font:inherit;font-size:14px;max-width:60%}.xlg small{color:var(--mute)}.xlg .go{min-height:40px;border:0;border-radius:8px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer}.xlgu{list-style:none;margin:0;padding:0}.xlgu li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:6px 0;border-bottom:1px solid var(--line)}.xlgu button{all:unset;cursor:pointer;margin-left:8px;color:var(--mute)}.xlgh{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.xlgh input{min-height:40px;font:inherit;font-size:15px}.xlgh input[type=number]{width:6.5em}.xlgil{display:inline-flex;align-items:center;cursor:pointer}.xalb .go{min-height:44px;padding:0 18px;font:inherit;font-weight:700;border:0;border-radius:10px;background:var(--p);color:#fff;cursor:pointer}.xalb .cl{min-height:44px;padding:0 14px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xmcbt{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--p);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-left:auto}#xmc{position:fixed;inset:0;z-index:5000;background:#0b0d12;color:#fff;overflow-y:auto;padding:14px;font-size:20px}#xmc[hidden]{display:none}.xmcon{overflow:hidden}.xmch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.xmch b{font-size:26px}.xmch span{color:#9aa4b2;font-size:15px;flex:1}.xmch button{width:56px;height:56px;border-radius:50%;border:2px solid #9aa4b2;background:none;color:#fff;font-size:26px;cursor:pointer}.xmcc{margin:14px 0;padding:14px;border-radius:16px;background:#151b24}.xmcn{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:24px;font-weight:700}.xmcn span{overflow:hidden;text-overflow:ellipsis}.xmcn b{font-size:34px;color:#58a6ff;white-space:nowrap}.xmcn small{font-size:16px;color:#9aa4b2}.xmci{color:#c9d1d9;font-size:17px;margin:6px 0}.xmcv{font-size:18px;min-height:1.2em}.xok{color:#3fb950}.xko{color:#f85149}.xmcg{display:block;margin-top:10px;padding:16px;border-radius:12px;background:#1f6feb;color:#fff;text-align:center;font-size:24px;font-weight:800;text-decoration:none}.xmcm{color:#9aa4b2;font-size:16px}.xfav[hidden]{display:none}.xcfp .xopp{width:min(340px,92vw)}.xcfp label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}.xcfp input{width:5.5em;min-height:36px}.xcfp small{color:var(--mute)}#xll{display:flex;flex-direction:column;gap:4px}#xlr{min-height:36px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
-.xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}
+.xcasa .xmais{color:#cf222e}.xcasa .xmenos{color:#1a7f37}.xav{margin:0 0 8px;padding:6px 8px;border-radius:8px;background:#fff4d6;color:#5c3d00;font-size:12px;font-weight:600}.xwr{margin-right:4px}.xrs2{margin-top:6px}.xalt{display:block;opacity:.8}
 .xalb{margin-top:10px;font-size:14px;max-width:900px}.xalb table{border-collapse:collapse;width:100%}.xalb td,.xalb th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.xalb input[type=number]{width:5.5em;min-height:40px}.xalb input[type=checkbox]{width:20px;height:20px;accent-color:var(--p)}.xalb textarea{width:100%;font:12px monospace}.xalh{color:var(--mute);font-size:13px}.leaflet-popup-content{max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain}
 /*des*/
 :root{--r:14px;--sh:0 1px 2px rgb(0 0 0/.06),0 4px 14px rgb(0 0 0/.06);--pl:light-dark(#e8f0fe,#132038);--ok:light-dark(#1a7f37,#3fb950);--ko:light-dark(#cf222e,#f85149)}
@@ -1175,7 +1217,7 @@ const dist=r=>ME?hav(ME.lat,ME.lon,r[12],r[13]):null;
 const cmp=(x,y)=>{if(S.ord==='d'&&ME)return dist(x[0])-dist(y[0]);if(S.ord==='c'){const a=custo(x[0],x[1]),b=custo(y[0],y[1]);return (a?a.s.tot:1e9)-(b?b.s.tot:1e9)}return 0};
 const fk=v=>v<1?Math.round(v*1000)+' m':v.toLocaleString('pt-PT',{maximumFractionDigits:v<10?1:0})+' km';
 const fmin=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
-const li=(r,i)=>{const o=[];if(S.ord==='c'){const b=custo(r,i);o.push(b?'≈ '+eur(b.s.tot):'sem custo')}if(ME)o.push('📍 '+fk(dist(r)));return o.length?'<small class="xli">'+o.join(' · ')+'</small>':''};
+const li=(r,i)=>{const o=[];if(S.ord==='c'){const b=custo(r,i);o.push(b?'≈ '+eur(b.s.tot):'sem custo')}if(ME)o.push('📍 '+fk(dist(r)));if(RT.tk&&RT.si&&RT.si[i]&&RT.tk[i])o.unshift(tomN(RT.tk[i])+': '+eur(RT.tk[i].p));return o.length?'<small class="xli">'+o.join(' · ')+'</small>':''};
 const star=r=>(FAV.has(key(r))?'<span class="xst" title="Favorito">★</span>':'')+(r[16]==='O'||(r[15]!=null&&anom(r))?'<span class="xwr" title="Fora de serviço ou preço fora do normal">⚠️</span>':'');
 // ---- histórico de preço (historico.csv): degraus com o preço mais baixo de tabela
 const pf=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.'));
@@ -1251,12 +1293,12 @@ const MEK='ev-me';let MEV=false;
 const meGuarda=()=>{MEV=false;try{localStorage.setItem(MEK,JSON.stringify([+ME.lat.toFixed(3),+ME.lon.toFixed(3),Date.now()]))}catch(e){}};
 const vistaPt=()=>map.fitBounds(CONT,{animate:false});
 function perto(){const B=cur.filter(([r])=>ep(r)!=null&&r[14]&&r[16]!=='O').map(([r,i])=>({r,i,d:dist(r)})),ck=carK(),kk=2*1.3*(consUse(ck)/100*hpOf(ck)+(+S.tv||0)/50);
-  for(const R of [25,50]){const L_=B.filter(x=>x.d<=R).map(x=>{const b=custo(x.r,x.i);return b?{...x,t:b.s.tot,v:b.s.tot+x.d*kk}:null}).filter(Boolean);if(L_.length>=3||R===50)return L_.sort((a,b)=>a.v-b.v).slice(0,3)}}
+  for(const R of [25,50]){const L_=B.filter(x=>x.d<=R).map(x=>{const b=custo(x.r,x.i);return b?{...x,c:b.c,t:b.s.tot,v:b.s.tot+x.d*kk}:null}).filter(Boolean);if(L_.length>=3||R===50)return L_.sort((a,b)=>a.v-b.v).slice(0,3)}}
 function ptFill(){const b=$('xpt');if(!b)return;
   if(RT.off){b.hidden=true;return}b.hidden=false;
   if(!ME){b.innerHTML='<button type="button" class="xptg" data-loc="1">📍 Mostrar os 3 postos que mais compensam perto de ti</button>';return}
   const L_=perto();b.innerHTML=`<p>${MEV?'Perto da tua última localização':'O que mais compensa perto de ti'} <small>${esc(XV[carK()].n.replace(/ \(.*/,''))}, ${S.sa}→${S.sb} %</small>${MEV?' <button type="button" class="xptl" data-loc="1">Atualizar</button>':''}</p>`+
-    (L_.length?`<div class="xptr">${L_.map(x=>`<button type="button" data-pt="${x.i}"><i style="background:${colorOf(x.r)}"></i><span><b>${esc(x.r[0])}</b><small>a ${fk(x.d)} · ${eur(ep(x.r))}/kWh</small></span><em>${eur(x.t)}</em></button>`).join('')}</div>`:'<p class="xptn">Nenhum posto a menos de 50 km com estes filtros.</p>')}
+    (L_.length?`<div class="xptr">${L_.map(x=>`<button type="button" data-pt="${x.i}"><i style="background:${colorOf(x.r)}"></i><span><b>${esc(x.r[0])}</b><small>a ${fk(x.d)} · ${tomN(x.c)}, ${eur(x.c.p)}/kWh</small></span><em>${eur(x.t)}</em></button>`).join('')}</div>`:'<p class="xptn">Nenhum posto a menos de 50 km com estes filtros.</p>')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#xpt button');if(!t)return;if(t.dataset.loc){locate(true);return}
   const mk=marks[+t.dataset.pt];if(!mk)return;if(!map.hasLayer(mk))mk.addTo(map);map.setView(mk.getLatLng(),15);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
 // ao abrir: se a localização já está autorizada usa-a sem perguntar; senão, a última conhecida; senão, Portugal
@@ -1407,12 +1449,29 @@ function anom(r){if(!MED)medianas();const p=r[7];if(p==null)return '';
 const aviso=r=>{const o=[],x=anom(r);if(r[16]==='O')o.push('⚠️ Posto fora de serviço na última leitura');if(x)o.push('⚠️ Preço fora do normal: '+x);return o.length?`<div class="xav">${o.map(esc).join('<br>')}</div>`:''};
 // ---- planeador: paragens que dão o custo total mais baixo (energia + ativação + minutos + valor do tempo − energia que sobra à chegada, a preço de casa)
 const VL=()=>!!(S.vl&&S.vl.on),VLD=3;
+// tomadas que contam numa rota: servem no carro, têm preço, cumprem os filtros (preço, tipo, ativação, viagem longa) e não estão avariadas
+const catC=c=>c.p===0?(c.fee?'a':'g'):c.p<0.20?'p':'c';
+const tomOk=c=>c.p!=null&&(st.mx>=MXA||c.p<=st.mx+1e-9)&&st.cat[catC(c)]&&(!st.na||!c.fee)&&(allK()||S.kc[cls(c)])&&(!VL()||c.kw>=S.vl.kw);
+function morta(i,c){const F=RT.fs&&RT.fs.get(i);if(!F)return false;const m=F.filter(f=>c.ap?f.kw===c.kw:f.f===c.f&&(!f.kw||!c.kw||Math.abs(f.kw-c.kw)<1));
+  return m.length>0&&m.every(f=>f.st!=='AVAILABLE'&&f.st!=='CHARGING')&&(st.es==2||m.some(f=>f.st==='OUTOFORDER'))}
+const tomadas=(r,i)=>{const V=XV[$('rcar').value];return V?conns(r).filter(c=>serve(c,V)&&tomOk(c)&&!morta(i,c)):[]};
+const igual=(a,b)=>a.f===b.f&&a.kw===b.kw&&a.p===b.p&&a.fee===b.fee&&a.mn===b.mn;
+const tomN=c=>esc(c.f)+(c.kw?' '+c.kw.toLocaleString('pt-PT')+' kW':'');
+// em cada paragem fixa a tomada (x.tk), a bateria à chegada (x.ch) e as alternativas no mesmo posto (x.alt)
+function tomar(stops,b0,kp){const ck=$('rcar').value,V=XV[ck],bc=Math.min(100,Math.max(10,num('rbc',80))),tv=Math.max(0,S.tv||0);let pk=0,pb=b0;RT.tk={};if(!V)return;
+  stops.forEach(x=>{x.ch=pb-(x.km-pk)/kp;pk=x.km;pb=bc;const a=Math.max(0,Math.min(99,x.ch)),T=conns(x.r).filter(c=>serve(c,V)&&c.p!=null&&!morta(x.i,c)).map(c=>({c,s:sim(c,V,a,bc,ck)})),v=q=>q.s.tot+tv*q.s.h;
+    const O=T.filter(q=>tomOk(q.c)).sort((p,q)=>v(p)-v(q));x.tk=(x.xc&&O.find(q=>igual(q.c,x.xc.q.c)))||O[0]||null;
+    x.alt=x.tk?T.filter(q=>q!==x.tk&&!q.c.su&&(q.s.tot<x.tk.s.tot-.005||q.s.h<x.tk.s.h-1/60)).sort((p,q)=>p.s.tot-q.s.tot):[];if(x.tk)RT.tk[x.i]=x.tk.c})}
+// texto de uma paragem: preço, bateria, tempo e custo são sempre os da mesma tomada
+function parTxt(x){const t=x.tk;if(!t)return '';const bc=Math.min(100,Math.max(10,num('rbc',80))),pr=c=>`${eur(c.p)}/kWh`+(c.mn?` + ${eur(c.mn)}/min`:'')+(c.fee?` + ${eur(c.fee)} ativação`:'');
+  return ` · <b>${tomN(t.c)}: ${pr(t.c)}</b> · ${Math.round(x.ch)}→${bc} %, ~${fmin(t.s.h)}, <b>≈ ${eur(t.s.tot)}</b>`+
+    x.alt.map(q=>{const d=q.s.tot-t.s.tot;return `<small class="xalt">No mesmo posto, ${tomN(q.c)} a ${pr(q.c)}: ≈ ${eur(q.s.tot)} (${d<0?'menos '+eur(-d):'mais '+eur(d)}), ~${fmin(q.s.h)}${tomOk(q.c)?'':' · fora dos teus filtros'}</small>`}).join('')}
 function pick(total,first,au){
   if(S.pm!=='c'&&!VL())return null;const ck=$('rcar').value,V=XV[ck];if(!V)return null;
   const b0=Math.min(100,Math.max(1,num('rb0',80))),bm=Math.min(60,Math.max(0,num('rbm',10))),bc=Math.min(100,Math.max(bm+10,num('rbc',80)));
   const kp=au/(bc-bm),tv=Math.max(0,S.tv||0),mc=Math.min(15,(bc-bm)/2);// mc: carregar pelo menos isto em cada paragem
   const C=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&RT.off[i]<=(VL()?Math.min(RT.dv,VLD):RT.dv)).map(([r,i])=>{
-    const cs=conns(r).filter(c=>serve(c,V)&&c.p!=null&&(!VL()||c.kw>=S.vl.kw)).map(c=>{const dc=isDC(c),E=new Float64Array(101),H=new Float64Array(101);
+    const cs=tomadas(r,i).map(c=>{const dc=isDC(c),E=new Float64Array(101),H=new Float64Array(101);
       for(let s=0;s<100;s++){const x=carga(ck,dc,c.kw,s,s+1);E[s+1]=E[s]+x.E;H[s+1]=H[s]+x.h}return {c,E,H}});
     return {r,i,km:RT.at[i],off:RT.off[i],cs}}).filter(x=>x.cs.length).sort((a,b)=>a.km-b.km);
   const at=(A,s)=>{const k=Math.max(0,Math.min(99,Math.floor(s)));return A[k]+(A[k+1]-A[k])*(Math.max(0,Math.min(100,s))-k)};
@@ -1432,14 +1491,11 @@ function pick(total,first,au){
 }
 function rsum(stops){
   const ck=$('rcar').value,V=XV[ck];if(!V||!stops.length)return '';
-  const bc=Math.min(100,Math.max(10,num('rbc',80)));let tot=0,cas=0,hh=0;const L_=[];
-  const tv=Math.max(0,S.tv||0);
-  stops.forEach((x,k)=>{const a=Math.max(0,Math.min(99,x.ch==null?20:x.ch));let b=null;
-    conns(x.r).forEach(c=>{if(!serve(c,V)||(x.xc&&(x.xc.q.c.f!==c.f||x.xc.q.c.kw!==c.kw||x.xc.q.c.p!==c.p||x.xc.q.c.fee!==c.fee)))return;const s=sim(c,V,a,bc,ck);if(s&&(!b||s.tot+tv*s.h<b.s.tot+tv*b.s.h))b={c,s}});
-    if(!b)return;tot+=b.s.tot;hh+=b.s.h;cas+=casa(ck,a,bc).tot;L_.push(`${k+1}: ${esc(b.c.f)} ${b.c.kw||''} kW, ${Math.round(a)}→${bc} %, ~${fmin(b.s.h)}, ≈ ${eur(b.s.tot)}`)});
-  if(!L_.length)return '';
+  const bc=Math.min(100,Math.max(10,num('rbc',80))),tv=Math.max(0,S.tv||0);let tot=0,cas=0,hh=0,n=0;
+  stops.forEach(x=>{if(!x.tk)return;n++;tot+=x.tk.s.tot;hh+=x.tk.s.h;cas+=casa(ck,Math.max(0,Math.min(99,x.ch)),bc).tot});
+  if(!n)return '';
   const df=tot-cas;
-  return `<div class="xrs2"><b>💶 Custo estimado das paragens: ≈ ${eur(tot)}</b> · ~${fmin(hh)} a carregar · em casa a mesma energia custaria ${eur(cas)} (${df>=0?'pagas mais '+eur(df):'poupas '+eur(-df)})${S.pm==='c'?' · paragens escolhidas pelo custo total':''}<br><small>${L_.join(' · ')}</small></div>`;
+  return `<div class="xrs2"><b>💶 Custo estimado das paragens: ≈ ${eur(tot)}</b> · ~${fmin(hh)} a carregar · em casa a mesma energia custaria ${eur(cas)} (${df>=0?'pagas mais '+eur(df):'poupas '+eur(-df)})${S.pm==='c'?`<br><small>${tv?`Escolhi a tomada pelo custo mais o teu tempo, a ${eur(tv)}/h. Se baixares esse valor, ganham as mais baratas e lentas.`:'Escolhi só pelo custo, sem contar o teu tempo.'}</small>`:''}</div>`;
 }
 // ---- alertas dos favoritos (ficheiro alertas.csv no GitHub; o aviso vai pela ntfy)
 function alFill(){const ks=[...FAV].filter(k=>KM.has(k));$('xals').textContent=ks.length?`· ${ks.length} favoritos`:'· sem favoritos';
@@ -2137,7 +2193,7 @@ function layout(){
 }
 function fCount(){setTimeout(()=>{const b=$('xfc');if(!b)return;const n=filtN();
   b.hidden=!n;b.textContent=n},0)}
-return {obd:{S,sv,XV,curva},opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
+return {obd:{S,sv,XV,curva},opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
 })();
 window.EVX=X;
 /*/xt*/
