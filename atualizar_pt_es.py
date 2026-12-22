@@ -2270,6 +2270,7 @@ def aplicar_extras_ui(html):
     # tres cores por preco do kWh (e cinzento sem preco); o tamanho destaca os baratos
     s = re.sub(r"^const (?:colorOf|COR)=.*$", lambda _: X_COR, s, flags=re.M)
     s = re.sub(r"radius:(?:r\[15\]|ep\(r\))!=null[^}]*?,fillColor:colorOf\(r\),fillOpacity:[^}]*?\}", "radius:ep(r)!=null&&ep(r)<.2?7:4.5,weight:1,color:'#fff',fillColor:colorOf(r),fillOpacity:.9}", s)
+    s = re.sub(r"Azul, âmbar e magenta têm.*?abaixo de 0,36 €/kWh;", "Cores: azul até 0,20 €/kWh, amarelo de 0,20 a 0,45 €/kWh e vermelho a partir de 0,45 €/kWh; os pontos maiores são os baratos;", s, count=1, flags=re.S)
     if s.count("Os preços na Electroverse mudam:") == 1:
         s = s.replace("Os preços na Electroverse mudam:", X_NOTA + "Os preços na Electroverse mudam:")
     s = s.replace("radius:r[15]!=null?10:big(r[11])?7:5,weight:r[15]!=null?4:big(r[11])?2:1,color:r[15]!=null?'#111':'#fff'",
