@@ -1039,7 +1039,7 @@ X_LOG = """<!--xlg--><details class="rt" id="xsyp"><summary>☁️ Guardar no si
 <div id="xmc" hidden role="dialog" aria-label="Modo carro"><div class="xmch"><div><b>Modo carro</b><span id="xmcs"></span></div><button type="button" id="xmcx" aria-label="Sair do modo carro">✕</button></div><div id="xmcl"></div><p class="xmcm">Não mexas no telemóvel a conduzir: pede a quem vai contigo ou para o carro.</p></div><!--/xlg-->
 """
 X_MCB = """<!--xmcb--><button type="button" id="xmcb" class="xmcbt">🚗 Modo carro</button><!--/xmcb-->"""
-X_PWA = """<!--xpwa--><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#063a52"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><!--/xpwa-->"""
+X_PWA = """<!--xpwa--><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials"><meta name="theme-color" content="#063a52"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><!--/xpwa-->"""
 X_NOTA = """<!--xn-->Potência: AC até 22 kW, DC rápido até 149 kW e DC ultra a partir de 150 kW, vistos conector a conector; com preço máximo, só conta um conector desse tipo abaixo desse preço. Custo estimado (⚡): simula a carga entre as percentagens escolhidas com a curva de carga típica do carro, limitada pela potência de cada ficha, e soma as perdas (por velocidade, editáveis em ⚙️), a taxa de ativação e o custo por minuto; no posto podes escolher a ficha e comparar com carregar em casa. Nas rotas, "Mais barato no total" escolhe as paragens com o custo total mais baixo (energia, ativação, minutos e o valor do teu tempo, descontando a energia que sobra à chegada a preço de casa). ⚠️ marca postos fora de serviço ou com preço muito acima do habitual do operador ou da recolha anterior. É uma estimativa. Favoritos, rotas guardadas e filtros ficam só neste browser. A localização (◎ no mapa) só é usada no teu aparelho para ordenar os postos pela distância em linha reta. <!--/xn-->"""
 X_CSS = """<style id="xcss">#op,#kw{display:none!important}
 .xk{display:inline-flex;flex-wrap:wrap;gap:6px}.xkc,.xfav,.xop summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--bd);border-radius:22px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
@@ -1363,6 +1363,10 @@ html[data-nav] #xnvc:not([hidden]){display:block;position:absolute;z-index:1100;
 .xrc button.xrna{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:calc(100% - 32px);margin:14px 16px 0;min-height:52px;border-radius:12px;background:var(--bt);color:var(--btx);font-weight:600;font-size:17px;cursor:pointer}.xrc button.xrna:focus-visible{outline:3px solid var(--casa)}.xrna+a.xrg{background:none!important;color:var(--ink)!important;border-color:var(--line)!important}
 .pp .lk button{flex:1;padding:9px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.xnvp svg{transition:none}}
+/* atualizar agora */
+.xat{flex:1 0 100%!important}.xatb{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px}.xatb button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);cursor:pointer}.xatb button:hover{background:var(--pl)}.xatb button:focus-visible{outline:3px solid var(--casa)}.xatb button:disabled{opacity:.55;cursor:default}.xatb b{font:600 17px/1.2 var(--tit);color:var(--bt)}.xatb small{color:var(--mute);font-size:13px;line-height:1.35}
+#xatf{margin:12px 0 0}#xatf[hidden]{display:none}#xatf label{display:block;font-size:14px;margin-bottom:6px}#xatf span{display:flex;gap:8px;max-width:560px}#xatf input{flex:1;min-width:0;min-height:46px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}#xatf button,#xatm button{min-height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--bt);color:var(--btx);font:inherit;font-weight:600;cursor:pointer}#xatm{margin:10px 0 0;font-size:15px}
+@media (min-width:860px){#xp-c>.xat{grid-column:1/-1!important;grid-row:1!important}#xp-c:not([hidden])>.xg:nth-of-type(2){grid-column:1!important;grid-row:auto!important}#xp-c:not([hidden])>.xg:nth-of-type(3){grid-column:2!important;grid-row:2/span 3!important}}
 </style>"""
 X_JS = r"""/*xt*/
 const X=(()=>{
@@ -2196,7 +2200,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 // aviso de versão nova: compara a versão desta página com a publicada (versao.txt), ao voltar à janela e de 10 em 10 minutos
 const VER='__VERSAO__';let VERT=0;
 async function verNova(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VERT<60000||$('xver'))return;VERT=Date.now();
-  try{const r=await fetch('versao.txt',{cache:'no-store'});if(!r.ok)return;const e=(await r.text()).trim();if(!/^[0-9a-f]{12}$/.test(e)||e===VER)return;
+  try{const r=await fetch('versao.txt',{cache:'no-store',redirect:'manual'});if(r.type==='opaqueredirect'){if($('xver'))return;const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>A tua sessão terminou.</span> <button type="button">Entrar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);return}if(!r.ok)return;const e=(await r.text()).trim();if(!/^[0-9a-f]{12}$/.test(e)||e===VER)return;
     const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>🔄 Há uma versão nova do site.</span> <button type="button">Atualizar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}catch(e){}}
 setTimeout(verNova,3000);setInterval(verNova,600000);document.addEventListener('visibilitychange',verNova);addEventListener('focus',verNova);
 addEventListener('offline',()=>toast('Sem rede: estás a ver a última versão guardada. Os favoritos (★) continuam disponíveis.'));
@@ -2394,6 +2398,31 @@ $('xsyl').addEventListener('click',()=>{const c=$('xsyc').value.trim();if(c.leng
   SY.c=c;try{localStorage.setItem('ev-sync',c)}catch(e){}sySync();syPull()});
 $('xsyd').addEventListener('click',()=>{SY.c='';try{localStorage.removeItem('ev-sync')}catch(e){}sySync()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.c)syPull()});
+// ---- «Atualizar agora»: pede ao GitHub (função /atualizar) os preços em modo rápido ou o estado, com o código pessoal
+const ATU={t:0,m:'',id:0,ini:0};
+const atuCod=()=>{let c=SY.c;try{c=localStorage.getItem('ev-cod')||c}catch(e){}return c||''};
+function atuIni(pC){const d=document.createElement('div');d.className='xg xat';d.innerHTML=`<div class="xgt">Atualizar agora</div><div class="xatb"><button type="button" data-atu="rapido"><b>Preços</b><small>favoritos e até 0,20 €, cerca de 6 min</small></button><button type="button" data-atu="estado"><b>Estado</b><small>livres, ocupados e avariados, cerca de 3 min</small></button></div>
+<form id="xatf" hidden><label for="xatc">O teu código (só uma vez neste aparelho)</label><span><input type="password" id="xatc" autocomplete="off"><button type="submit">Continuar</button></span></form><p id="xatm" role="status" hidden></p>`;pC.prepend(d);
+  d.querySelectorAll('[data-atu]').forEach(b=>b.addEventListener('click',()=>{ATU.m=b.dataset.atu;atuPede()}));
+  $('xatf').addEventListener('submit',e=>{e.preventDefault();const c=$('xatc').value.trim();if(c.length<8){atuMsg('O código tem pelo menos 8 caracteres.');return}try{localStorage.setItem('ev-cod',c)}catch(_){}$('xatf').hidden=true;$('xatc').value='';atuPede(c)});
+  $('xatm').addEventListener('click',e=>{if(e.target.closest('button'))location.reload()})}
+const atuMsg=(t,b)=>{const m=$('xatm');m.hidden=!t;m.textContent=t;if(b)m.insertAdjacentHTML('beforeend',' <button type="button">Ver os dados novos</button>')};
+const atuPar=x=>document.querySelectorAll('[data-atu]').forEach(b=>b.disabled=x);
+const atuNome=m=>m==='rapido'?'Os preços':m==='estado'?'O estado':m==='precos'?'A recolha completa de preços':'Uma atualização';
+async function atuPede(c){c=c||atuCod();if(!c){$('xatf').hidden=false;$('xatc').focus();atuMsg('');return}atuPar(true);atuMsg('A pedir…');
+  try{const r=await fetch('atualizar',{method:'POST',headers:{'X-Codigo':c,'Content-Type':'application/json'},body:JSON.stringify({modo:ATU.m})}),j=await r.json();
+    if(r.status===401){try{localStorage.removeItem('ev-cod')}catch(_){}atuPar(false);$('xatf').hidden=false;$('xatc').focus();atuMsg(j.erro);return}
+    if(r.status===409){ATU.id=j.corrida.id;ATU.ini=0;atuMsg(`${atuNome(j.corrida.modo)} já ${j.corrida.modo==='rapido'?'estão':'está'} a atualizar desde as ${hmD(j.corrida.inicio)}. Espera que acabe.`);atuVe(20000);return}
+    if(!r.ok){atuPar(false);atuMsg(j.erro||'Não consegui pedir a atualização.');return}
+    ATU.id=0;ATU.ini=Date.now();atuMsg('Pedido feito. A começar…');atuVe(8000)}
+  catch(e){atuPar(false);atuMsg('Sem ligação ao site. Tenta outra vez.')}}
+const hmD=d=>new Date(d).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'});
+function atuVe(ms){clearTimeout(ATU.t);ATU.t=setTimeout(async()=>{
+  try{const j=await fetch('atualizar',{cache:'no-store'}).then(r=>r.json()),c=j.corrida;
+    const meu=c&&(ATU.id?c.id===ATU.id:Date.parse(c.inicio)>ATU.ini-60000);
+    if(meu){ATU.id=c.id;if(!c.ativa){atuPar(false);atuMsg(c.bem?`Pronto às ${hmD(c.fim)}.`:'A atualização falhou. Os dados anteriores continuam.',c.bem);return}atuMsg(`A atualizar desde as ${hmD(c.inicio)}. Podes sair desta página.`)}
+    else if(ATU.ini&&Date.now()-ATU.ini>180000){atuPar(false);atuMsg('O GitHub ainda não começou. Tenta outra vez daqui a pouco.');return}}catch(e){}
+  atuVe(20000)},ms)}
 // ---- arrumação em menus: uma barra com botões; cada um abre um painel (um de cada vez)
 function layout(){
   if($('xnav'))return;
@@ -2447,7 +2476,7 @@ function layout(){
   if(location.hash==='#mudancas')k0='mud';else if(!k0){try{k0=sessionStorage.getItem('ev-menu')||null}catch(e){}if(k0==='f')k0=null}
   M.forEach(([k,,el])=>{if(el.tagName==='DETAILS')el.addEventListener('toggle',()=>{if(el.open&&el.hidden)show(k)})});
   show(k0&&M.some(m=>m[0]===k0)?k0:null);
-  painelIni();
+  painelIni();atuIni(pC);
   document.addEventListener('click',fCount);document.addEventListener('change',fCount);fCount();
 }
 function fCount(){setTimeout(()=>{const b=$('xfc');if(!b)return;const n=filtN();
@@ -3020,7 +3049,11 @@ def _dados_site():
     if not cod:
         return {}
     try:
-        req = urllib.request.Request(SITE_URL + "dados", headers={"X-Codigo": cod, "User-Agent": "electro-atualizacao/1"})
+        cab = {"X-Codigo": cod, "User-Agent": "electro-atualizacao/1"}
+        if os.environ.get("CF_ACCESS_CLIENT_ID"):  # site trancado com o Cloudflare Access: entra com a chave de servico
+            cab["CF-Access-Client-Id"] = os.environ["CF_ACCESS_CLIENT_ID"].strip()
+            cab["CF-Access-Client-Secret"] = os.environ.get("CF_ACCESS_CLIENT_SECRET", "").strip()
+        req = urllib.request.Request(SITE_URL + "dados", headers=cab)
         j = json.loads(urllib.request.urlopen(req, timeout=30).read().decode("utf-8") or "{}")
     except Exception as e:
         print(f"  aviso: nao consegui ler os dados do site ({e})")
@@ -3605,7 +3638,7 @@ const C='ev-v2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png','ocupacao.json','historico.csv']).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/estado')||u.pathname.startsWith('/dados'))return;
+  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/estado')||u.pathname.startsWith('/dados')||u.pathname.startsWith('/atualizar'))return;
   e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r})
     .catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):undefined)).then(r=>r||Response.error())))});
 """

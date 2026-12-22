@@ -30,6 +30,8 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 - **Histórico:** no posto, gráfico do preço mais baixo ao longo dos dias (lê `historico.csv`).
 - **Mapa:** com o mapa afastado (zoom até 12) os postos juntam-se em bolhas; o anel mostra a proporção de cada cor. No telemóvel, a lista e os filtros sobem num painel.
 - **Navegar:** Google Maps ou Waze. O Waze só aceita um destino, por isso numa rota abre a primeira paragem.
+- **Atualizar agora (Mais > Preços):** botões para a atualização rápida dos preços e para o estado, com código pessoal. Precisa dos segredos `GH_TOKEN` (chave do GitHub só com Actions: Read and write neste repositório) e `SYNC_CODE` no projeto do Cloudflare Pages (Settings > Variables and Secrets) e da função `cf/functions/atualizar.js`.
+- **Site trancado (Cloudflare Access):** com o site trancado, o GitHub só lê os dados guardados no site se tiver os segredos `CF_ACCESS_CLIENT_ID` e `CF_ACCESS_CLIENT_SECRET` (service token com política Service Auth).
 - **Navegar aqui:** navegação dentro do site (OSRM, ou Valhalla ao evitar portagens): segue a posição, mostra a próxima viragem e o que falta, e fala em português. Sem trânsito nem radares.
 - **Plano B:** com uma rota traçada e a página aberta no ecrã, a tomada de cada paragem é vista de 90 em 90 segundos; se ficar ocupada ou avariar, propõe outra livre.
 - **Favoritos e rotas guardadas:** ficam guardados no browser (☆ no posto; ☆ Guardar rota na secção das rotas).
