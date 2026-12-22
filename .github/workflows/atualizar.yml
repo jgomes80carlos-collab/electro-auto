@@ -34,6 +34,8 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main  # versao mais recente, mesmo que esta execucao tenha esperado na fila
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -118,6 +120,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main  # versao mais recente, mesmo que esta execucao tenha esperado na fila
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -154,6 +158,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main  # versao mais recente, mesmo que esta execucao tenha esperado na fila
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -170,6 +176,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main  # versao mais recente, mesmo que esta execucao tenha esperado na fila
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
