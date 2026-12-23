@@ -3828,6 +3828,12 @@ def avisar(site):
     if not topico:
         print("Aviso: NTFY_TOPIC nao definido, nada enviado.")
         return
+    if os.environ.get("RESULTADO", "success") != "success":
+        _ntfy("⚠️ A atualização diária dos preços falhou", ["O site continua com os preços da última recolha completa."], prioridade=3, tags=())
+        return
+    if os.environ.get("COMPLETA", "1") != "1":
+        _ntfy("⚠️ A atualização diária ficou a meio", ["O site continua com os preços anteriores. A próxima recolha continua de onde esta parou."], prioridade=3, tags=())
+        return
     fich = os.path.join(os.path.dirname(os.path.abspath(site)), "historico.csv")
     if not os.path.exists(fich):
         print(f"Aviso: nao encontrei {fich}, nada enviado.")
@@ -3857,7 +3863,7 @@ def avisar(site):
     except Exception as e:
         print(f"Aviso dos favoritos nao enviado: {e}")
     if not L:
-        print(f"Aviso: sem mudancas em {dia}, nada enviado.")
+        _ntfy("✅ Atualização diária concluída: nenhum preço mudou", ["Todos os postos foram relidos."], prioridade=3, tags=())
         return
     f = lambda v: float(v.replace(",", ".")) if v else None
     e = lambda v: "sem preço" if v is None else f"{v:.2f}".replace(".", ",") + " €"
@@ -3885,7 +3891,7 @@ def avisar(site):
     if resto > 0:
         linhas.append(f"+ {resto} outras mudanças no site.")
     dd = dia[8:10] + "/" + dia[5:7]
-    titulo = f"Electroverse {dd}: {len(bar)} mais baratos, {len(car)} mais caros, {len(nov)} novos"
+    titulo = f"✅ Preços atualizados {dd}: {len(bar)} mais baratos, {len(car)} mais caros, {len(nov)} novos"
     abaixo20 = any(t[3] is not None and t[3] < 0.20 for t in bar + nov)
     corpo = {"topic": topico, "title": titulo, "message": "\n".join(linhas) or "Ver no site.",
              "tags": ["electric_plug"], "priority": 4 if abaixo20 else 3,

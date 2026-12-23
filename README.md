@@ -19,7 +19,7 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 ## Mudanças e avisos no telemóvel
 
 - No site, a secção **🔔 Mudanças de preço** mostra, por dia, os postos que ficaram mais baratos, mais caros, novos ou que saíram (lê `cf/site/historico.csv`). O link `.../#mudancas` abre-a logo.
-- Depois de cada recolha completa de preços, o passo "Aviso no telemovel" envia um resumo para a app **ntfy** (Android/iPhone). Precisa do segredo `NTFY_TOPIC` (o nome do tópico subscrito na app). Opcional: `NTFY_EMAIL` para receber também por email.
+- Depois de cada recolha completa de preços, o passo "Aviso no telemovel" envia um resumo para a app **ntfy** (Android/iPhone), também quando nenhum preço mudou, quando a recolha ficou a meio ou quando falhou. Precisa do segredo `NTFY_TOPIC` (o nome do tópico subscrito na app). Opcional: `NTFY_EMAIL` para receber também por email.
 - Depois de cada atualização rápida (botão «Preços» em Mais > Preços), chega um aviso com os preços que mudaram, a dizer que nada mudou, ou que falhou (`--avisar-rapido`).
 - Datas da última atualização: linha no mapa e quadro em Mais > Preços (função `datas()`), em hora de Portugal.
 - Para testar à mão: `NTFY_TOPIC=o-meu-topico python atualizar_pt_es.py --avisar --site cf/site/index.html` (só envia se houver mudanças com a data de hoje).
