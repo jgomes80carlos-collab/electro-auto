@@ -1,7 +1,7 @@
 // Função (Cloudflare Pages): estado ao vivo dos carregadores da Electroverse.
 // Uso: /.netlify/functions/estado?p=lat,lon;lat,lon  (até 12 postos)
 // Para cada ponto procura o posto mais próximo (até 60 m) no mapa da Electroverse
-// e devolve {lat,lon,pk,estado,evses:{AVAILABLE:2,...},fichas:[{f:'CCS',kw:120,st:'AVAILABLE'}]} ou {lat,lon,erro}.
+// e devolve {lat,lon,pk,ext,estado,evses:{AVAILABLE:2,...},fichas:[{f:'CCS',kw:120,st:'AVAILABLE'}]} ou {lat,lon,erro}.
 const BASE = 'https://electroverse.com';
 const H = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -63,13 +63,14 @@ export async function lookup(pts, fx = fetch) {
       return best ? { lat, lon, pk: best.pk, estado: best.st, m: Math.round(bd) } : { lat, lon, erro: 'nao encontrado' };
     } catch (e) { return { lat, lon, erro: String(e.message || e) }; }
   }));
-  const Q = 'query s($pk: String!){chargingLocation(pk:$pk){evses{edges{node{status connectors{edges{node{kilowatts standard{name}}}}}}}}}';
+  const Q = 'query s($pk: String!){chargingLocation(pk:$pk){externalId evses{edges{node{status connectors{edges{node{kilowatts standard{name}}}}}}}}}';
   const STD = { IEC_62196_T2_COMBO: 'CCS', IEC_62196_T2: 'T2', CHADEMO: 'CHAdeMO', IEC_62196_T1: 'T1', IEC_62196_T1_COMBO: 'CCS1', TESLA_S: 'Tesla', TESLA_R: 'Tesla', DOMESTIC_F: 'Schuko' };
   for (const r of found) {   // um de cada vez: o site recusa muitos pedidos em paralelo
     if (!r.pk) continue;
     try {
       const j = await fx(`${BASE}/api/proxy/graphql`, { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ operationName: 's', query: Q, variables: { pk: r.pk } }) }).then(x => x.json());
       const ed = j?.data?.chargingLocation?.evses?.edges;
+      if (j?.data?.chargingLocation?.externalId) r.ext = j.data.chargingLocation.externalId;   // para abrir o posto na app
       if (ed) {
         r.evses = {}; r.fichas = [];
         for (const e of ed) {

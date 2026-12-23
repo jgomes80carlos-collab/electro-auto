@@ -745,6 +745,7 @@ def garantir_estado_ui(html, quando):
     html = aplicar_rota_cartao(html)
     html = aplicar_graficos(html)
     html = aplicar_navegar(html)
+    html = aplicar_elink(html)
     html = aplicar_obd_ui(html)
     return html
 
@@ -858,6 +859,13 @@ def aplicar_graficos(html):
             return html
         s = s.replace(a, b)
     return s
+
+
+def aplicar_elink(html):
+    """Botao Electroverse da ficha: a app so abre o posto com ?extId=..., que vem na resposta de /estado."""
+    if "X.evL(" in html:
+        return html
+    return _rep(html, "if(!x.ok)throw 0;return x.json()}))[0];", "if(!x.ok)throw 0;return x.json()}))[0];X.evL(e.popup,j);")
 
 
 def aplicar_navegar(html):
@@ -2556,6 +2564,8 @@ const opB=o=>{const [t,h,v]=opI(o);return `<span class="xol${t.length>2?' xop3':
 const opP=r=>`<span class="xopp2">${opB(r[4])}<i style="background:${colorOf(r)}"></i></span>`;
 // ---- estado junto ao preço: o da última leitura e, logo que chega, o de agora
 const EST={A:['Livre','A'],C:['Ocupado','C'],O:['Fora de serviço','O'],U:['Sem estado','U']};
+// link da Electroverse para o próprio posto: a app só o abre com extId (sem ele, abre só o mapa)
+function evL(p,j){const el=p.getElement&&p.getElement(),a=el&&el.querySelector('a[href^="https://electroverse.com/map/"]');if(a&&j&&/^[0-9a-f-]{36}$/i.test(j.ext||''))a.href=a.href.split('?')[0]+'?extId='+j.ext}
 const estE=r=>{const e=EST[r[16]];return e?`<span class="xpe" data-e="${e[1]}">${e[0]}<small>${esc(String(ESD).slice(-5))}</small></span>`:'<span class="xpe" data-e="U" hidden></span>'};
 const estV=(el,j)=>{const p=el&&el.closest('.pp');if(p)estP(p.querySelector('.xpe'),j)};
 function estP(b,j){const e=j&&j.evses;if(!b||!e)return;const k=e.AVAILABLE?'A':e.CHARGING?'C':e.OUTOFORDER?'O':'U',n=k==='A'?e.AVAILABLE:0;
@@ -2728,7 +2738,7 @@ function navSegue(ja){const p=NAV.pos;if(!p)return;const l=NAV.l,na=l&&l.d<30,q=
 // destinos da rota traçada: intermédias e paragens por ordem, e o destino
 function navRotaIni(){const o=RT.nv;if(!o)return;const D=o.todas.map(x=>{const s=(RT.par||[]).find(y=>y.r[12]===x.lat&&y.r[13]===x.lon);return {lat:x.lat,lon:x.lon,n:s?s.r[0]:'',i:s?s.i:null}});navIni([...D,{lat:o.d.lat,lon:o.d.lon,n:''}],{rota:true,sp:!!($('rtol')&&$('rtol').checked)})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nav-i],[data-nav-r]');if(!b)return;if(b.dataset.navR){navRotaIni();return}const r=P[+b.dataset.navI];if(r)navIni([{lat:r[12],lon:r[13],n:r[0],i:+b.dataset.navI}])});
-return {obd:{S,sv,XV,curva},agrupa,ruas,op:opP,fixa,pbInicia,pbPara,opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,rotaF,rotaFim,rotaLs,rotaCard,filtrada:()=>!!S.rf,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
+return {obd:{S,sv,XV,curva},evL,agrupa,ruas,op:opP,fixa,pbInicia,pbPara,opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,rotaF,rotaFim,rotaLs,rotaCard,filtrada:()=>!!S.rf,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
 })();
 window.EVX=X;
 /*/xt*/
