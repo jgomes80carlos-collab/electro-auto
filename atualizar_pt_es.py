@@ -2448,7 +2448,7 @@ function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('
 function mcClose(){MC.on=false;$('xmc').hidden=true;document.body.classList.remove('xmcon');if(MC.w!=null)navigator.geolocation.clearWatch(MC.w);MC.w=null;if(MC.lk){MC.lk.release().catch(()=>{});MC.lk=null}st.shown=60;render()}
 document.addEventListener('visibilitychange',()=>{if(MC.on&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>MC.lk=l).catch(()=>{})});
 // ---- guardar no site (Cloudflare KV, função /dados) com um código pessoal: o mesmo em todos os aparelhos
-const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','hpc','hkc','sol','kmm','soh','dia','dt','mt','mf','desde','lmax','vl'];
+const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','hpc','hkc','sol','kmm','soh','cel','celv','dia','dt','mt','mf','desde','lmax','vl'];
 const SY={c:'',t:null};
 try{SY.c=localStorage.getItem('ev-sync')||''}catch(e){}
 const syMsg=t=>{const e=$('xsys');if(e)e.textContent=t};
@@ -2891,7 +2891,7 @@ X_OBD = r"""<!--xobd--><style id="xobdcss">
 .xobd button{min-height:44px;padding:0 14px;margin:4px 4px 4px 0;border:1.5px solid var(--bd);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .xobd button.go{background:var(--p);color:#fff;border-color:var(--p)}.xobd button:disabled{opacity:.5}.xobd [hidden]{display:none!important}
 .xobv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0}.xobv b{text-align:right}.xobv .g{font-size:26px}
-#xobm{padding:8px 10px;border-radius:8px;background:var(--card);white-space:pre-line}#xoba{padding:12px;border-radius:10px;background:#fff4d6;color:#5c3d00;font-weight:600}.xobd input[type=number]{width:4.5em;min-height:40px;font:inherit}.xobd select{min-height:44px;font:inherit}.xobd details{margin:10px 0}.xobd summary{min-height:36px;cursor:pointer;font-weight:600}.xobg{width:100%;display:block}.xobg text{font-size:11px;fill:var(--mute)}.xobg line{stroke:var(--line)}.xobg path{fill:none;stroke:var(--p);stroke-width:2}.xobg circle{fill:var(--p);stroke:var(--bg);stroke-width:2}.xobd table{width:100%;border-collapse:collapse}.xobd td,.xobd th{text-align:left;padding:4px;border-bottom:1px solid var(--line);font-size:13px}
+#xobm{padding:8px 10px;border-radius:8px;background:var(--card);white-space:pre-line}#xoba{padding:12px;border-radius:10px;background:#fff4d6;color:#5c3d00;font-weight:600}.xobd input[type=number]{width:4.5em;min-height:40px;font:inherit}.xobd select{min-height:44px;font:inherit}.xobd details{margin:10px 0}.xobd summary{min-height:36px;cursor:pointer;font-weight:600}.xobg{width:100%;display:block}.xobg text{font-size:11px;fill:var(--mute)}.xobg line{stroke:var(--line)}.xobg path{fill:none;stroke:var(--p);stroke-width:2}.xobg circle{fill:var(--p);stroke:var(--bg);stroke-width:2}.xosl{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font-weight:600;white-space:nowrap}.xosb{background:#1a7f37}.xosa{background:#a85400}.xosm{background:#c62828}.xobg circle.xocb{fill:#1a9a45}.xobg circle.xoca{fill:#e07b00}.xobg circle.xocm{fill:#d32f2f}.xobg line.xola{stroke:#e07b00;stroke-dasharray:4 3}.xobg line.xolm{stroke:#d32f2f;stroke-dasharray:4 3}.xobd table{width:100%;border-collapse:collapse}.xobd td,.xobd th{text-align:left;padding:4px;border-bottom:1px solid var(--line);font-size:13px}
 #xobl{width:100%;box-sizing:border-box;font:12px monospace}
 </style>
 <dialog class="xobd" id="xobd" aria-labelledby="xobt"><h3 id="xobt">🔋 Ler do carro</h3>
@@ -2901,14 +2901,15 @@ X_OBD = r"""<!--xobd--><style id="xobdcss">
 <p><b>2.</b> Nas definições de Bluetooth do telemóvel, emparelha o dongle (costuma chamar-se OBDII; o PIN costuma ser 1234 ou 0000).</p>
 <p><b>3.</b> Tenta primeiro este:<br><button type="button" class="go" id="xobs">Ligar ao dongle</button></p>
 <p>O dongle não aparece na lista ou dá erro? Pode ser do outro tipo de Bluetooth:<br><button type="button" id="xobb">Tentar Bluetooth LE</button></p></div>
-<div id="xobr" hidden><div class="xobv"><span>Bateria</span><b class="g" id="xo-soc"></b><span id="xo-kl">Potência</span><b class="g" id="xo-kw"></b><span>Temperatura dos módulos</span><b id="xo-t"></b><span id="xo-sl">Saúde da bateria</span><b id="xo-soh"></b><span>Conta-quilómetros</span><b id="xo-km"></b></div>
-<details id="xobdd"><summary>🔎 Mais dados da bateria</summary><div class="xobv"><span>Carga real</span><b id="xo-sr"></b><span>Tensão</span><b id="xo-v"></b><span>Corrente</span><b id="xo-a"></b><span>Diferença entre células</span><b id="xo-cd"></b><span>Energia total carregada</span><b id="xo-ec"></b><span>Energia total descarregada</span><b id="xo-ed"></b><span>Bateria de 12 V</span><b id="xo-12"></b></div><small>A carga real inclui a reserva que o painel não mostra. A energia total é desde novo e conta também a recuperada a travar.</small></details>
+<div id="xobr" hidden><div class="xobv"><span>Bateria</span><b class="g" id="xo-soc"></b><span>Energia na bateria (estimativa)</span><b id="xo-kr"></b><span id="xo-kl">Potência</span><b class="g" id="xo-kw"></b><span>Temperatura dos módulos</span><b id="xo-t"></b><span id="xo-sl">Saúde da bateria</span><b id="xo-soh"></b><span>Conta-quilómetros</span><b id="xo-km"></b></div>
+<details id="xobdd"><summary>🔎 Mais dados da bateria</summary><div class="xobv"><span>Carga real</span><b id="xo-sr"></b><span>Tensão</span><b id="xo-v"></b><span>Corrente</span><b id="xo-a"></b><span>Diferença entre células</span><b id="xo-cd"></b><span>Célula mais baixa</span><b id="xo-cl"></b><span>Célula mais alta</span><b id="xo-ch"></b><span>Energia total carregada</span><b id="xo-ec"></b><span>Energia total descarregada</span><b id="xo-ed"></b><span>Bateria de 12 V</span><b id="xo-12"></b></div><small>A energia na bateria é calculada: capacidade útil × saúde × percentagem do painel. O e-Niro de 2019 não dá esse valor diretamente. A carga real inclui a reserva que o painel não mostra. A energia total é desde novo e conta também a recuperada a travar.</small></details>
 <p id="xobn"></p><p><label>Avisar aos <input type="number" id="xobz" min="20" max="100" step="5" inputmode="numeric"> %</label> <label><input type="checkbox" id="xobw"> e quando deixar de compensar</label></p><small>O aviso toca com esta página aberta e o ecrã ligado. O ecrã fica ligado enquanto carrega.</small><br>
 <button type="button" class="go" id="xobu">Usar na rota</button><button type="button" id="xobi">⚡ Começar carregamento</button><button type="button" id="xobf" hidden>🏁 Terminar carregamento</button></div>
 <div id="xobe" hidden><p id="xobet"></p><button type="button" class="go" id="xobh">🏠 Foi em casa</button><button type="button" id="xobp">🔌 Foi num posto</button><button type="button" id="xobx">Descartar</button></div>
 <p><button type="button" id="xobq">Fechar</button></p>
-<details id="xobcd"><summary>⚡ Rápidos e lentos <small id="xobcs"></small></summary><div id="xobct"></div></details>
+<details id="xobcd" hidden><summary>⚡ Rápidos e lentos <small id="xobcs"></small></summary><div id="xobct"></div></details>
 <details id="xobgd"><summary>📈 Saúde da bateria do Kia</summary><div id="xobg"></div></details>
+<details id="xobed"><summary>📊 Diferença entre células</summary><div id="xobce"></div></details>
 <details><summary>Detalhes técnicos (se algo falhar)</summary><textarea id="xobl" rows="8" readonly aria-label="Registo técnico"></textarea><button type="button" id="xoby">Copiar</button></details></dialog>
 <script>/*xobd*/
 window.addEventListener('load',()=>{
@@ -2985,8 +2986,12 @@ async function lerKia(comKm){
   // contadores desde novo (OBDb, Niro e Kona): n.º de cargas lentas e rápidas e kWh de cada; alguns carros não respondem
   let cg=last?last.cg:undefined;
   if(comKm){cg=null;try{const c=bytes(await cmd('220111',6000),'0111');if(c&&c.length>=20){const q={na:u32(c,4),nd:u32(c,8),ka:u32(c,12),kd:u32(c,16)};if(q.na<1e5&&q.nd<1e5&&q.ka<1e6&&q.kd<1e6&&q.na+q.nd>0)cg=q}}catch(e){if(!link)throw e}}
+  // tensão de cada uma das 98 células (só ao ligar): 32 por página e as duas últimas na 0105
+  let cel=null;
+  if(comKm&&b.length>=36){const v=[];for(const p of ['0102','0103','0104']){const c=await opc(p,36);if(!c)break;v.push(...c.slice(4,36))}
+    v.push(b[34],b[35]);if(v.length===98&&v.every(q=>q>=100&&q<=225))cel=v}
   const ok=a[23]>0&&a[25]>0,md=[16,17,18,19].map(i=>s8(a[i])); // com o carro a dormir estes valores vêm a zero
-  const x={t:Date.now(),cg,soc:b[31]/2,soh:u16(b,25)/10,kw:-(s16(a,10)/10)*(u16(a,12)/10)/1000,v:u16(a,12)/10,amp:-s16(a,10)/10,socr:ok?a[4]/2:null,tx:ok?Math.max(...md):null,tn:ok?Math.min(...md):null,cd:ok?(a[23]-a[25])/50:null,v12:a[29]?a[29]/10:null,cec:u32(a,38)/10,ced:u32(a,42)/10,dc:!!(a[9]&64),km};
+  const x={t:Date.now(),cg,cel,soc:b[31]/2,soh:u16(b,25)/10,kw:-(s16(a,10)/10)*(u16(a,12)/10)/1000,v:u16(a,12)/10,amp:-s16(a,10)/10,socr:ok?a[4]/2:null,tx:ok?Math.max(...md):null,tn:ok?Math.min(...md):null,cd:ok?(a[23]-a[25])/50:null,clo:ok?{n:a[26],v:a[25]/50}:null,chi:ok?{n:a[24],v:a[23]/50}:null,v12:a[29]?a[29]/10:null,cec:u32(a,38)/10,ced:u32(a,42)/10,dc:!!(a[9]&64),km};
   if(!(x.soc>=0&&x.soc<=100)||!(x.v>200&&x.v<450))throw new Erro('Os valores lidos não fazem sentido para o e-Niro. Copia os detalhes técnicos e envia-mos.');
   return x}
 // Ford Explorer EV (plataforma MEB da VW): endereços de 29 bits; perfil MEB do WiCAN e do evDash
@@ -3002,8 +3007,8 @@ async function lerFord(comKm){
     await alvoFord('007B');for(const c of ['ATFCSH17FC007B','ATFCSD300000','ATFCSM1'])await cmd(c);
     const e=await opc('1E32',16);await cmd('ATFCSM0');if(e){ex.cec=u32(e,8)/8583.07;ex.ced=Math.abs(u32(e,12)|0)/8583.07}}
   const s=await pede('028C',1),v=await pede('1E3B',2),i=await pede('1E3D',4),t=await pede('2A0B',1);
-  const t1=await opc('1E0F',2),t2=await opc('1E0E',2),c1=await opc('1E34',2),c2=await opc('1E33',2);
-  const V=u16(v,0)/4,tm_=t[0]/2-40,soc=Math.max(0,Math.min(100,s[0]*.4435-6.4)),x={t:Date.now(),soc,soh:null,cap,kw:(u32(i,0)-150000)/100*V/1000,v:V,amp:(u32(i,0)-150000)/100,socr:s[0]/2.5,tx:t2?s16(t2,0)/64:tm_,tn:t1?s16(t1,0)/64:tm_,cd:c1&&c2?(u16(c2,0)-u16(c1,0))/4096:null,ex,v12:ex&&ex.v12,ecT:ex&&ex.cec,ced:ex&&ex.ced,cec:null,dc:false,km};
+  const t1=await opc('1E0F',2),t2=await opc('1E0E',2),c1=await opc('1E34',4),c2=await opc('1E33',4);
+  const V=u16(v,0)/4,tm_=t[0]/2-40,soc=Math.max(0,Math.min(100,s[0]*.4435-6.4)),x={t:Date.now(),soc,soh:null,cap,kw:(u32(i,0)-150000)/100*V/1000,v:V,amp:(u32(i,0)-150000)/100,socr:s[0]/2.5,tx:t2?s16(t2,0)/64:tm_,tn:t1?s16(t1,0)/64:tm_,cd:c1&&c2?(u16(c2,0)-u16(c1,0))/4096:null,clo:c1&&{n:u16(c1,2),v:u16(c1,0)/4096},chi:c2&&{n:u16(c2,2),v:u16(c2,0)/4096},ex,v12:ex&&ex.v12,ecT:ex&&ex.cec,ced:ex&&ex.ced,cec:null,dc:false,km};
   x.dc=x.kw>12;
   if(!(V>200&&V<500))throw new Erro('Os valores lidos não fazem sentido para o Ford. Copia os detalhes técnicos e envia-mos.');
   return x}
@@ -3036,13 +3041,32 @@ function guardaSaude(x,capc){if(!Q||CK()!=='kia'||!(x.soh>40&&x.soh<=100))return
   if(e&&e.soh===x.soh&&!capc&&!novo)return;if(!e){e={d};L.push(e);L.sort((a,b)=>a.d<b.d?-1:1)}e.soh=x.soh;if(x.km)e.km=x.km;if(capc)e.cap=capc;if(g)e.cg=g;Q.sv();graf()}
 // cargas rápidas e lentas desde novo: a última leitura guardada, também sem o dongle ligado
 function cargas(){const el=$('xobct'),su=$('xobcs');su.textContent='';
-  if(CK()==='ford'){el.innerHTML='<p>Não encontrei forma de ler isto no Ford: o carro só dá o total, sem separar rápidos e lentos.</p>';return}
-  const e=(Q&&Array.isArray(Q.S.soh)?Q.S.soh:[]).filter(q=>q&&q.cg).pop();
-  if(!e){el.innerHTML=last&&last.cg===null?'<p>O teu Kia não deu estes valores. Se repetires e continuar igual, copia os detalhes técnicos e envia-mos.</p>':'<p>Aparece aqui depois de ligares o dongle ao Kia.</p>';return}
+  const e=CK()==='kia'&&(Q&&Array.isArray(Q.S.soh)?Q.S.soh:[]).filter(q=>q&&q.cg).pop();$('xobcd').hidden=!e;if(!e)return; // o e-Niro de 2019 do João não os dá
   const c={};['na','nd','ka','kd'].forEach(k=>c[k]=+e.cg[k]||0);const n=v=>v.toLocaleString('pt-PT'),t=c.ka+c.kd;
   su.textContent=n(c.nd)+(c.nd===1?' rápido · ':' rápidos · ')+n(c.na)+(c.na===1?' lento':' lentos');
   el.innerHTML='<table><tr><th></th><th>Vezes</th><th>Energia</th></tr><tr><td>Rápidos (DC)</td><td>'+n(c.nd)+'</td><td>'+n(c.kd)+' kWh</td></tr><tr><td>Lentos (AC)</td><td>'+n(c.na)+'</td><td>'+n(c.ka)+' kWh</td></tr></table><small>'+(t?'Os rápidos são '+pt(c.kd/t*100,0)+' % da energia. ':'')+'Contados pelo carro desde novo. Leitura de '+String(e.d).slice(0,10).split('-').reverse().map(v=>+v?v:'').join('/')+'.</small>'}
 
+// diferença entre células: um ponto por ligação ao carro (ligações com menos de 10 min contam como a mesma)
+// cores: a Hyundai reprova o Kona 2019-2020 a partir de 0,10 V (NHTSA MC-10176179); 50 mV = começo do desequilíbrio (Midtronics, Generational)
+// a gastar/carregar com força ou abaixo de 20 % a diferença cresce: aí não passa de «atenção»
+const NV={b:'bom',a:'atenção',m:'mau'},esf=(soc,kw)=>Math.abs(kw)>10||soc<20,nivel=(mv,soc,kw)=>{mv=Math.round(mv);return mv<50?'b':mv<100||esf(soc,kw)?'a':'m'};
+const selo=(mv,soc,kw)=>{const n=nivel(mv,soc,kw);return `<span class="xosl xos${n}">${pt(mv,0)} mV · ${NV[n]}</span>`};
+// 220105 b28-29 (×2 Wh) só traz a energia que resta nos carros de 2023+; nas capturas do e-Niro de 2019 é sempre 1000
+function guardaCel(x){if(!Q||x.cd==null||!(x.cd>=0&&x.cd<2))return;const L=Array.isArray(Q.S.cel)?Q.S.cel:(Q.S.cel=[]),k=CK(),u=L.filter(e=>e&&e.k===k).pop();
+  const e={k,t:x.t,mv:Math.round(x.cd*1000),soc:Math.round(x.soc),kw:Math.round(x.kw*10)/10};if(x.cd>0&&x.clo&&x.chi){e.lo=x.clo.n;e.hi=x.chi.n}if(u&&x.t-u.t<6e5){delete u.lo;delete u.hi;Object.assign(u,e)}else L.push(e);
+  if(L.length>400)L.splice(0,L.length-400);if(x.cel)Q.S.celv={t:x.t,v:x.cel};Q.sv();celulas()}
+function celulas(){const el=$('xobce'),k=CK(),L=(Q&&Array.isArray(Q.S.cel)?Q.S.cel:[]).filter(e=>e&&e.k===k&&+e.t>0&&+e.mv>=0).map(e=>({t:+e.t,mv:+e.mv,soc:+e.soc||0,kw:+e.kw||0,lo:+e.lo||0,hi:+e.hi||0})).slice(-60);
+  if(!L.length){el.innerHTML='<p>Ainda não há leituras. Fica guardado um ponto de cada vez que ligares o dongle ao carro.</p>';return}
+  const W=400,H=170,dt=t=>new Date(t).toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit',year:'2-digit'}),hr=t=>new Date(t).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),es=e=>e.kw>.5?'a carregar':e.kw<-.5?'a gastar':'parado';
+  let s='';if(L.length>1){const hi=Math.max(120,Math.ceil(Math.max(...L.map(e=>e.mv))/50)*50),X_=i=>44+i/(L.length-1)*(W-64),Y=v=>14+(hi-v)/hi*(H-44);
+    s=`<p><b>Evolução, leitura a leitura (mV)</b></p><svg class="xobg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diferença de tensão entre células em cada leitura">`+[0,50,100].map(v=>`<line class="${v===50?'xola':v?'xolm':''}" x1="44" x2="${W-14}" y1="${Y(v)}" y2="${Y(v)}"/><text x="38" y="${Y(v)+4}" text-anchor="end">${pt(v,0)}</text>`).join('')+`<path d="M${L.map((e,i)=>X_(i).toFixed(1)+' '+Y(e.mv).toFixed(1)).join('L')}"/>`+L.map((e,i)=>`<circle class="xoc${nivel(e.mv,e.soc,e.kw)}" cx="${X_(i).toFixed(1)}" cy="${Y(e.mv).toFixed(1)}" r="5"><title>${dt(e.t)} ${hr(e.t)}: ${e.mv} mV, bateria a ${e.soc} %, ${es(e)}</title></circle>`).join('')+`<text x="44" y="${H-6}">${dt(L[0].t)}</text><text x="${W-14}" y="${H-6}" text-anchor="end">${dt(L[L.length-1].t)}</text></svg>`}
+  else s='<p>O gráfico da evolução aparece a partir da segunda leitura.</p>';
+  s+='<table><tr><th>Leitura</th><th>Diferença</th><th>Baixa / alta</th><th>Bateria</th></tr>'+L.slice(-6).reverse().map(e=>`<tr><td>${dt(e.t)} ${hr(e.t)}</td><td>${selo(e.mv,e.soc,e.kw)}</td><td>${e.lo?'nº '+e.lo+' / nº '+e.hi:'—'}</td><td>${e.soc} %${es(e)==='parado'?'':', '+es(e)}</td></tr>`).join('')+'</table>';
+  const C=k==='kia'&&Q.S.celv,v=C&&Array.isArray(C.v)&&C.v.length===98?C.v.map(Number):null;
+  if(v){const a=Math.min(...v),b=Math.max(...v),lo=a-1,hi=Math.max(b+1,a+3),X_=i=>50+i/97*(W-68),Y=q=>14+(hi-q)/(hi-lo)*(H-44),qs=q=>{const n=v.map((z,i)=>z===q?i+1:0).filter(Boolean);return n.length===1?'célula '+n[0]:n.length<=4?'células '+n.join(', '):n.length+' células'},G=[];for(let q=lo;q<=hi;q+=Math.ceil((hi-lo)/5))G.push(q);
+    s+=`<p><b>Cada célula na última leitura (V)</b></p><svg class="xobg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tensão de cada uma das 98 células">`+G.map(q=>`<line x1="50" x2="${W-14}" y1="${Y(q)}" y2="${Y(q)}"/><text x="44" y="${Y(q)+4}" text-anchor="end">${pt(q/50,2)}</text>`).join('')+v.map((q,i)=>`<circle cx="${X_(i).toFixed(1)}" cy="${Y(q).toFixed(1)}" r="2.6" style="stroke-width:.5"><title>Célula ${i+1}: ${pt(q/50,2)} V</title></circle>`).join('')+`<text x="50" y="${H-6}">célula 1</text><text x="${W-14}" y="${H-6}" text-anchor="end">98</text></svg><p>${a===b?'Todas iguais, a '+pt(a/50,2)+' V.':'Mais baixa: '+pt(a/50,2)+' V ('+qs(a)+'). Mais alta: '+pt(b/50,2)+' V ('+qs(b)+').'} <small>${dt(C.t)} ${hr(C.t)}</small></p>`}
+  s+='<p><span class="xosl xosb">bom</span> abaixo de 50 mV <span class="xosl xosa">atenção</span> de 50 a 99 <span class="xosl xosm">mau</span> 100 ou mais</p>';
+  el.innerHTML=s+'<small>'+(k==='kia'?'O Kia mede em passos de 20 mV, por isso saltos de 20 mV são normais. ':'')+'Lê com o carro parado e a bateria acima de 20 %: em esforço ou com pouca carga a diferença cresce, e por isso aí não passa de «atenção».</small>'}
 function graf(){const L=(Q&&Array.isArray(Q.S.soh)?Q.S.soh:[]).filter(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&e.soh>0),el=$('xobg');
   if(!L.length){el.innerHTML='<p>Ainda não há leituras. Cada vez que ligares o dongle ao Kia fica guardada uma por dia.</p>';return}
   const M=new Map();L.forEach(e=>{const k=e.d.slice(0,7),m=M.get(k)||{k,n:0,s:0};m.n++;m.s+=+e.soh;if(e.km)m.km=+e.km;if(e.cap)m.cap=+e.cap;M.set(k,m)});
@@ -3053,7 +3077,7 @@ function graf(){const L=(Q&&Array.isArray(Q.S.soh)?Q.S.soh:[]).filter(e=>e&&/^\d
   el.innerHTML=s+'<table><tr><th>Mês</th><th>Saúde</th><th>km</th><th>Capacidade estimada</th></tr>'+R.slice().reverse().map(m=>`<tr><td>${mn(m.k)}</td><td>${pt(m.v,1)} %</td><td>${m.km?m.km.toLocaleString('pt-PT'):'—'}</td><td>${m.cap?pt(m.cap,1)+' kWh':'—'}</td></tr>`).join('')+'</table><small>A saúde é o valor que o próprio carro calcula. A capacidade é estimada quando registas um carregamento de 30 % ou mais.</small>'}
 // ---- ecrã
 function vista(){cargas();const s=D.s,f=D.f;$('xobk').value=CK();$('xobk').disabled=!!link||!!busy||!!s||!!f;$('xobz').value=D.alvo;$('xobw').checked=!!D.comp;$('xobc').hidden=!!link||!!busy;$('xobr').hidden=!link||!last;$('xobi').hidden=!!s||!!f;$('xobf').hidden=!s;$('xobe').hidden=!f;
-  if(last){$('xo-soc').textContent=pt(last.soc,1)+' %';$('xo-kl').textContent=last.kw>=.1?'Velocidade de carga':last.kw<=-.1?'A gastar':'Potência';$('xo-kw').textContent=Math.abs(last.kw)<.1?'0 kW':pt(Math.abs(last.kw),1)+' kW';{const T=(i,v,d,u)=>$(i).textContent=v==null||!isFinite(v)?'—':pt(v,d)+u;$('xo-t').textContent=last.tn==null?'—':'mín. '+pt(last.tn,0)+' · máx. '+pt(last.tx,0)+' °C';T('xo-sr',last.socr,1,' %');T('xo-v',last.v,1,' V');T('xo-a',last.amp==null?null:Math.abs(last.amp),1,' A'+(last.amp>.05?' a carregar':last.amp<-.05?' a gastar':''));T('xo-cd',last.cd,CK()==='ford'?3:2,' V');T('xo-ec',last.cec==null?last.ecT:last.cec,0,' kWh');T('xo-ed',last.ced,0,' kWh');T('xo-12',last.v12,1,' V')}$('xo-sl').textContent=CK()==='ford'?'Capacidade útil':'Saúde da bateria';$('xo-soh').textContent=CK()==='ford'?(last.cap?pt(last.cap,1)+' kWh':'—'):pt(last.soh,1)+' %';$('xo-km').textContent=last.km?last.km.toLocaleString('pt-PT')+' km':'—'}
+  if(last){$('xo-soc').textContent=pt(last.soc,1)+' %';{const c=CK()==='ford'?last.cap||vk().kwh:vk().kwh*(last.soh>50?last.soh:100)/100;$('xo-kr').textContent='cerca de '+pt(c*last.soc/100,0)+' kWh'}$('xo-kl').textContent=last.kw>=.1?'Velocidade de carga':last.kw<=-.1?'A gastar':'Potência';$('xo-kw').textContent=Math.abs(last.kw)<.1?'0 kW':pt(Math.abs(last.kw),1)+' kW';{const T=(i,v,d,u)=>$(i).textContent=v==null||!isFinite(v)?'—':pt(v,d)+u;$('xo-t').textContent=last.tn==null?'—':'mín. '+pt(last.tn,0)+' · máx. '+pt(last.tx,0)+' °C';T('xo-sr',last.socr,1,' %');T('xo-v',last.v,1,' V');T('xo-a',last.amp==null?null:Math.abs(last.amp),1,' A'+(last.amp>.05?' a carregar':last.amp<-.05?' a gastar':''));$('xo-cd').innerHTML=last.cd==null?'—':selo(last.cd*1000,last.soc,last.kw);{const c=q=>!q||!q.v?'—':'nº '+q.n+' · '+pt(q.v,CK()==='ford'?3:2)+' V',ig=last.cd===0;$('xo-cl').textContent=ig?'todas iguais':c(last.clo);$('xo-ch').textContent=ig?'todas iguais':c(last.chi)};T('xo-ec',last.cec==null?last.ecT:last.cec,0,' kWh');T('xo-ed',last.ced,0,' kWh');T('xo-12',last.v12,1,' V')}$('xo-sl').textContent=CK()==='ford'?'Capacidade útil':'Saúde da bateria';$('xo-soh').textContent=CK()==='ford'?(last.cap?pt(last.cap,1)+' kWh':'—'):pt(last.soh,1)+' %';$('xo-km').textContent=last.km?last.km.toLocaleString('pt-PT')+' km':'—'}
   if(f)$('xobet').textContent=`Entraram ${pt(f.bat,1)} kWh na bateria (${pt(f.a,0)} % a ${pt(f.b,0)} %). Com as perdas, o carregador deve marcar cerca de ${pt(f.kwh,1)} kWh.`+(f.av?' '+f.av:'')}
 async function ciclo(g){if(g!==gen||!link||!$('xobd').open)return;
   if(!busy){try{busy=true;last=await ler(false);if(g===gen){if(D.s){D.s.mx=Math.max(D.s.mx||0,last.kw);if(last.dc)D.s.dc=true;save()}assiste(last);ecra(last.kw>.5);guardaSaude(last);say('Ligado ao carro. Os valores atualizam sozinhos.')}}catch(e){if(g===gen&&link)say(e.message)}finally{busy=false;vista()}}
@@ -3070,7 +3094,7 @@ async function ligar(ble){
       try{L=await abrirSerie(p)}catch(e){D.falhou=1;save();throw e}}
     link=L;log('ligado, Bluetooth '+L.tipo);say('Dongle ligado. A falar com o carro…');
     try{await iniciar()}catch(e){if(!ble)D.falhou=1;save();throw new Erro('Liguei-me ao aparelho, mas não responde como um dongle OBD. Confirma que escolheste o dongle certo'+(ble?'.':' ou tenta o Bluetooth LE.'))}
-    last=await ler(true);delete D.falhou;save();mxp=last.dc?last.kw:0;mal=0;avisado={};assiste(last);ecra(last.kw>.5);guardaSaude(last);say('Ligado ao carro. Os valores atualizam sozinhos.');busy=false;tm=setTimeout(()=>ciclo(g),5000)
+    last=await ler(true);delete D.falhou;save();mxp=last.dc?last.kw:0;mal=0;avisado={};assiste(last);ecra(last.kw>.5);guardaSaude(last);guardaCel(last);say('Ligado ao carro. Os valores atualizam sozinhos.');busy=false;tm=setTimeout(()=>ciclo(g),5000)
   }catch(e){log('! '+e.name+': '+e.message);const l=link;link=null;if(l)await l.close();
     say(e instanceof Erro?e.message:e.name==='NotFoundError'?'Não escolheste nenhum dongle. Se ele não aparece na lista, confirma que está emparelhado (Bluetooth normal) ou tenta o outro botão.':'Não consegui ligar ao dongle. Desliga-o da ficha OBD, volta a ligá-lo, fecha outras apps que o usem e tenta outra vez. Se continuar, tenta o outro botão.')
   }finally{busy=false;vista()}}
@@ -3105,9 +3129,10 @@ const botao=(depois)=>{if(!depois)return;const b=document.createElement('button'
 botao($('rb0')&&$('rb0').closest('label'));botao($('xlgcs'));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&link&&$('xobd').open){clearTimeout(tm);ciclo(gen)}});
 $('xobd').addEventListener('close',()=>{clearTimeout(tm);ecra(false)});
-$('xobk').addEventListener('change',e=>{D.car=e.target.value;last=null;save();vista()});
+$('xobk').addEventListener('change',e=>{D.car=e.target.value;last=null;save();vista();celulas()});
 $('xobz').addEventListener('change',e=>{D.alvo=Math.max(20,Math.min(100,parseInt(e.target.value)||80));avisado={};$('xoba').hidden=true;save();vista()});
 $('xobw').addEventListener('change',e=>{D.comp=e.target.checked;save()});
+$('xobed').addEventListener('toggle',()=>{if($('xobed').open)celulas()});
 $('xobgd').addEventListener('toggle',()=>{if($('xobgd').open)graf()});
 vista();
 });/*/xobd*/</script><!--/xobd-->"""
