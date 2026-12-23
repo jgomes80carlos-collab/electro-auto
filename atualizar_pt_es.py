@@ -3108,7 +3108,7 @@ function aquece(x){const h=CK()!=='kia',t=x.htr;$('xo-hl').hidden=$('xo-ht').hid
   if(!n&&t===30&&(x.tx<27||x.tn>33)){v='sem sinal de aquecedor';o='O carro dá sempre 30 °C no sensor do aquecedor, mesmo com a bateria a outra temperatura. É um forte sinal de que não tem aquecedor, mas só a Kia o confirma pelo número de chassis.'}
   else if(!n&&t===30){v='por confirmar';o='O sensor do aquecedor marca 30 °C, quase o mesmo que a bateria. Repete a leitura com a bateria mais fria.'}
   // o e-Niro real do João deu −48 (23/12): muito abaixo dos módulos não é temperatura, é sensor em falta
-  else if(!n&&t<x.tn-12){v='sem sinal de aquecedor';o='O sensor do aquecedor marca '+t+' °C, uma temperatura impossível com a bateria a '+pt(x.tn,0)+' °C. Deve querer dizer que não há sensor ligado, ou seja, que o carro não tem aquecedor. Só a Kia o confirma pelo número de chassis.'}
+  else if(!n&&t<x.tn-12){v='desligado · '+t+' °C';o='O carro só dá a temperatura do aquecedor, não se está ligado. '+t+' °C não é uma temperatura possível com a bateria a '+pt(x.tn,0)+' °C: deve querer dizer que não há sensor. Se subir num carregamento rápido com a bateria fria, há aquecedor.'} // o João pediu para deixar o valor à vista (23/12)
   else if(!n&&t===0&&x.tn>5){}
   else if(!n&&t>x.tx+6){v='a aquecer · '+t+' °C';o='O aquecedor está mais quente do que a bateria.'}
   else if(!n){v='desligado · '+t+' °C';o='O sensor do aquecedor responde, por isso o carro deve ter aquecimento da bateria.'}
