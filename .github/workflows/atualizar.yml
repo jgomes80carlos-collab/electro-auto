@@ -156,6 +156,15 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@3 pages deploy site --project-name electro-estado-carregadores --branch main --commit-dirty=true
+      # Aviso no telemovel no fim: que precos mudaram, que nada mudou, ou que falhou.
+      - name: Aviso no telemovel
+        if: always()
+        continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
+          RESULTADO: ${{ job.status }}
+        run: python atualizar_pt_es.py --avisar-rapido --out saida
 
   estado:
     if: github.event.schedule == '15 */3 * * *' || (github.event_name == 'workflow_dispatch' && inputs.modo == 'estado')

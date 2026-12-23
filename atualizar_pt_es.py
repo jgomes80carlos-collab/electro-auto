@@ -400,6 +400,35 @@ def recolher(paises, lim, workers, pasta, stamp):
     return [r for r in feitos.values() if r]
 
 
+def _fich_rapido(pasta):
+    return os.path.join(os.environ.get("RUNNER_TEMP") or pasta, "rapido_mudancas.json")
+
+
+def mudanca_preco(ant, row):
+    """O que mudou no preco de um posto entre duas leituras: {t: baixou|subiu|mudou, txt}. None se so mudaram tomadas."""
+    e = lambda v: "sem preço" if v is None else f"{v:.2f}".replace(".", ",") + " €"
+    def tom(r):
+        d = {}
+        for c in json.loads(r.get("conectores") or "[]") or []:
+            d.setdefault((c[0], c[1]), (c[2], c[3] or 0, c[4] or 0))
+        return d
+    A, B = tom(ant), tom(row)
+    dif = [(k, A[k], B[k]) for k in B if k in A and A[k] != B[k]]
+    if not dif:
+        return None
+    k, a, b = min(dif, key=lambda x: (9 if x[2][0] is None else x[2][0]))
+    tomada = "" if len(dif) == len(B) else f" · {k[0]}" + (f" {k[1]:g} kW" if k[1] else "")
+    if a[0] != b[0]:
+        q, x, y = "", a[0], b[0]
+    elif a[1] != b[1]:
+        q, x, y = "ativação ", a[1], b[1]
+    else:
+        q, x, y = "por minuto ", a[2], b[2]
+    f3 = (lambda v: f"{v:.3f}".replace(".", ",") + " €") if q == "por minuto " else e
+    t = "mudou" if x is None or y is None else "baixou" if y < x else "subiu"
+    return {"t": t, "p": 9 if b[0] is None else b[0], "txt": f"{(row['nome'] or '')[:32]} ({row['cidade'] or ''}){tomada}: {q}{f3(x)} → {f3(y)}"}
+
+
 def recolher_rapido(paises, workers, lim, pasta, site):
     """Rele so os favoritos, os postos com alguma tomada abaixo do limite e os que faltam na ultima recolha; os
     outros ficam com o ultimo preco lido. Acrescenta ao ficheiro da ultima recolha, sem criar o de hoje: assim a
@@ -428,7 +457,7 @@ def recolher_rapido(paises, workers, lim, pasta, site):
         raise SystemExit(f"A ultima recolha esta incompleta (faltam {len(novos)} postos): corre o modo precos.")
     alvo = sorted(favs | baratos | novos)
     print(f"Atualizacao rapida: {len(alvo)} postos a reler ({len(favs)} favoritos, {len(baratos)} abaixo de {lim:.2f} EUR/kWh, {len(novos)} por ler).", flush=True)
-    t0, lidos, mud = time.time(), 0, 0
+    t0, lidos, mud, lista = time.time(), 0, 0, []
     with open(fichs[-1], "a", encoding="utf-8") as out, ThreadPoolExecutor(workers) as ex:
         for pk, L in zip(alvo, ex.map(fetch_location, alvo)):
             if L is None:
@@ -438,9 +467,14 @@ def recolher_rapido(paises, workers, lim, pasta, site):
                 row["lido"] = int(time.time() // 60); lidos += 1
                 if ant and ant.get("conectores") != row["conectores"]:
                     mud += 1
+                    m = mudanca_preco(ant, row)
+                    if m:
+                        lista.append(m)
                     print(f"  mudou: {row['nome']} ({row['cidade']}): {ant['preco_kwh_min']} -> {row['preco_kwh_min']}", flush=True)
             feitos[pk] = row
             out.write(json.dumps({"pk": pk, "row": row}, ensure_ascii=False) + "\n"); out.flush()
+    with open(_fich_rapido(pasta), "w", encoding="utf-8") as f:  # para o aviso no telemovel, no fim (--avisar-rapido)
+        json.dump({"lidos": lidos, "mudancas": lista}, f, ensure_ascii=False)
     print(f"  {lidos} postos relidos em {(time.time() - t0) / 60:.0f} min; {mud} com precos ou tomadas diferentes.")
     rows = [feitos[pk] for pk in ids if feitos.get(pk)]
     for pk in ids:
@@ -587,7 +621,7 @@ def atualizar_pagina(html, P, paises, prev, hoje, nmud):
         html = _rep(html, ".fitBounds(CONT);\nconst rnd=", ".fitBounds(IB);\nconst rnd=")
         html = _rep(html, "$('va').addEventListener('click',()=>map.fitBounds(AZO));",
                     "$('va').addEventListener('click',()=>map.fitBounds(AZO));\n$('ve').addEventListener('click',()=>map.fitBounds(ESP));$('vb').addEventListener('click',()=>map.fitBounds(BAL));$('vk').addEventListener('click',()=>map.fitBounds(CAN));")
-    return garantir_estado_ui(html, time.strftime("%d/%m %H:%M"))
+    return garantir_estado_ui(html, agora_pt())
 
 
 def aplicar_assinaturas(html):
@@ -645,6 +679,16 @@ def aplicar_assinaturas(html):
     R("Os preços na Electroverse mudam:",
       "Assinaturas: com PowerDot ou IONITY marcadas, o preço do kWh desses postos desce 25% ou 40%; os filtros, a ordem, as cores e as rotas usam esse preço (o preço de tabela aparece no posto). Os preços na Electroverse mudam:")
     return html
+
+def agora_pt():
+    """Dia e hora de Portugal, para mostrar no site (o GitHub corre em UTC)."""
+    from datetime import datetime
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Europe/Lisbon")).strftime("%d/%m %H:%M")
+    except Exception:
+        return time.strftime("%d/%m %H:%M")
+
 
 def garantir_estado_ui(html, quando):
     """Acrescenta (uma so vez) o filtro de estado no mapa e a verificacao ao vivo das paragens das rotas."""
@@ -1330,7 +1374,6 @@ details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6
   html[data-menu=f] .side{display:none}html[data-menu=f] .xarea{max-height:calc(100dvh - 220px);padding:0}html[data-menu=f] .xarea .xpanel{border-radius:0;box-shadow:none;padding-bottom:0!important}
   html[data-view=mapa] .cnt{position:sticky;top:0;touch-action:none;cursor:grab;padding:0 16px 12px}
   html[data-view=mapa] .xpn{all:unset;display:grid;place-items:center;flex:1 0 100%;height:22px;cursor:pointer}.xpn i{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:0}html[data-view=mapa] .xpn:focus-visible{outline:3px solid var(--casa)}
-  html[data-painel=p][data-view=mapa] .cnt .sub{display:none}
   .side .xpt{box-shadow:none;margin:8px 12px}.side .xnote{padding:0 16px 16px}
   .xfv{display:block;flex:1 0 100%;position:sticky;bottom:0;margin:0;padding:10px 0 14px;background:var(--bg)}.xfv button{width:100%;min-height:48px;border:0;border-radius:14px;background:var(--bt);color:var(--btx);font:inherit;font-weight:600;font-size:16px;cursor:pointer}
 }
@@ -1367,7 +1410,7 @@ html[data-nav] #xnvc:not([hidden]){display:block;position:absolute;z-index:1100;
 .pp .lk button{flex:1;padding:9px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.xnvp svg{transition:none}}
 /* atualizar agora */
-.xat{flex:1 0 100%!important}.xatb{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px}.xatb button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);cursor:pointer}.xatb button:hover{background:var(--pl)}.xatb button:focus-visible{outline:3px solid var(--casa)}.xatb button:disabled{opacity:.55;cursor:default}.xatb b{font:600 17px/1.2 var(--tit);color:var(--bt)}.xatb small{color:var(--mute);font-size:13px;line-height:1.35}
+.xat{flex:1 0 100%!important}#xatd{margin:0 0 6px;max-width:560px}#xatd>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}#xatd dt{color:var(--mute);font-size:15px}#xatd dd{margin:0;font-weight:600;font-size:15px;text-align:right}.xatv{margin:10px 0 0!important}.xatn{margin:0 0 18px;font-size:13.5px;color:var(--mute)}.xatb{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px}.xatb button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;border:1px solid var(--bd);cursor:pointer}.xatb button:hover{background:var(--pl)}.xatb button:focus-visible{outline:3px solid var(--casa)}.xatb button:disabled{opacity:.55;cursor:default}.xatb b{font:600 17px/1.2 var(--tit);color:var(--bt)}.xatb small{color:var(--mute);font-size:13px;line-height:1.35}
 #xatf{margin:12px 0 0}#xatf[hidden]{display:none}#xatf label{display:block;font-size:14px;margin-bottom:6px}#xatf span{display:flex;gap:8px;max-width:560px}#xatf input{flex:1;min-width:0;min-height:46px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}#xatf button,#xatm button{min-height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--bt);color:var(--btx);font:inherit;font-weight:600;cursor:pointer}#xatm{margin:10px 0 0;font-size:15px}
 @media (min-width:860px){#xp-c>.xat{grid-column:1/-1!important;grid-row:1!important}#xp-c:not([hidden])>.xg:nth-of-type(2){grid-column:1!important;grid-row:auto!important}#xp-c:not([hidden])>.xg:nth-of-type(3){grid-column:2!important;grid-row:2/span 3!important}}
 </style>"""
@@ -1506,10 +1549,21 @@ function popF(html){const w=document.createElement('div');w.innerHTML=html;const
   T('Todos os dados','',[xd,tb,q('.xwat'),q('.xshb'),lk]);
   return w}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('xsec')&&d.closest('.leaflet-popup')&&map._popup)try{map._popup._updateLayout();map._popup._updatePosition();map._popup._adjustPan()}catch(_){}},true);
+// datas da última atualização: recolha completa (dia no cabeçalho; hora pelos postos caros), leitura rápida dos baratos e estado (ESD, hora de Portugal)
+const PRD=(m=>m&&new Date(+m[3],m[2]-1,+m[1]))(/preços recolhidos a (\d\d)\/(\d\d)\/(\d{4})/.exec((document.querySelector('.sub')||document.body).textContent));
+const dT=(d,h,c)=>{const n=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5),dd=x=>String(x).padStart(2,'0');return (n<=0?'hoje':n===1?'ontem':dd(d.getDate())+'/'+dd(d.getMonth()+1))+(h?(c?' ':' às ')+dd(d.getHours())+':'+dd(d.getMinutes()):'')};
+function datas(){const ca=[];let mx=0;P.forEach(r=>{if(!r[18])return;if(r[18]>mx)mx=r[18];const q=(r[17]||[]).map(c=>c[2]).filter(v=>v!=null);if(q.length&&Math.min(...q)>0.2)ca.push(r[18])});
+  ca.sort((a,b)=>a-b);const cp=ca.length>1000?ca[Math.floor(ca.length*.99)]:0,D=x=>new Date(x*6e4),m=/^(\d\d)\/(\d\d) (\d\d):(\d\d)$/.exec(ESD);let es=null;
+  if(m){const a=new Date();es=new Date(a.getFullYear(),m[2]-1,+m[1],+m[3],+m[4]);if(es-a>864e5)es.setFullYear(a.getFullYear()-1)}
+  return {todos:cp?D(cp):PRD,hora:!!cp,bar:mx&&mx>(cp||(PRD?PRD/6e4:0))+20?D(mx):null,est:es}}
+function datasVe(){const d=datas(),sb=document.querySelector('.cnt .sub'),l=$('xatd'),b=d.bar||d.todos;
+  if(sb)sb.textContent=[b&&`Preços${d.bar?' baratos':''} ${dT(b,d.bar||d.hora,1)}`,d.est&&`estado ${dT(d.est,1,1)}`].filter(Boolean).join(' · ');
+  if(l)l.innerHTML=[['Preços até 0,20 €',d.bar||d.todos,d.bar||d.hora],['Todos os preços',d.todos,d.hora],['Estado dos postos',d.est,1]].filter(x=>x[1]).map(x=>`<div><dt>${x[0]}</dt><dd>${dT(x[1],x[2])}</dd></div>`).join('')}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')datasVe()});
 // quando o preço deste posto foi lido (índice 18); sem essa hora, vale o dia da recolha completa
 function lidoTxt(r){const hm=d=>d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),dia=d=>Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5),nd=n=>n<=0?'hoje':n===1?'ontem':`há ${n} dias`;let n,t='';
   if(r[18]){const d=new Date(r[18]*6e4);n=dia(d);t=nd(n)+' às '+hm(d)}
-  else{const m=(document.querySelector('.cnt')||document.body).textContent.match(/preços recolhidos a (\d\d)\/(\d\d)\/(\d{4})/);if(!m)return '';n=dia(new Date(+m[3],m[2]-1,+m[1]));t=nd(n)}
+  else{if(!PRD)return '';n=dia(PRD);t=nd(n)}
   return `<small class="xld${n>2?' xldv':''}">Preço lido ${t}${n>2?': confirma antes de ires':''}</small>`}
 function pop(r){
   const f=FAV.has(key(r)),d=dist(r);
@@ -2413,8 +2467,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // ---- «Atualizar agora»: pede ao GitHub (função /atualizar) os preços em modo rápido ou o estado, com o código pessoal
 const ATU={t:0,m:'',id:0,ini:0};
 const atuCod=()=>{let c=SY.c;try{c=localStorage.getItem('ev-cod')||c}catch(e){}return c||''};
-function atuIni(pC){const d=document.createElement('div');d.className='xg xat';d.innerHTML=`<div class="xgt">Atualizar agora</div><div class="xatb"><button type="button" data-atu="rapido"><b>Preços</b><small>favoritos e até 0,20 €, cerca de 6 min</small></button><button type="button" data-atu="estado"><b>Estado</b><small>livres, ocupados e avariados, cerca de 3 min</small></button></div>
-<form id="xatf" hidden><label for="xatc">O teu código (só uma vez neste aparelho)</label><span><input type="password" id="xatc" autocomplete="off"><button type="submit">Continuar</button></span></form><p id="xatm" role="status" hidden></p>`;pC.prepend(d);
+function atuIni(pC){const d=document.createElement('div');d.className='xg xat';d.innerHTML=`<div class="xgt">Última atualização</div><dl id="xatd"></dl><p class="xatn">Sozinho, o site relê todos os preços uma vez por dia e o estado de 3 em 3 horas.</p><div class="xgt">Atualizar agora</div><div class="xatb"><button type="button" data-atu="rapido"><b>Preços</b><small>favoritos e até 0,20 €, 6 a 9 min</small></button><button type="button" data-atu="estado"><b>Estado</b><small>livres, ocupados e avariados, 1 a 3 min</small></button></div><p class="xatn xatv">No fim dos preços, recebes um aviso no telemóvel com o que mudou.</p>
+<form id="xatf" hidden><label for="xatc">O teu código (só uma vez neste aparelho)</label><span><input type="password" id="xatc" autocomplete="off"><button type="submit">Continuar</button></span></form><p id="xatm" role="status" hidden></p>`;pC.prepend(d);datasVe();
   d.querySelectorAll('[data-atu]').forEach(b=>b.addEventListener('click',()=>{ATU.m=b.dataset.atu;atuPede()}));
   $('xatf').addEventListener('submit',e=>{e.preventDefault();const c=$('xatc').value.trim();if(c.length<8){atuMsg('O código tem pelo menos 8 caracteres.');return}try{localStorage.setItem('ev-cod',c)}catch(_){}$('xatf').hidden=true;$('xatc').value='';atuPede(c)});
   $('xatm').addEventListener('click',e=>{if(e.target.closest('button'))location.reload()})}
@@ -3733,6 +3787,26 @@ def escrever_pwa(site):
         print(f"  aviso: ficheiros da app nao escritos ({e})")
 
 
+def avisar_rapido(pasta):
+    """No fim de uma atualizacao rapida (botao do site): diz no telemovel que precos mudaram, que nada mudou ou que falhou."""
+    if os.environ.get("RESULTADO", "success") != "success":
+        _ntfy("⚠️ A atualização de preços falhou", ["Os preços no site não mudaram. Tenta outra vez daqui a uns minutos."], prioridade=3, tags=())
+        return
+    with open(_fich_rapido(pasta), encoding="utf-8") as f:
+        d = json.load(f)
+    M, n = d["mudancas"], d["lidos"]
+    if not M:
+        _ntfy("✅ Preços atualizados: nada mudou", [f"{n} postos relidos (favoritos e até 0,20 €)."], prioridade=3, tags=())
+        return
+    M.sort(key=lambda m: ({"baixou": 0, "subiu": 1}.get(m["t"], 2), m["p"]))
+    ic = {"baixou": "⬇️", "subiu": "⬆️"}
+    linhas = [f"{ic.get(m['t'], '🔁')} {m['txt']}" for m in M[:10]]
+    if len(M) > 10:
+        linhas.append(f"+ {len(M) - 10} outras mudanças.")
+    linhas.append(f"{n} postos relidos.")
+    _ntfy(f"⚡ Preços atualizados: {len(M)} {'mudou' if len(M) == 1 else 'mudaram'}", linhas, prioridade=3, tags=())
+
+
 def avisar(site):
     """Envia para o telemovel (ntfy) um resumo das mudancas de preco de hoje. Precisa da variavel NTFY_TOPIC."""
     import csv
@@ -3833,7 +3907,12 @@ def main():
     ap.add_argument("--forcar", action="store_true", help="com --mensal: envia mesmo que nao seja o ultimo dia")
     ap.add_argument("--avisar", action="store_true",
                     help="so envia para o telemovel (ntfy, variavel NTFY_TOPIC) o resumo das mudancas de hoje do historico.csv")
+    ap.add_argument("--avisar-rapido", action="store_true",
+                    help="so envia para o telemovel o resultado da ultima atualizacao rapida (--rapido)")
     a = ap.parse_args()
+    if a.avisar_rapido:
+        avisar_rapido(a.out)
+        return
     if a.semanal:
         resumo_semanal(a.site)
         return
@@ -3868,7 +3947,7 @@ def main():
               f"{c.get('O',0)} fora de servico, {c.get('U',0)} sem estado.")
         pts = json.dumps(P, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         html = html[:i] + "const PTS=" + pts + html[j:]
-        html = garantir_estado_ui(html, time.strftime("%d/%m %H:%M"))
+        html = garantir_estado_ui(html, agora_pt())
         open(a.site, "w", encoding="utf-8").write(html)
         escrever_pwa(a.site)
         print(f"Site atualizado: {a.site}")
