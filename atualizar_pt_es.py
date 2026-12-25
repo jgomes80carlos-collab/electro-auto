@@ -1438,7 +1438,7 @@ if(!S.kc||typeof S.kc!=='object')S.kc={ac:true,dc:true,hp:true};
 for(const k in LD)if(!Array.isArray(S.loss[k])||S.loss[k].length!==5)S.loss[k]=LD[k].slice();
 const sv=()=>{S.fav=[...FAV];S.ops=OPS?[...OPS]:null;S.ts=Date.now();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}syPush()};
 const key=r=>r[0]+'|'+r[1]+'|'+r[2];
-let FAV=new Set(S.fav),OPS=Array.isArray(S.ops)?new Set(S.ops):null,ME=null,H=null,H0='',KM=new Map(),fitNx=false,meL=null,GB=null;
+let FAV=new Set(S.fav),OPS=Array.isArray(S.ops)?new Set(S.ops):null,ME=null,H=null,H0='',HP=null,HD=new Set(),KM=new Map(),fitNx=false,meL=null,GB=null;
 // ---- carros: curva de carga DC (% bateria -> kW que o carro aceita), carregador AC de bordo, fichas
 const XV={
  ford:{n:'Ford Explorer EV (77 kWh)',kwh:77,ac:11,pl:['T2','CCS'],dc:[[0,110],[10,130],[20,135],[30,128],[40,112],[50,98],[60,86],[70,72],[80,52],[90,30],[100,12]]},
@@ -1497,10 +1497,14 @@ const pf=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.'));
 const csvl=l=>{const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===';'){o.push(c);c=''}else c+=ch}o.push(c);return o};
 const dd=d=>d.slice(8,10)+'/'+d.slice(5,7);
 const tms=d=>Date.parse(d+'T12:00:00Z');
+// precos.json tem as mudanças de todos os postos desde HP.d0; antes disso só há as do historico.csv (postos baratos)
+const kpre=r=>r[12].toFixed(5)+'|'+r[13].toFixed(5)+'|'+[...r[0]].slice(0,25).join('');
+function hev(r){const v=H&&H.get(key(r))||[],k=kpre(r);if(!HP||HD.has(k))return v;
+  return v.filter(e=>e[0]<HP.d0).concat((HP.h[k]||[]).map(e=>[e[0],e[1]==null?'novo':'preco',e[1],e[2]]))}
 function hist(r){
   if(!H)return '<div class="xhs">Histórico de preço: a carregar…</div>';
-  const ev=H.get(key(r))||[];
-  if(!ev.length)return H0?`<div class="xhs">Sem mudanças de preço registadas desde ${dd(H0)} <small>(só se registam postos abaixo de 0,36 €/kWh)</small></div>`:'';
+  const ev=hev(r),d0=HP&&!HD.has(kpre(r))?HP.d0:r[7]<0.36?H0:'';
+  if(!ev.length||(ev.length===1&&ev[0][1]==='novo'))return d0&&r[7]!=null?`<div class="xhs">Sem mudanças de preço registadas desde ${dd(ev.length?ev[0][0]:d0)}</div>`:'';
   const hoje=new Date().toISOString().slice(0,10),pts=[];
   const e0=ev[0];if(e0[1]!=='novo'&&e0[2]!=null)pts.push([tms(e0[0])-864e5,e0[2]]);
   ev.forEach(e=>pts.push([tms(e[0]),e[3]]));
@@ -1650,8 +1654,10 @@ function init(){
   $('xcar').value=S.car;$('xsa').value=S.sa;$('xsb').value=S.sb;cfgFill();alFill();logFill();sySync();syPull();setTimeout(consRota,500);nbFill();vlFill();dtFill();carFill();diaFill();try{document.documentElement.dataset.letra=localStorage.getItem('ev-letra')||'';if(!localStorage.getItem('ev-tema')&&matchMedia('(prefers-color-scheme: dark)').matches&&$('tm'))$('tm').click()}catch(_){}vistaIni();abrirLink();addEventListener('hashchange',abrirLink);{const LG=L.Control.extend({options:{position:'bottomleft'},onAdd(){const d=L.DomUtil.create('div','xleg');d.innerHTML=`<b>€/kWh</b> <span><i style="background:${COR.g}"></i>0</span> <span><i style="background:${COR.b}"></i>até 0,20</span> <span><i style="background:${COR.m}"></i>0,20 a 0,45</span> <span><i style="background:${COR.c}"></i>mais de 0,45</span>`;return d}});new LG().addTo(map)}$('xlgcr')&&($('xlgcr').value=carK());
   const GC=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','xgeo');b.type='button';b.title='Mostrar onde estou e ordenar pelos postos mais perto';b.setAttribute('aria-label','Mostrar onde estou');b.innerHTML='<span>◎</span>';L.DomEvent.disableClickPropagation(b);b.addEventListener('click',()=>locate(true));GB=b;return b}});
   new GC().addTo(map);
-  fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
-    const m=new Map();let d0='';
+  {const c=new Map();P.forEach(r=>{const k=kpre(r);c.set(k,(c.get(k)||0)+1)});HD=new Set([...c].filter(e=>e[1]>1).map(e=>e[0]))}
+  const hp=fetch('precos.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).catch(()=>null);
+  fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(async t=>{
+    HP=await hp;const m=new Map();let d0='';
     t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).filter(Boolean).map(csvl).forEach(c=>{if(!/^\d{4}-\d\d-\d\d$/.test(c[0]))return;if(!d0||c[0]<d0)d0=c[0];
       const k=c[2]+'|'+c[3]+'|'+c[4];if(!m.has(k))m.set(k,[]);m.get(k).push([c[0],c[1],pf(c[7]),pf(c[8])])});
     m.forEach(v=>v.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));H=m;H0=d0;hUpd()}).catch(()=>{H=new Map();hUpd()});
@@ -2611,7 +2617,7 @@ const estV=(el,j)=>{const p=el&&el.closest('.pp');if(p)estP(p.querySelector('.xp
 function estP(b,j){const e=j&&j.evses;if(!b||!e)return;const k=e.AVAILABLE?'A':e.CHARGING?'C':e.OUTOFORDER?'O':'U',n=k==='A'?e.AVAILABLE:0;
   b.hidden=false;b.dataset.e=k;b.innerHTML=(n>1?n+' livres':EST[k][0])+'<small>agora</small>'}
 // ---- histórico: última mudança em poucas palavras
-function histR(r){const ev=(H&&H.get(key(r))||[]).filter(e=>e[1]!=='saiu'),e=ev[ev.length-1];if(!e)return '';if(e[1]==='novo'||e[2]==null||e[3]==null)return 'desde '+dd(e[0]);
+function histR(r){const ev=hev(r).filter(e=>e[1]!=='saiu'),e=ev[ev.length-1];if(!e)return '';if(e[1]==='novo'||e[2]==null||e[3]==null)return 'desde '+dd(e[0]);
   const d=Math.round((e[3]-e[2])*100);return d?`${d<0?'↓ desceu':'↑ subiu'} ${Math.abs(d)} cênt.`:''}
 // ---- bolhas: com o mapa afastado, os postos juntam-se por zonas; o anel mostra a proporção de cada cor
 let bolL=null,bolOn=null,bolT=0,bolP=false;
@@ -3835,7 +3841,7 @@ PWA_MANIFEST = {
 }
 PWA_SW = """// Guarda a pagina para abrir sem rede (os favoritos e os precos da ultima versao). Gerado por atualizar_pt_es.py
 const C='ev-v2';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png','ocupacao.json','historico.csv']).catch(()=>{})))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png','ocupacao.json','historico.csv','precos.json']).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/estado')||u.pathname.startsWith('/dados')||u.pathname.startsWith('/atualizar'))return;
@@ -4152,6 +4158,62 @@ def gravar_historico(P, pastas, dia):
         print(f"  historico: {fich} ({len(novas)} alteracoes em {dia})")
 
 
+def chave_preco(x):
+    """Chave de um posto no precos.json. Tem de dar o mesmo que kpre() na pagina."""
+    return f"{x[12]:.5f}|{x[13]:.5f}|{x[0][:25]}"
+
+
+def gravar_precos(antigos, P, pasta, dia):
+    """Atualiza o precos.json, o historico para os graficos: guarda as mudancas do preco mais baixo de TODOS os postos.
+    O historico.csv continua so com os postos baratos, porque e dele que saem a lista Mudancas e os avisos no telemovel.
+    d0: primeiro dia; h: posto -> [[dia, antes, depois], ...] (antes = null na primeira vez que o posto aparece);
+    f: ultimo preco dos postos que faltam na recolha de hoje (muitos voltam no dia seguinte)."""
+    from collections import Counter
+    fich = os.path.join(pasta, "precos.json")
+    d = {"d0": dia, "h": {}, "f": {}}
+    if os.path.exists(fich):
+        with open(fich, encoding="utf-8") as f:
+            d = json.load(f)
+    h = d["h"]
+
+    def precos(L):  # sem os postos repetidos (mesmo sitio e mesmo nome), que nao se distinguem de uma recolha para a outra
+        c = Counter(chave_preco(x) for x in L)
+        return {k: x[7] for x in L for k in (chave_preco(x),) if c[k] == 1 and x[7] is not None}
+
+    agora = precos(P)
+    antes = {**d["f"], **precos(antigos)}
+    sitio = lambda k: "|".join(k.split("|")[:2])
+    sairam, entraram = {}, Counter(sitio(k) for k in agora if k not in antes)
+    for k in antes:
+        if k not in agora:
+            sairam.setdefault(sitio(k), []).append(k)
+    n = 0
+    for k, p in agora.items():
+        if k not in antes:
+            velhas = sairam.get(sitio(k), [])
+            if len(velhas) == 1 and entraram[sitio(k)] == 1:  # o mesmo posto com outro nome: fica com o historico
+                antes[k] = antes.pop(velhas[0])
+                if velhas[0] in h:
+                    h[k] = h.pop(velhas[0])
+        a = antes.get(k)
+        if a is not None and abs(a - p) < 0.005:
+            continue
+        L = h.setdefault(k, [])
+        if L and L[-1][0] == dia:  # segunda mudanca no mesmo dia: fica so a diferenca do dia
+            L[-1][2] = p
+            if L[-1][1] is not None and abs(L[-1][1] - p) < 0.005:
+                L.pop()
+        else:
+            L.append([dia, a, p])
+        if not L:
+            del h[k]
+        n += 1
+    d["f"] = {k: p for k, p in antes.items() if k not in agora}
+    with open(fich, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    print(f"  precos.json: {n} mudancas de preco em {dia}, {len(h)} postos com historico")
+
+
 def refazer_site(a, rows, paises, stamp):
     import re, shutil
     if not os.path.exists(a.site):
@@ -4177,6 +4239,10 @@ def refazer_site(a, rows, paises, stamp):
     escrever_pwa(a.site)
     dia_iso = time.strftime("%Y-%m-%d")
     gravar_historico(P, [os.path.dirname(os.path.abspath(a.site)), os.path.join(AQUI, "cf", "site")], dia_iso)
+    try:
+        gravar_precos(antigos, P, os.path.dirname(os.path.abspath(a.site)), dia_iso)
+    except Exception as e:
+        print(f"  aviso: precos.json nao atualizado ({e})")
     print(f"Site atualizado: {a.site} ({len(P)} postos; {nmud} mudaram desde {prev}; {morad} moradas cortadas repostas).")
     print(f"  copia da versao anterior: {bak}")
     ruas = os.path.join(AQUI, "mapa_ruas.html")

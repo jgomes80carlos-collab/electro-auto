@@ -29,7 +29,7 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 - **Potência:** botões AC até 22 kW, DC rápido até 149 kW e DC ultra 150 kW+, vistos conector a conector (com preço máximo, só conta um conector desse tipo abaixo desse preço).
 - **Operadores:** lista com caixas de seleção e pesquisa; dá para escolher vários.
 - **Custo estimado (⚡):** escolhe o carro e de que % a que % carregas. Usa a curva de carga típica do carro, limitada pela potência de cada ficha, mais perdas, ativação e custo por minuto. No posto aparecem todas as fichas (CCS, Type 2, CHAdeMO…) com o custo de cada uma; escolhe a ficha. "Ordenar: Custo do carregamento" ordena a lista por esse custo.
-- **Histórico:** no posto, gráfico do preço mais baixo ao longo dos dias (lê `historico.csv`).
+- **Histórico:** no posto, gráfico do preço mais baixo ao longo dos dias, para todos os postos (lê `precos.json`, com todas as mudanças desde 18/12/2026, e `historico.csv` para os dias anteriores).
 - **Mapa:** com o mapa afastado (zoom até 12) os postos juntam-se em bolhas; o anel mostra a proporção de cada cor. No telemóvel, a lista e os filtros sobem num painel.
 - **Navegar:** Google Maps ou Waze. O Waze só aceita um destino, por isso numa rota abre a primeira paragem.
 - **Atualizar agora (Mais > Preços):** botões para a atualização rápida dos preços e para o estado, com código pessoal. Precisa dos segredos `GH_TOKEN` (chave do GitHub só com Actions: Read and write neste repositório) e `SYNC_CODE` no projeto do Cloudflare Pages (Settings > Variables and Secrets) e da função `cf/functions/atualizar.js`.
