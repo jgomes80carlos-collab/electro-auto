@@ -2109,12 +2109,13 @@ function recAbre(){if(window.XMENU)XMENU('xlgp');const b=document.querySelector(
 async function recFich(F){const m=$('xrecm');m.textContent='A ler…';let ok_=0;const mau=[],img=[];
   for(const f of F){try{const T=await recPdf(await f.arrayBuffer()),L=recLer(T);if(L.length){recJunta(L);ok_++}else if(!T.length)img.push(f.name||'recibo');else mau.push(f.name||'recibo')}catch(e){mau.push(f.name||'recibo')}}
   m.textContent=(ok_?`${ok_} ${ok_===1?'recibo lido':'recibos lidos'}.`:'')+(mau.length?` Não consegui ler: ${mau.join(', ')}. Se for um recibo de carregamento, manda-mo para eu o acrescentar.`:'')+(img.length?` Sem texto para ler (é só imagem): ${img.join(', ')}. Se for da Atlante, usa o outro anexo do email, «Especificação da fatura».`:'');recFill()}
-// #rec=<base64url de JSON>: [[id,d,fim,kwh,custo,operador,código,morada,código postal,localidade,nota],...] (d com 10 caracteres = sem hora); #recibo: PDF partilhados com a app
+// #rec=<base64url de JSON, simples ou em gzip>: [[id,d,fim,kwh,custo,operador,código,morada,código postal,localidade,nota],...] (d com 10 caracteres = sem hora); #recibo: PDF partilhados com a app
 function recLink(h){if(h==='recibo'){recAbre();(async()=>{try{const c=await caches.open('ev-recibos'),K=await c.keys(),F=[];for(const k of K){const r=await c.match(k);if(r)F.push(await r.blob());await c.delete(k)}if(F.length)await recFich(F);else $('xrecm').textContent='O recibo não chegou. Tenta partilhar outra vez ou escolhe o PDF aqui.'}catch(e){$('xrecm').textContent='Não consegui abrir o recibo partilhado. Escolhe o PDF aqui.'}})();return true}
   if(!h.startsWith('rec='))return false;
-  try{const J=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),T=v=>v==null?'':String(v).slice(0,120),D=v=>/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(v||'');
+  (async()=>{try{let B=Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(B[0]===31&&B[1]===139)B=await new Response(new Blob([B]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const J=JSON.parse(new TextDecoder().decode(B)),T=v=>v==null?'':String(v).slice(0,120),D=v=>/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(v||'');
     REC=[];recJunta(J.filter(a=>Array.isArray(a)&&D(a[1])).map(a=>({id:T(a[0]),d:a[1].length===10?a[1]+'T12:00':a[1],fim:D(a[2])?a[2]:undefined,h:a[1].length>10?1:0,kwh:+a[3],c:+a[4],op:T(a[5]),cod:T(a[6]),mor:T(a[7]),cp:T(a[8]),loc:T(a[9]),nota:T(a[10])})));recAbre()}
-  catch(e){toast('Este link de recibos não está completo.')}return true}
+  catch(e){toast('Este link de recibos não está completo.')}})();return true}
 document.addEventListener('change',async e=>{const i=e.target;if(i.id==='xrecf'){const F=[...i.files];i.value='';if(F.length)await recFich(F);return}
   if(i.dataset&&i.dataset.ro!=null){REC[+i.dataset.ro].on=i.checked;recFill()}else if(i.dataset&&i.dataset.rc!=null){REC.forEach(x=>{if(!x.car)x.car=recCar(x)});REC[+i.dataset.rc].car=i.value;S.reccar=i.value;sv();recFill()}});
 document.addEventListener('click',e=>{if(e.target.id==='xrecno'){$('xrecm').textContent='';recFim();return}if(e.target.id!=='xrecok')return;recVer();
