@@ -1082,7 +1082,11 @@ X_LOG = """<!--xlg--><details class="rt" id="xsyp"><summary>☁️ Guardar no si
 <div id="xlgl"></div>
 <div data-s="reg"><details class="xaj"><summary>Como funciona</summary><p>Regista cada carregamento num posto (botão ⚡ Carreguei aqui, no posto: só pede os kWh) ou em casa (aqui; marca ☀️ Solar para a energia dos painéis, a custo 0), sempre com o carro. Se escreveres os km de cada carro em cada mês (🚗 Carro › 📏 Km), o site calcula o consumo, a autonomia e o custo por km reais. Fica guardado neste browser e, se ligares a sincronização em Mais › Definições, também no site; podes ainda exportar para CSV. O resumo de cada mês mostra a poupança fora de casa: quanto pagarias pela mesma energia em casa (Mais › Preços) menos o que pagaste fora. Pode ser positiva ou negativa.</p></details>
 </div>
-<div data-s="imp"><div id="xsch"><h4>Carregador de casa</h4><p>Importa o histórico do Schneider uma vez por mês. Nada se repete.</p>
+<div data-s="imp"><div id="xrecb"><h4>Recibos dos postos</h4><p>Lê os recibos em PDF da Electroverse, Atlante, EDP e Continente. Nada se repete.</p>
+<p><label class="go xlgil">Escolher recibos PDF <input type="file" id="xrecf" accept="application/pdf,.pdf" multiple hidden></label> <small id="xrecm" role="status"></small></p>
+<div id="xrecv"></div></div>
+<details class="xsec" data-sk="imp0"><summary><span>Onde estão os recibos?</span><em></em></summary><div class="xsb"><p><b>Electroverse:</b> não chegam por email. Na app, abre o carregamento, partilha o recibo e escolhe <b>Xixaro</b> (precisas de ter este site instalado no telemóvel). Também podes guardar o PDF e escolhê-lo aqui.</p><p><b>Atlante, EDP e Continente:</b> chegam por email. Abre o anexo e partilha-o da mesma forma.</p><p><small>Os PDF são lidos só no teu aparelho. Os carregamentos que já escreveste à mão juntam-se aos do recibo.</small></p></div></details>
+<div id="xsch"><h4>Carregador de casa</h4><p>Importa o histórico do Schneider uma vez por mês. Nada se repete.</p>
 <p><label class="go xlgil">Escolher o ficheiro CSV <input type="file" id="xschf" accept=".csv,.txt,text/csv" hidden></label> <small id="xschm"></small></p>
 <div id="xschv"></div></div>
 <details class="xsec" data-sk="imp1"><summary><span>Onde está o ficheiro?</span><em></em></summary><div class="xsb"><p>Na app <b>Wiser Home</b>: Controlo › Todos › EVlink Home Smart › Histórico › ícone de transferir. A app só exporta os últimos 30 dias. Os carregamentos que escreveste à mão juntam-se aos do ficheiro.</p></div></details>
@@ -1252,7 +1256,7 @@ li button[data-i]{padding:13px 16px;align-items:start}li button[data-i]:hover,li
 .note{border:0;background:none}
 /* cartões e botões */
 .xpanel,.xarea>details.xin{border:0!important;padding:20px 22px!important}
-.go,.xalb .go,.xlg .go,.xlgs.go,.rt .go,.xlge .go,#xsch label.go,.xlgb,.xobd button.go{background:var(--bt)!important;color:var(--btx)!important;border-color:var(--bt)!important;box-shadow:none!important}
+.go,.xalb .go,.xlg .go,.xlgs.go,.rt .go,.xlge .go,#xsch label.go,#xrecb label.go,.xlgb,.xobd button.go{background:var(--bt)!important;color:var(--btx)!important;border-color:var(--bt)!important;box-shadow:none!important}
 .cl,.xalb .cl,.rt .cl,.pt button,.chip,.pre button{border-width:1px!important;border-color:var(--bd)!important}
 .pre button[aria-pressed=true],.xk .xkc[aria-pressed=true],.pt button[aria-pressed=true]{background:var(--bt)!important;border-color:var(--bt)!important;color:var(--btx)!important}
 .pp .lk a{background:var(--bt);color:var(--btx);border-radius:12px}.leaflet-popup-content-wrapper{border-radius:18px}
@@ -1271,6 +1275,7 @@ input:focus,select:focus{border-color:var(--casa)!important;box-shadow:0 0 0 3px
 .xg1{background:var(--casa)}.xg2{background:var(--fora)}.xgr{border:0;background:var(--card);border-radius:16px;padding:16px 18px}.xgrb{height:190px}.xgrb button:hover,.xgrb button:focus-visible{background:var(--bg)}.xgrb button>i{width:min(24px,72%)}
 .xlf button{border-color:var(--bd);font-weight:600}.xlf button[aria-pressed=true]{background:var(--bt);border-color:var(--bt);color:var(--btx)}
 .xnbx{border:0;background:var(--card);border-radius:16px;padding:16px 18px}.xnbx>b:first-child{display:block;font-size:17px;font-weight:600;margin-bottom:8px}.xnbx .xtw{background:var(--bg)}#xmff{background:none;padding:0!important}
+.xrec li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bd)}.xrec li>div{flex:1;min-width:0}.xrec li small{display:block}.xrec li>span{text-align:right;white-space:nowrap}.xrec select{margin-top:6px;max-width:100%}.xrec .ck{min-height:44px;min-width:32px}
 .xtw{border-radius:14px}.xtw td{padding-top:9px;padding-bottom:9px;font-variant-numeric:tabular-nums}.xtw th{color:var(--mute);font-weight:600}.xtw tbody tr:nth-child(even){background:none}
 .xrm{box-shadow:none;border-radius:16px;padding:14px 18px}
 .xlgu li{padding-top:11px!important;padding-bottom:11px!important}
@@ -1866,7 +1871,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#xrsh');if(!b)re
   const t=`🧭 Rota ${[ro,...vias,rd].join(' → ')}${st_.length?'\nParagens para carregar:\n'+st_.map((x,k)=>`${k+1}. ${x}`).join('\n'):''}${gm?'\nGoogle Maps: '+gm.href:''}\nNo mapa: ${base()}#r=${encodeURIComponent(JSON.stringify([ro,vias,rd]))}`;
   partilhar('Rota',t,b)});
 // abrir um posto ou rota partilhados (#p=lat,lon ou #r=[...])
-function abrirLink(){const h=decodeURIComponent(location.hash.slice(1));
+function abrirLink(){const h=decodeURIComponent(location.hash.slice(1));if(recLink(h))return;
   if(h.startsWith('p=')){const [la,lo]=h.slice(2).split(',').map(Number);let bi=-1,bd=1e9;P.forEach((r,i)=>{const d=Math.abs(r[12]-la)+Math.abs(r[13]-lo);if(d<bd){bd=d;bi=i}});if(bi>=0&&bd<0.001)setTimeout(()=>abrirPosto(bi),600)}
   else if(h.startsWith('r=')){try{const [ro,vias,rd]=JSON.parse(h.slice(2));$('ro').value=ro;$('rd').value=rd;const box=$('rvs');if(box&&Array.isArray(vias)&&vias.length){box.innerHTML='';vias.forEach(t=>{const n=document.createElement('input');n.className='rvi';n.placeholder='Paragem intermédia (opcional)';n.setAttribute('aria-label','Paragem intermédia');n.autocomplete='off';n.value=t;box.appendChild(n)})}
     const nb=document.querySelector('#xnav button[data-m=rt]');if(nb&&nb.getAttribute('aria-expanded')!=='true')nb.click();setTimeout(()=>rota(),300)}catch(e){}}}
@@ -1976,6 +1981,91 @@ document.addEventListener('click',e=>{if(e.target.id==='xschhp'){S.hpc.kia=+e.ta
   rows.forEach(r=>{const x={d:r.d,n:'Casa',casa:true,kwh:Math.round(r.k*100)/100,c:Math.round((r.c!=null?r.c:r.k*hpOf(ck))*100)/100,f:'Casa · Schneider',car:ck,src:'sch'};if(r.fim)x.fim=r.fim;if(r.mao){if(r.c==null)x.c=r.mao.c;Object.assign(r.mao,x)}else S.log.push(x)});const jm=rows.filter(r=>r.mao).length;
   S.schm={h:SCH.H.join('|'),d:SCH.ci,k:SCH.ki,c:SCH.ui,u:SCH.un};S.schcar=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();SCH=null;schFill();
   $('xschm').textContent=`${rows.length-jm} carregamentos em casa importados para o ${CN[ck]}${jm?` e ${jm} ${jm===1?'junto':'juntos'} aos que já tinhas`:''}. Estão em 📒 Carregamentos.`;toast(`${rows.length} carregamentos importados.`)});
+
+// ---- recibos dos postos (PDF da Electroverse, Atlante, EDP e Continente): lidos no aparelho, nada é enviado
+// REC: {id, d, fim, h (tem hora), kwh, c, op, cod, mor, cp, loc, nota, on, car}; no registo ficam rid (id do recibo) e src 'rec'
+const RMES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],RMEN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const recDia=(d,m,y,t)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T${t||'12:00'}`;
+const recMais=(d,min)=>loc16(new Date(Date.parse(d)+min*6e4));
+const recCod=t=>{const m=String(t||'').match(/PT\*?[A-Z0-9]{3}\*?E?\*?([A-Z]{3})\*(\d{5})/)||String(t||'').match(/\b([A-Z]{3})-(\d{5})\b/);return m?m[1]+'-'+m[2]:''};
+const recN=v=>{v=String(v||'').trim();return parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v)};
+function recLer(L){const t=L.join('\n');let m;
+  if(/electroverse/i.test(t)&&/\[kWh\]/i.test(t)){
+    const D=[...t.matchAll(/(\d{1,2})(?:st|nd|rd|th|º)?\s+(\p{L}{3})\p{L}*\.?\s+(\d{4})\s+(\d\d:\d\d):\d\d/gu)].map(x=>{const a=x[2].toLowerCase(),k=Math.max(RMES.indexOf(a),RMEN.indexOf(a));return k<0?null:recDia(x[1],k+1,x[3],x[4])}).filter(Boolean);
+    const k=t.match(/\[kWh\]\s*€?\s*[\d.,]+\s+([\d.,]+)/i),c=t.match(/(?:Valor a pagar|Amount (?:due|payable|to pay)|Total to pay)\s*€?\s*([\d.,]+)/i),id=t.match(/(?:Recibo|Receipt)(?:\s*(?:nº|no\.?|number|#))?\s+(\d{5,})/i);
+    if(!D[0]||!k||!c)return [];
+    const mo=t.match(/(?:Endereço|Address)\s+(.+)/i),lo=L.find(x=>/(Fim da sess|Session end|End of session)/i.test(x)),cp=t.match(/\b\d{4}-\d{3}\b/),op=t.match(/(?:Provedor|Provider|Operator)\s+(.+)/i);
+    return [{id:'EV-'+(id?id[1]:D[0]),d:D[0],fim:D[1],h:1,kwh:recN(k[1]),c:recN(c[1]),op:op?op[1].trim():'',cod:recCod(t),mor:mo?mo[1].trim():'',cp:cp?cp[0]:'',loc:lo?(lo.match(/\d\d:\d\d:\d\d\s+(\D.*)$/)||['',''])[1].trim():''}]}
+  if(/atlante/i.test(t)&&(m=t.match(/(?:Número de recibo:|Refer[êe]ncia d[oa] fatura\s*-)\s*(\d+)/i))){
+    const id='ATL-'+m[1],s=t.match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d\s*-\s*(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d/);
+    if(s){const k=t.match(/([\d.,]+)\s*kWh/),c=t.match(/Total \(com IVA\)\s*EUR\s*([\d.,]+)/),ds=t.match(/Green Gems\s*EUR\s*([\d.,]+)/),cd=t.match(/PTATL-([A-Z]{3}-\d{5})/);if(!k||!c)return [];
+      return [{id,p:2,d:recDia(s[1],s[2],s[3],s[4]),fim:recDia(s[5],s[6],s[7],s[8]),h:1,kwh:recN(k[1]),c:recN(c[1]),op:'Atlante',cod:cd?cd[1]:'',nota:ds&&recN(ds[1])>0?`Green Gems descontaram ${eur(recN(ds[1]))}`:''}]}
+    const a=t.match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d\s*\|\s*kWh:\s*([\d.,]+)(?:\s*\|\s*Dura[çc][ãa]o:\s*(.+))?/i),c=t.match(/Total \(incl\. impostos\)\s*EUR\s*([\d.,]+)/i);if(!a||!c)return [];
+    const u=(re)=>{const x=(a[6]||'').match(re);return x?+x[1]:0},mi=u(/(\d+)\s*hora/)*60+u(/(\d+)\s*minuto/),d=recDia(a[1],a[2],a[3],a[4]),mo=t.match(/[A-Z]{3}-\d{5}:\s*(.+?)\s+(\d{4}-\d{3})\s+([^,\n]+)/);
+    return [{id,p:1,d,fim:mi?recMais(d,mi):undefined,h:1,kwh:recN(a[5]),c:recN(c[1]),op:'Atlante',cod:recCod(t),mor:mo?mo[1]:'',cp:mo?mo[2]:'',loc:mo?mo[3].trim():''}]}
+  if(/continente/i.test(t)&&/Carregamento/.test(t)&&(m=t.match(/FR\s*(\d+\/\d+)/))){
+    const id='CNT-'+m[1],dt=t.match(/Emiss[ãa]o:\s*(\d{4})\/(\d\d)\/(\d\d)/),R=[...t.matchAll(/Carregamento.*?([\d.,]+)\s*€\s+([\d.,]+)\s+([\d.,]+)\s*€\s+[\d.,]+\s*%\s+([\d.,]+)\s*€/g)];if(!dt||!R.length)return [];
+    return [{id,d:recDia(dt[3],dt[2],dt[1]),h:0,kwh:R.reduce((a,x)=>a+recN(x[2]),0),c:R.reduce((a,x)=>a+recN(x[4]),0),op:'Continente'}]}
+  if(/EDP Comercial/.test(t)){
+    // fatura mensal: uma linha por carregamento, sem IVA; o desconto só sobre a energia reparte-se pelo valor dela
+    const R=[...t.matchAll(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d (\d\d):(\d\d):(\d\d) ([A-Z]{3}-\d{5}) ([\d.,]+) ([\d.,]+) [\d.,]+ [\d.,]+ ([\d.,]+)/g)];
+    if(R.length){const v=[...t.matchAll(/Mobilidade el[ée]trica EDP Cart[ãa]o[^\n]*\nFatura[^\n]*?Valor:\s*([\d.,]+)\s*€/g)],tot=v.length?[...new Set(v.map(x=>x[0]))].reduce((a,x)=>a+recN(x.match(/Valor:\s*([\d.,]+)/)[1]),0):null,
+        b=R.map(x=>recN(x[11])*1.23+recN(x[9])*.00123),e=R.map(x=>recN(x[10])),sb=b.reduce((a,x)=>a+x,0),se=e.reduce((a,x)=>a+x,0),df=tot!=null&&tot<=sb+.05&&tot>=sb*.4?tot-sb:0;
+      return R.map((x,i)=>{const d=recDia(x[1],x[2],x[3],x[4]),mi=+x[5]*60+ +x[6]+ +x[7]/60,mo=t.match(new RegExp('^'+x[8]+' (.+)$','m'));
+        return {id:'EDP-'+d,d,fim:recMais(d,mi),h:1,kwh:recN(x[9]),c:Math.max(0,b[i]+(se?df*e[i]/se:0)),op:'',cod:x[8],mor:'',loc:mo?mo[1].split(',').pop().replace(/[\d-]/g,'').trim():'',nota:df<-.05?'desconto da EDP incluído':''}})}
+    const dt=t.match(/Data de carregamento\s+(\d\d)\/(\d\d)\/(\d{4})/),k=t.match(/Energia consumida\s+([\d.,]+)\s*kWh/),h=t.match(/in[íi]cio de carregamento\s+(\d\d:\d\d)/),du=t.match(/Dura[çc][ãa]o do carregamento\s+([\d.,]+)\s*min/),l=t.match(/Local de carregamento\s+([A-Z]{3}-\d{5})\S*-(.+?),\s*(\d{4}-\d{3})\s+(.+)/),c=t.match(/Valor Pago[^€]*?([\d.,]+)\s*€\s*(?:\n|$)/);
+    if(dt&&k&&h&&c){const d=recDia(dt[1],dt[2],dt[3],h[1]);return [{id:'EDP-'+d,d,fim:du?recMais(d,recN(du[1])):undefined,h:1,kwh:recN(k[1]),c:recN(c[1]),op:'',cod:l?l[1]:'',mor:l?l[2]:'',cp:l?l[3]:'',loc:l?l[4].trim():''}]}}
+  return []}
+let PDFJ=null;
+async function recPdf(buf){if(!PDFJ){PDFJ=await import(new URL('pdfjs/pdf.min.js',location.href.split('#')[0]).href);PDFJ.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.js',location.href.split('#')[0]).href}
+  const doc=await PDFJ.getDocument({data:new Uint8Array(buf),isEvalSupported:false,verbosity:0}).promise,o=[];
+  try{for(let i=1;i<=Math.min(doc.numPages,12);i++){const tc=await(await doc.getPage(i)).getTextContent(),L_=[];
+    for(const x of tc.items){if(!x.str||!x.str.trim())continue;const y=x.transform[5];let l=L_.find(l=>Math.abs(l.y-y)<3);if(!l)L_.push(l={y,i:[]});l.i.push([x.transform[4],x.str.trim()])}
+    L_.sort((a,b)=>b.y-a.y).forEach(l=>o.push(l.i.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ')))}}finally{doc.destroy()}
+  return o}
+// posto do site a que o recibo se refere: pelo código MOBI.E ou, se não, por código postal, operador e rua
+const recNm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function recPosto(x){if(x.cod){const r=P.find(r=>r[0].startsWith(x.cod));if(r)return r}
+  if(!x.cp)return null;const C=P.filter(r=>r[2]===x.cp&&(!x.op||recNm(r[4])===recNm(x.op))),a=recNm(x.mor).replace(/ (\d+|sn|s n)$/,'');
+  return C.find(r=>a&&recNm(r[1]).startsWith(a))||(x.op&&C.length===1&&!a?C[0]:null)}
+var REC=[];
+function recJunta(L){L.forEach(x=>{if(!(x.kwh>0)||!(x.c>=0)||!isFinite(Date.parse(x.d)))return;const o=REC.find(y=>y.id===x.id);
+  if(!o){REC.push(x);return}
+  // o mesmo carregamento em dois PDF (Atlante): o valor pago vem da fatura, a morada da especificação
+  const [a,b]=(x.p||0)>=(o.p||0)?[x,o]:[o,x];for(const k in b)if(a[k]==null||a[k]==='')a[k]=b[k];if(a!==o)Object.assign(o,a)});REC.sort((a,b)=>a.d<b.d?-1:1)}
+// estado de cada recibo face ao registo: dup já importado, mao escrito à mão (junta-se), dv parecido mas com kWh diferentes
+function recVer(){const pr=[];REC.forEach(x=>{x.dup=x.mao=x.dv=null;x.po=recPosto(x);x.dup=S.log.find(s=>s.rid===x.id)||null});
+  S.log.forEach(s=>{if(s.casa||s.rid)return;const t=Date.parse(s.d);REC.forEach(x=>{if(x.dup)return;const a=Date.parse(x.d),b=x.fim?Date.parse(x.fim):a,md=s.d.slice(0,10)===x.d.slice(0,10),h=(t<a?a-t:t>b?t-b:0)/36e5,dk=Math.abs(s.kwh-x.kwh);if(h>12&&!md)return;
+    if(dk<=Math.max(.6,x.kwh*.12))pr.push([(x.h?h:0)+dk*2,s,x]);else if(x.h?h<=1:md)x.dv=s})});
+  const us=new Set();pr.sort((a,b)=>a[0]-b[0]).forEach(([,s,x])=>{if(x.mao||us.has(s))return;x.mao=s;us.add(s)});REC.forEach(x=>{if(x.mao||us.has(x.dv))x.dv=null})}
+const recNome=x=>x.po?x.po[0]:x.op==='Continente'?'Continente Plug&Charge':[x.op,x.cod].filter(Boolean).join(' ')||x.mor||'Posto';
+const recOn=x=>x.on==null?!x.dv:x.on,recCar=x=>x.car||(x.mao&&x.mao.car)||S.reccar||'kia';
+function recFill(){const b=$('xrecv');if(!b)return;if(!REC.length){b.innerHTML='';return}recVer();
+  const N=REC.filter(x=>!x.dup),nd=REC.length-N.length,n=N.filter(recOn).length;
+  b.innerHTML=(N.length?`<ul class="xlgu xrec">${N.map(x=>{const i=REC.indexOf(x);return `<li><label class="ck"><input type="checkbox" data-ro="${i}" ${recOn(x)?'checked':''} aria-label="Juntar este carregamento"></label><div><b>${esc(recNome(x))}</b><small>${esc(x.d.slice(8,10)+'/'+x.d.slice(5,7)+'/'+x.d.slice(0,4)+(x.h?' '+x.d.slice(11,16):''))}${x.po||x.loc?' · '+esc(x.po?x.po[3]:x.loc):''}</small>${x.mao?`<small>Junta-se ao que já escreveste (${x.mao.kwh.toLocaleString('pt-PT')} kWh, ${eur(x.mao.c)})</small>`:x.dv?`<small class="xmais">Vê se repete: já tens ${x.dv.kwh.toLocaleString('pt-PT')} kWh ${x.h?'a essa hora':'nesse dia'}</small>`:''}${x.nota?`<small>${esc(x.nota)}</small>`:''}${carSel('xrecc',recCar(x)).replace('<select ',`<select data-rc="${i}" aria-label="Carro" `)}</div><span><b>${eur(x.c)}</b><small>${x.kwh.toLocaleString('pt-PT',{maximumFractionDigits:2})} kWh</small></span></li>`}).join('')}</ul>`:'')+
+    (nd?`<p><small>${nd===1?'1 recibo já estava registado.':nd+' recibos já estavam registados.'}</small></p>`:'')+
+    `<p>${N.length?`<button type="button" id="xrecok" class="go" ${n?'':'disabled'}>Juntar ${n} ${n===1?'carregamento':'carregamentos'}</button> `:''}<button type="button" id="xrecno" class="cl">${N.length?'Cancelar':'Fechar'}</button></p>`}
+function recFim(){REC=[];recFill();if(/^#rec/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+function recAbre(){if(window.XMENU)XMENU('xlgp');const b=document.querySelector('.xsub[data-p=xlgp] button[data-t=imp]');if(b)b.click();$('xrecm').textContent='';recFill();setTimeout(()=>{const e=$('xrecb');if(e)e.scrollIntoView({block:'start'})},150)}
+async function recFich(F){const m=$('xrecm');m.textContent='A ler…';let ok_=0;const mau=[];
+  for(const f of F){try{const L=recLer(await recPdf(await f.arrayBuffer()));if(L.length){recJunta(L);ok_++}else mau.push(f.name||'recibo')}catch(e){mau.push(f.name||'recibo')}}
+  m.textContent=(ok_?`${ok_} ${ok_===1?'recibo lido':'recibos lidos'}.`:'')+(mau.length?` Não consegui ler: ${mau.join(', ')}. Se for um recibo de carregamento, manda-mo para eu o acrescentar.`:'');recFill()}
+// #rec=<base64url de JSON>: [[id,d,fim,kwh,custo,operador,código,morada,código postal,localidade,nota],...] (d com 10 caracteres = sem hora); #recibo: PDF partilhados com a app
+function recLink(h){if(h==='recibo'){recAbre();(async()=>{try{const c=await caches.open('ev-recibos'),K=await c.keys(),F=[];for(const k of K){const r=await c.match(k);if(r)F.push(await r.blob());await c.delete(k)}if(F.length)await recFich(F);else $('xrecm').textContent='O recibo não chegou. Tenta partilhar outra vez ou escolhe o PDF aqui.'}catch(e){$('xrecm').textContent='Não consegui abrir o recibo partilhado. Escolhe o PDF aqui.'}})();return true}
+  if(!h.startsWith('rec='))return false;
+  try{const J=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),T=v=>v==null?'':String(v).slice(0,120),D=v=>/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(v||'');
+    REC=[];recJunta(J.filter(a=>Array.isArray(a)&&D(a[1])).map(a=>({id:T(a[0]),d:a[1].length===10?a[1]+'T12:00':a[1],fim:D(a[2])?a[2]:undefined,h:a[1].length>10?1:0,kwh:+a[3],c:+a[4],op:T(a[5]),cod:T(a[6]),mor:T(a[7]),cp:T(a[8]),loc:T(a[9]),nota:T(a[10])})));recAbre()}
+  catch(e){toast('Este link de recibos não está completo.')}return true}
+document.addEventListener('change',async e=>{const i=e.target;if(i.id==='xrecf'){const F=[...i.files];i.value='';if(F.length)await recFich(F);return}
+  if(i.dataset&&i.dataset.ro!=null){REC[+i.dataset.ro].on=i.checked;recFill()}else if(i.dataset&&i.dataset.rc!=null){REC.forEach(x=>{if(!x.car)x.car=recCar(x)});REC[+i.dataset.rc].car=i.value;S.reccar=i.value;sv();recFill()}});
+document.addEventListener('click',e=>{if(e.target.id==='xrecno'){$('xrecm').textContent='';recFim();return}if(e.target.id!=='xrecok')return;recVer();
+  const N=REC.filter(x=>!x.dup&&recOn(x)),jm=N.filter(x=>x.mao).length;
+  N.forEach(x=>{const r=x.po,mn=x.fim?(Date.parse(x.fim)-Date.parse(x.d))/6e4:0,kw=mn>0?x.kwh/mn*60:0,dc=r&&conns(r).length&&conns(r).every(isDC)?true:kw>22;
+    const y={d:x.d,n:recNome(x),l:r?r[3]:x.loc||'',o:r?r[4]:x.op||'',f:dc?'CCS':'',dc,kwh:Math.round(x.kwh*100)/100,c:Math.round(x.c*100)/100,car:recCar(x),src:'rec',rid:x.id};if(r)y.k=key(r);if(x.fim)y.fim=x.fim;
+    const m=x.mao;if(m){['n','l','o','f','k'].forEach(k=>{if(m[k])y[k]=m[k]});if(m.f)y.dc=!!m.dc;if(!x.h)y.d=m.d;Object.assign(m,y)}else S.log.push(y)});
+  S.log.sort((a,b)=>a.d<b.d?-1:1);recFim();sv();logFill();
+  $('xrecm').textContent=`${N.length===1?'1 carregamento junto':N.length+' carregamentos juntos'} aos Registos${jm?` (${jm} já ${jm===1?'estava escrito':'estavam escritos'} à mão)`:''}.`;toast('Carregamentos dos recibos guardados.')});
+
 
 // ---- onde carregar o Kia hoje: casa (preço do Kia) contra o posto mais barato perto
 function ondeHtml(){const ck='kia',V=XV[ck],a=Math.max(0,Math.min(99,S.sa)),b=Math.max(a+1,Math.min(100,S.sb)),cs=casa(ck,a,b);
@@ -2405,7 +2495,7 @@ function regSave(box){const q=regCalc(box);if(!q)return;const {r,c,ck,kwh,x}=q,c
   S.log.push(s);S.car=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();box.hidden=true;toast(`Carregamento registado (${CN[ck]}): ${kwh.toLocaleString('pt-PT')} kWh, ${eur(s.c)} (${eur(s.c/kwh,3)}/kWh).`);logFill()}
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b&&!e.target.classList.contains('xlgc'))regCalc(b)});
 document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b)regCalc(b)});
-function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').textContent=L_.length?`· ${L_.length} registos`:'';
+function logFill(){if(REC.length)recFill();if(typeof carFill==='function')try{carFill()}catch(e){}const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').textContent=L_.length?`· ${L_.length} registos`:'';
   if(!L_.length){el.innerHTML='<p>Ainda sem registos. Abre um posto no mapa e toca em 🔌 Registar carregamento, ou regista um carregamento em casa aqui em cima.</p>';subs();return}
   const M=new Map();L_.forEach(s=>{const m=s.d.slice(0,7),ck=s.car||'?';if(!M.has(m))M.set(m,new Map());const G=M.get(m);if(!G.has(ck))G.set(ck,{nf:0,kf:0,cf:0,h:0,nc:0,kc:0,cc:0,b:0,ns:0,ks:0});const o=G.get(ck);
     o.b+=bat(s);if(s.solar){o.ns++;o.ks+=s.kwh}else if(s.casa){o.nc++;o.kc+=s.kwh;o.cc+=s.c}else{o.nf++;o.kf+=s.kwh;o.cf+=s.c;o.h+=emCasa(s)}});
@@ -2490,7 +2580,7 @@ function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('
 function mcClose(){MC.on=false;$('xmc').hidden=true;document.body.classList.remove('xmcon');if(MC.w!=null)navigator.geolocation.clearWatch(MC.w);MC.w=null;if(MC.lk){MC.lk.release().catch(()=>{});MC.lk=null}st.shown=60;render()}
 document.addEventListener('visibilitychange',()=>{if(MC.on&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>MC.lk=l).catch(()=>{})});
 // ---- guardar no site (Cloudflare KV, função /dados) com um código pessoal: o mesmo em todos os aparelhos
-const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','hpc','hkc','sol','kmm','soh','cel','celv','dia','dt','mt','mf','desde','lmax','vl','bh'];
+const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','reccar','hpc','hkc','sol','kmm','soh','cel','celv','dia','dt','mt','mf','desde','lmax','vl','bh'];
 const SY={c:'',t:null};
 try{SY.c=localStorage.getItem('ev-sync')||''}catch(e){}
 const syMsg=t=>{const e=$('xsys');if(e)e.textContent=t};
@@ -3836,6 +3926,8 @@ PWA_MANIFEST = {
     "name": "Poupar como um Xixaro", "short_name": "Xixaro", "lang": "pt-PT",
     "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1f6feb",
     "description": "Preços, estado e rotas dos carregadores da Electroverse",
+    "share_target": {"action": "./recibo-partilhado", "method": "POST", "enctype": "multipart/form-data",
+                     "params": {"files": [{"name": "recibo", "accept": ["application/pdf", ".pdf"]}]}},
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
 }
@@ -3844,6 +3936,11 @@ const C='ev-v2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png','ocupacao.json','historico.csv','precos.json']).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
+  // recibos partilhados com a app: ficam neste aparelho ate a pagina os ler
+  if(e.request.method==='POST'&&u.origin===location.origin&&u.pathname.endsWith('/recibo-partilhado')){
+    e.respondWith((async()=>{try{const fs=(await e.request.formData()).getAll('recibo').filter(f=>f&&f.size),c=await caches.open('ev-recibos'),t=Date.now();
+      await Promise.all(fs.map((f,i)=>c.put('./recibo-'+t+'-'+i,new Response(f))))}catch(x){}
+      return Response.redirect('./#recibo',303)})());return}
   if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith('/estado')||u.pathname.startsWith('/dados')||u.pathname.startsWith('/atualizar'))return;
   e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r})
     .catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):undefined)).then(r=>r||Response.error())))});
