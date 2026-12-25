@@ -1342,6 +1342,7 @@ details.xsec>summary>span{flex:0 1 auto}details.xsec>summary>em{flex:1 1 0;min-w
 details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6px 0 0;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}details.xsec[open]>summary::after{transform:rotate(45deg)}
 .xarea details.xsec>summary:focus-visible,.xp details.xsec>summary:focus-visible{outline:3px solid var(--casa);border-radius:8px}
 .xsb{padding:2px 2px 18px}.xsb>:first-child{margin-top:0}.xsb .xaj:first-child{margin-top:0}
+.xvzf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:0 0 14px;max-width:560px}.xvzf label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--mute)}.xvzf input{width:100%;box-sizing:border-box;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink);font:inherit}.xaj .xvzf{margin-top:12px}
 .xval{list-style:none;margin:0 0 12px!important;padding:0!important}.xval li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}.xval li:last-child{border-bottom:0}.xval small{color:var(--mute)}.xval li>b{white-space:nowrap}
 .xmtl li{padding:14px 0}.xmtl li>span{display:flex;flex-direction:column;gap:3px}.xmtl button{flex:none}
 #xlgl .xlgu li{padding:0!important}#xlgl .xlgu li.xlge{padding:12px!important}
@@ -1980,6 +1981,41 @@ function ondeHtml(){const ck='kia',V=XV[ck],a=Math.max(0,Math.min(99,S.sa)),b=Ma
   if(!best)return sec('onde',T,'em casa',h+`<p><small>Nenhum posto com preço a menos de 15 km ${c0.t}.</small></p>`);
   const df=best.x.tot-cs.tot;
   return sec('onde',T,df>0.05?'em casa':df<-0.05?esc(best.r[0]):'tanto faz',h+`<p>⚡ Posto mais barato a menos de 15 km ${c0.t}: <b>${esc(best.r[0])}</b> (${esc(best.r[3])}, ${fk(best.d)}), ${esc(best.c.f)} ${best.c.kw||''} kW: <b>${eur(best.x.tot)}</b>, ~${fmin(best.x.h)}.</p><p class="xrp">${df>0.05?`👉 Melhor em casa: poupas ${eur(df)}.`:df<-0.05?`👉 Melhor no posto: poupas ${eur(-df)} (conta com a deslocação).`:'👉 Fica praticamente igual.'}</p>`)}
+// ---- horário de vazio: a que horas ligar o Kia em casa (bi-horário, ciclo diário) e quanto poupa
+const BH0={v:0.11,f:0.19,i:'22:00',e:'08:00',s0:null,s1:null,ok:false},WF=0.19; // WF: preço fora de vazio posto na app Wiser
+S.bh=Object.assign({},BH0,S.bh&&typeof S.bh==='object'?S.bh:{});
+const hmin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1]%24)*60+ +m[2]:null};
+const noVazio=m=>{const i=hmin(S.bh.i),e=hmin(S.bh.e);m=((m%1440)+1440)%1440;return i<=e?m>=i&&m<e:m>=i||m<e};
+// custo de uma carga de E kWh em h horas que começa ao minuto m0: cada bocado paga o preço dessa hora
+function custoBi(m0,E,h){const T=Math.max(1,Math.round(h*60));let c=0,kf=0;for(let k=0;k<T;k++){const q=E/T;if(noVazio(m0+k))c+=q*S.bh.v;else{c+=q*S.bh.f;kf+=q}}return {c,kf}}
+const hTxt=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+// o que já carregaste em casa no último ano: que parte caiu fora de vazio, pelo custo de cada sessão da Schneider
+function vazPassado(){const d0=new Date(Date.now()-365*864e5).toISOString().slice(0,16),L_=S.log.filter(s=>s.casa&&s.src==='sch'&&ckOf(s)==='kia'&&s.d>=d0&&s.kwh>0&&s.c!=null);
+  if(L_.length<10)return null;const p=L_.map(s=>s.c/s.kwh).sort((a,b)=>a-b),v=p[p.length>>1];if(!(v>0&&v<WF-0.02))return null;
+  let k=0,kf=0;L_.forEach(s=>{k+=s.kwh;kf+=s.kwh*Math.max(0,Math.min(1,(s.c/s.kwh-v)/(WF-v)))});
+  return {n:L_.length,k,kf,pv:1-kf/k,x:kf*Math.max(0,S.bh.f-S.bh.v)}}
+function vazCalc(agora){const B=S.bh,V=XV.kia,a=Math.max(0,Math.min(99,B.s0!=null?B.s0:S.sa)),b=Math.max(a+1,Math.min(100,B.s1!=null?B.s1:S.sb)),{E,h}=carga('kia',false,hkOf('kia'),a,b),ini=hmin(B.i);
+  const ja=custoBi(agora,E,h),vz=custoBi(ini,E,h),dentro=noVazio(agora),df=ja.c-vz.c;
+  return {a,b,E,h,ini,ja,vz,dentro,df,espera:df>0.05}}
+function vazCorpo(){const B=S.bh,n=new Date(),ag=n.getHours()*60+n.getMinutes(),r=vazCalc(ag),kw=String(Math.min(hkOf('kia'),XV.kia.ac)).replace('.',',');
+  const m0=r.espera?r.ini:ag,c=r.espera?r.vz:r.ja,u=vazPassado(),muda=n>=new Date(2027,6,1)&&B.i==='22:00'&&B.e==='08:00';
+  const N=(id,t,v,at)=>`<label>${t} <input id="${id}" value="${v}" ${at}></label>`,num='type="number" inputmode="decimal"';
+  let h=`<p class="xrp">👉 ${r.espera?`Começa a carregar às <b>${B.i}</b>: poupas <b>${eur(r.df)}</b> em vez de ligar já.`:r.dentro?`Podes ligar <b>já</b>: é vazio até às ${B.e}.`:'Tanto faz ligar já ou esperar.'}</p>`;
+  h+=`<ul class="xval"><li><span>De ${r.a} % a ${r.b} % (${kw} kW)</span><b>${r.E.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh · ${fmin(r.h)}</b></li><li><span>Pronto às</span><b>${hTxt(m0+r.h*60)}</b></li><li><span>Custo</span><b>${eur(c.c)}</b></li>${r.espera?`<li><span>Se ligares já</span><b>${eur(r.ja.c)}</b></li>`:''}</ul>`;
+  if(c.kf>0.5&&r.espera)h+=`<p><small>Não cabe tudo no vazio: ${c.kf.toLocaleString('pt-PT',{maximumFractionDigits:1})} kWh ficam ao preço mais caro.</small></p>`;
+  h+=`<div class="xvzf">${N('xvz0','Bateria agora (%)',r.a,num+' min="0" max="99"')}${N('xvz1','Carregar até (%)',r.b,num+' min="1" max="100"')}</div>`;
+  if(u)h+=`<p>No último ano, <b>${Math.round(u.pv*100)} %</b> do que carregaste em casa já foi no vazio. O resto custou-te a mais cerca de <b>${eur(u.x)}</b>.</p>`;
+  if(muda)h+='<p>⚠️ O vazio está a mudar para 22:30–08:30 durante o 2.º semestre de 2027. Quando a tua empresa de luz te avisar, muda as horas em baixo.</p>';
+  h+=`<details class="xaj" ${VZA?'open':''}><summary>Preços e horas ${B.ok?'':'(preços por confirmar)'}</summary><div class="xvzf">${N('xvzv','Vazio (€/kWh)',B.v,num+' min="0" max="2" step="0.0001"')}${N('xvzp','Fora de vazio (€/kWh)',B.f,num+' min="0" max="2" step="0.0001"')}${N('xvzi','Vazio começa',B.i,'type="time"')}${N('xvze','Vazio acaba',B.e,'type="time"')}</div><small>${B.ok?'':'Os preços são os que a app da Schneider usa, não os da tua fatura. Confirma-os e muda-os aqui. '}Tarifa bi-horária diária: igual todos os dias, fins de semana incluídos. Para não teres de esperar acordado, programa a hora de início na app Wiser Home ou no carro.</small></details>`;
+  return {h,t:r.espera?`às ${B.i} · poupas ${eur(r.df)}`:r.dentro?'podes ligar já':'tanto faz'}}
+let VZA=false;
+function vazHtml(){if(!S.log.some(s=>s.casa&&ckOf(s)==='kia'))return '';const r=vazCorpo();return sec('vaz','A que horas ligar o Kia',r.t,`<div id="xvz">${r.h}</div>`)}
+function vazFill(){const el=$('xvz');if(!el)return;const r=vazCorpo();el.innerHTML=r.h;const em=el.closest('details.xsec').querySelector('summary em');if(em)em.textContent=r.t}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sk==='vaz'&&d.open)vazFill();else if(d.closest&&d.closest('#xvz'))VZA=d.open},true);
+document.addEventListener('change',e=>{const id=e.target.id;if(!/^xvz[01vpie]$/.test(id))return;const B=S.bh,x=parseFloat(String(e.target.value).replace(',','.'));
+  if(id==='xvzi'||id==='xvze'){if(hmin(e.target.value)!=null)B[id==='xvzi'?'i':'e']=e.target.value}
+  else if(!isNaN(x)){if(id==='xvz0')B.s0=Math.max(0,Math.min(99,Math.round(x)));else if(id==='xvz1')B.s1=Math.max(1,Math.min(100,Math.round(x)));else{B[id==='xvzv'?'v':'f']=Math.max(0,Math.min(2,x));B.ok=true}}
+  sv();vazFill()});
 // ---- solar do Ford: estimativa por mês (produção típica em Portugal por kWp) e o que já registaste
 const SOLF=[65,85,120,140,160,170,180,170,135,105,70,60]; // kWh por kWp em cada mês (centro do país, aproximado)
 if(!S.sol||typeof S.sol!=='object')S.sol={kwp:3,pct:40};
@@ -2375,7 +2411,7 @@ function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const 
     const n=x=>x.toLocaleString('pt-PT',{maximumFractionDigits:1});
     return `<p><b>${nm}:</b> ${n(c.cb)} kWh/100 km na bateria <small>(${n(c.cw)} com as perdas do carregamento)</small> · autonomia real ≈ <b>${Math.round(c.aut)} km</b> com ${XV[ck].kwh} kWh <small>· ${k1(c.km)} km${c.mes?' (km por mês)':''}, ${c.n} ${c.n===1?'carregamento':'carregamentos'}</small><br>💶 Custo real: <b>${eur(c.ek*100)}/100 km</b> <small>(casa, solar e postos juntos)</small> · em ${FN[F.t]}: ${eur(flOf(ck)*fpM(hojeD().slice(0,7)))}/100 km <button type="button" class="cl xcu" data-ck="${ck}">Usar nas rotas</button></p>`}).join('')+
     '<small>Para ser certo, regista todos os carregamentos (também os de casa). Escreve os km de cada mês em Carro › Km.</small>'+'</div>');
-  let h=`<div data-s="ana">${prevHtml()+anoHtml()+ondeHtml()+hc+esHtml()+solHtml()}</div><div data-s="mes">${mesHtml()}`;
+  let h=`<div data-s="ana">${prevHtml()+anoHtml()+vazHtml()+ondeHtml()+hc+esHtml()+solHtml()}</div><div data-s="mes">${mesHtml()}`;
   let mm='';h+=gasHtml()+mesDet();{const h0_=h;h=`<details class="xaj"><summary>O que é a poupança fora de casa?</summary><p><small>É o que pagarias pela mesma energia em casa (preço de casa de cada carro, com as perdas da tomada; Mais › Preços) menos o que pagaste fora. Positivo: ficou mais barato fora. Negativo: teria sido mais barato em casa. No último dia do mês recebes o resumo no telemóvel.</small></p></details>
 <details class="xaj" id="xfuc" ${FUC?'open':''}><summary>⛽ Mudar a comparação com ${FN[F.t]} (preço e consumo)</summary><p class="xlgh xfuel">⛽ Comparar com <select id="xfut"><option value="g" ${F.t==='g'?'selected':''}>gasolina</option><option value="d" ${F.t==='d'?'selected':''}>gasóleo</option></select> a <input type="number" id="xfup" min="0.5" max="4" step="0.001" inputmode="decimal" style="width:6.5em" value="${F.px||''}" placeholder="média"> €/L, carro a combustível equivalente ${['kia','ford'].map(c=>`${c==='kia'?'ao':'e ao'} ${esc(CN[c])}: <input type="number" class="xful" data-c="${c}" min="2" max="20" step="0.1" inputmode="decimal" aria-label="L/100 km, ${esc(CN[c])}" value="${flOf(c)}">`).join(' ')} L/100 km<br><small>${CBT}</small></p></details>`;
   [...M].sort((a,b)=>a[0]<b[0]?1:-1).forEach(([m,G],mi)=>{const h0=h;h='';let tk=0,tc=0,tf=0,tg=0;
@@ -2448,7 +2484,7 @@ function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('
 function mcClose(){MC.on=false;$('xmc').hidden=true;document.body.classList.remove('xmcon');if(MC.w!=null)navigator.geolocation.clearWatch(MC.w);MC.w=null;if(MC.lk){MC.lk.release().catch(()=>{});MC.lk=null}st.shown=60;render()}
 document.addEventListener('visibilitychange',()=>{if(MC.on&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>MC.lk=l).catch(()=>{})});
 // ---- guardar no site (Cloudflare KV, função /dados) com um código pessoal: o mesmo em todos os aparelhos
-const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','hpc','hkc','sol','kmm','soh','cel','celv','dia','dt','mt','mf','desde','lmax','vl'];
+const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','hpc','hkc','sol','kmm','soh','cel','celv','dia','dt','mt','mf','desde','lmax','vl','bh'];
 const SY={c:'',t:null};
 try{SY.c=localStorage.getItem('ev-sync')||''}catch(e){}
 const syMsg=t=>{const e=$('xsys');if(e)e.textContent=t};
