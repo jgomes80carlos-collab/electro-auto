@@ -916,42 +916,59 @@ def aplicar_portagens(s):
     return s
 
 def aplicar_altitude(s):
-    """Subidas e descidas na rota: a altitude (Valhalla /height) entra no cálculo da bateria, em km equivalentes."""
+    """Subidas e descidas: a altitude (Valhalla /height) só muda a energia e a bateria. Os km mostrados continuam reais."""
     if 'altRota(' in s:
         return s
-    def R(a,b):
+    def R(a, b):
         nonlocal s
-        c=s.count(a)
-        assert c==1,(a[:70],c)
-        s=s.replace(a,b)
-    R("async function rota(){",
-      "async function altRota(base,car,csm){\n"
-      "  const co=base.geometry.coordinates,n=co.length;if(n<2)return null;\n"
-      "  const cum=[0];for(let i=1;i<n;i++){const a=co[i-1],b=co[i];const dy=(b[1]-a[1])*110.574,dx=(b[0]-a[0])*111.32*Math.cos(a[1]*Math.PI/180);cum.push(cum[i-1]+Math.hypot(dx,dy))}\n"
-      "  const tot=cum[n-1];if(tot<5)return null;\n"
-      "  const step=Math.max(2,tot/150),idx=[0];let nx=step;for(let i=1;i<n-1;i++)if(cum[i]>=nx){idx.push(i);nx+=step}idx.push(n-1);\n"
-      "  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let j;\n"
-      "  try{const r=await fetch('https://valhalla1.openstreetmap.de/height',{method:'POST',headers:{'content-type':'application/json'},signal:ac.signal,body:JSON.stringify({range:false,shape:idx.map(i=>({lat:co[i][1],lon:co[i][0]}))})});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}\n"
-      "  finally{clearTimeout(tm)}\n"
-      "  const hs=j&&j.height;if(!hs||hs.length!==idx.length)return null;\n"
-      "  const kg=car.kg||1800,ekm=csm/100,effc=[0];let up=0,down=0,kwh=0;\n"
-      "  for(let q=1;q<idx.length;q++){const sg=cum[idx[q]]-cum[idx[q-1]],dh=hs[q]-hs[q-1];\n"
-      "    const e=dh>0?kg*9.81*dh/3.6e6/0.9:-0.6*kg*9.81*(-dh)/3.6e6;if(dh>0)up+=dh;else down-=dh;kwh+=e;\n"
-      "    effc.push(effc[q-1]+Math.max(0.2*sg,sg+e/ekm))}\n"
-      "  const eff=k=>{if(k<=0)return k;if(k>=tot)return effc[effc.length-1]+(k-tot);let lo=0,hi=idx.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[idx[m]]<=k)lo=m;else hi=m}\n"
-      "    const f=(k-cum[idx[lo]])/((cum[idx[hi]]-cum[idx[lo]])||1);return effc[lo]+(effc[hi]-effc[lo])*f};\n"
-      "  return {eff,up:Math.round(up),down:Math.round(down),kwh,tot}\n"
-      "}\n"
-      "async function rota(){")
+        c = s.count(a)
+        assert c == 1, (a[:70], c)
+        s = s.replace(a, b)
+    R("async function rota(){", r"""async function altRota(base,car,csm){
+  const co=base.geometry.coordinates,n=co.length;if(n<2)return null;
+  const cum=[0];for(let i=1;i<n;i++){const a=co[i-1],b=co[i];const dy=(b[1]-a[1])*110.574,dx=(b[0]-a[0])*111.32*Math.cos(a[1]*Math.PI/180);cum.push(cum[i-1]+Math.hypot(dx,dy))}
+  const tot=cum[n-1];if(tot<5)return null;
+  const step=Math.max(2,tot/150),idx=[0];let nx=step;for(let i=1;i<n-1;i++)if(cum[i]>=nx){idx.push(i);nx+=step}idx.push(n-1);
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let j;
+  try{const r=await fetch('https://valhalla1.openstreetmap.de/height',{method:'POST',headers:{'content-type':'application/json'},signal:ac.signal,body:JSON.stringify({range:false,shape:idx.map(i=>({lat:co[i][1],lon:co[i][0]}))})});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
+  finally{clearTimeout(tm)}
+  const hs=j&&j.height;if(!hs||hs.length!==idx.length)return null;
+  const kg=car.kg||1800,ekm=csm/100,effc=[0];let up=0,down=0,kwh=0;
+  for(let q=1;q<idx.length;q++){const sg=cum[idx[q]]-cum[idx[q-1]],dh=hs[q]-hs[q-1];
+    const e=dh>0?kg*9.81*dh/3.6e6/0.9:-0.6*kg*9.81*(-dh)/3.6e6;if(dh>0)up+=dh;else down-=dh;kwh+=e;
+    effc.push(effc[q-1]+Math.max(0.2*sg,sg+e/ekm))}
+  const L=effc.length-1;
+  const eff=k=>{if(k<=0)return k;if(k>=tot)return effc[L]+(k-tot);let lo=0,hi=L;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[idx[m]]<=k)lo=m;else hi=m}
+    const d=cum[idx[hi]]-cum[idx[lo]];const f=d>0?(k-cum[idx[lo]])/d:0;return effc[lo]+(effc[hi]-effc[lo])*f};
+  const real=e=>{if(e<=0)return e;if(e>=effc[L])return tot+(e-effc[L]);let lo=0,hi=L;while(hi-lo>1){const m=(lo+hi)>>1;if(effc[m]<=e)lo=m;else hi=m}
+    const d=effc[hi]-effc[lo];const f=d>0?(e-effc[lo])/d:0;return cum[idx[lo]]+f*(cum[idx[hi]]-cum[idx[lo]])};
+  return {eff,real,up:Math.round(up),down:Math.round(down),kwh,tot}
+}
+async function rota(){""")
     R("    let {stops,gap}=car?(RT.fx?X.fixa():pickStops(c.km,first,au)):{stops:[],gap:null};",
-      "    let alt=null;try{alt=car?await altRota(base,{kwh:car.kwh,kg:$('rcar').value==='ford'?2400:1800},csm):null}catch(e){console.error(e)}\n"
-      "    if(alt){for(let q=0;q<RT.at.length;q++)RT.at[q]=alt.eff(RT.at[q]);c.km=alt.eff(c.km)}\n"
-      "    let {stops,gap}=car?(RT.fx?X.fixa():pickStops(c.km,first,au)):{stops:[],gap:null};")
-    R("km:kmDe(v,base)})","km:alt?alt.eff(kmDe(v,base)):kmDe(v,base)})")
+      """    RT.ef=k=>k;RT.rl=k=>k;c.ef=c.km;
+    let alt=null;try{alt=car?await altRota(base,{kwh:car.kwh,kg:$('rcar').value==='ford'?2400:1800},csm):null}catch(e){console.error(e)}
+    if(alt){RT.ef=alt.eff;RT.rl=alt.real;c.ef=alt.eff(c.km)}
+    let {stops,gap}=car?(RT.fx?X.fixa():pickStops(c.ef,first,au)):{stops:[],gap:null};""")
+    R("        cur=filt();({stops,gap}=pickStops(c.km,first,au));X.tomar(stops,b0,kmPct)}}",
+      "        cur=filt();({stops,gap}=pickStops(c.ef,first,au));X.tomar(stops,b0,kmPct)}}")
+    R("km:kmDe(v,base)})", "km:alt?alt.eff(kmDe(v,base)):kmDe(v,base)})")
+    R("      const fim=RT.fim=ul?ul.L-(c.km-ul.km+1.3*ul.off)/kmPct:b0-c.km/kmPct;",
+      "      const fim=RT.fim=ul?ul.L-(c.ef-ul.km+1.3*ul.off)/kmPct:b0-c.ef/kmPct;")
     R("    let h=`<b>${fkm(tot)}</b>, cerca de ${fdur(fin.duration)} sem contar as paragens`;",
       "    let h=`<b>${fkm(tot)}</b>, cerca de ${fdur(fin.duration)} sem contar as paragens`;\n"
-      "    if(alt)h+=`<div>Subidas ${alt.up} m e descidas ${alt.down} m: ${alt.kwh>=0?'+':'−'}${Math.abs(alt.kwh).toFixed(1)} kWh na bateria (contam as subidas; as descidas recuperam parte). As paragens já contam com isto.</div>`;")
+      "    if(alt)h+=`<div>Subidas ${alt.up} m e descidas ${alt.down} m: ${alt.kwh>=0?'+':'−'}${Math.abs(alt.kwh).toFixed(1)} kWh na bateria (estimativa: massa ${$('rcar').value==='ford'?'2400':'1800'} kg, 90 % no motor nas subidas, 60 % recuperado nas descidas). Só afeta a bateria, não os km.</div>`;")
+    R("    if(stops.length)h+='<ol>'+stops.map(x=>`<li><button data-s=\"${x.i}\">${esc(x.r[0])}</button> · ${esc(x.r[3])} · km ${Math.round(x.km)}",
+      "    if(stops.length)h+='<ol>'+stops.map(x=>`<li><button data-s=\"${x.i}\">${esc(x.r[0])}</button> · ${esc(x.r[3])} · km ${Math.round(RT.rl(x.km))}")
+    R("Entre o km ${Math.round(gap[0])} e o km ${Math.round(gap[1])}",
+      "Entre o km ${Math.round(RT.rl(gap[0]))} e o km ${Math.round(RT.rl(gap[1]))}")
+    R("ps.map((x,k)=>`<div class=\"xrcp\">", "ps.map((x,k)=>`<div class=\"xrcp\">")
+    R("<small>${esc(x.r[3])} · km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</small>",
+      "<small>${esc(x.r[3])} · km ${Math.round(RT.rl(x.km))}, a ${fk(x.off)} do caminho</small>")
+    R("({r,i,km:RT.at[i],off:RT.off[i],sc:", "({r,i,km:RT.ef(RT.at[i]),off:RT.off[i],sc:")
+    R("({r,i,km:RT.at[i],off:RT.off[i],cs:", "({r,i,km:RT.ef(RT.at[i]),off:RT.off[i],cs:")
     return s
+
 
 def aplicar_vias(s):
     """Paragens intermedias: uma caixa por paragem, cada uma pesquisada; aparece nova caixa ao preencher a ultima."""
