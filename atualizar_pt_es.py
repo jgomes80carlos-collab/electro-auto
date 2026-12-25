@@ -2043,6 +2043,8 @@ document.addEventListener('click',e=>{if(e.target.id==='xschhp'){S.hpc.kia=+e.ta
 const RMES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],RMEN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const recDia=(d,m,y,t)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T${t||'12:00'}`;
 const recMais=(d,min)=>loc16(new Date(Date.parse(d)+min*6e4));
+// as horas dos postos Atlante vêm em UTC: nas especificações desde julho de 2026 e nas faturas desde agosto (os emails saem logo a seguir ao fim)
+const recUtc=d=>loc16(new Date(d+':00Z'));
 const recCod=t=>{const m=String(t||'').match(/PT\*?[A-Z0-9]{3}\*?E?\*?([A-Z]{3})\*(\d{5})/)||String(t||'').match(/\b([A-Z]{3})-(\d{5})\b/);return m?m[1]+'-'+m[2]:''};
 const recN=v=>{v=String(v||'').trim();return parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v)};
 function recLer(L){const t=L.join('\n');let m;
@@ -2054,12 +2056,13 @@ function recLer(L){const t=L.join('\n');let m;
     return [{id:'EV-'+(id?id[1]:D[0]),d:D[0],fim:D[1],h:1,kwh:recN(k[1]),c:recN(c[1]),op:op?op[1].trim():'',cod:recCod(t),mor:mo?mo[1].trim():'',cp:cp?cp[0]:'',loc:lo?(lo.match(/\d\d:\d\d:\d\d\s+(\D.*)$/)||['',''])[1].trim():''}]}
   if(/atlante/i.test(t)&&(m=t.match(/(?:Número de recibo:|Refer[êe]ncia d[oa] fatura\s*-)\s*(\d+)/i))){
     const id='ATL-'+m[1],s=t.match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d\s*-\s*(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d/);
-    if(s){const k=t.match(/([\d.,]+)\s*kWh/),c=t.match(/Total \(com IVA\)\s*EUR\s*([\d.,]+)/),ds=t.match(/Green Gems\s*EUR\s*([\d.,]+)/),cd=t.match(/PTATL-([A-Z]{3}-\d{5})/);if(!k||!c)return [];
-      return [{id,p:2,d:recDia(s[1],s[2],s[3],s[4]),fim:recDia(s[5],s[6],s[7],s[8]),h:1,kwh:recN(k[1]),c:recN(c[1]),op:'Atlante',cod:cd?cd[1]:'',nota:ds&&recN(ds[1])>0?`Green Gems descontaram ${eur(recN(ds[1]))}`:''}]}
-    const a=t.match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d\s*\|\s*kWh:\s*([\d.,]+)(?:\s*\|\s*Dura[çc][ãa]o:\s*(.+))?/i),c=t.match(/Total \(incl\. impostos\)\s*EUR\s*([\d.,]+)/i);if(!a||!c)return [];
-    const u=(re)=>{const x=(a[6]||'').match(re);return x?+x[1]:0},mi=u(/(\d+)\s*hora/)*60+u(/(\d+)\s*minuto/),d=recDia(a[1],a[2],a[3],a[4]),mo=t.match(/[A-Z]{3}-\d{5}:\s*(.+?)\s+(\d{4}-\d{3})\s+([^,\n]+)/);
-    return [{id,p:1,d,fim:mi?recMais(d,mi):undefined,h:1,kwh:recN(a[5]),c:recN(c[1]),op:'Atlante',cod:recCod(t),mor:mo?mo[1]:'',cp:mo?mo[2]:'',loc:mo?mo[3].trim():''}]}
-  if(/continente/i.test(t)&&/Carregamento/.test(t)&&(m=t.match(/FR\s*(\d+\/\d+)/))){
+    if(s){const k=t.match(/([\d.,]+)\s*kWh/),c=t.match(/Total \(com IVA\)\s*EUR\s*([\d.,]+)/),ds=t.match(/Green Gems\s*EUR\s*([\d.,]+)/),cd=t.match(/PT[A-Z0-9]{3}-([A-Z]{3}-\d{5})/),d=recDia(s[1],s[2],s[3],s[4]),f=recDia(s[5],s[6],s[7],s[8]),u=/PTATL-/.test(t)&&d>='2026-08';if(!k||!c)return [];
+      return [{id,p:2,d:u?recUtc(d):d,fim:u?recUtc(f):f,h:1,kwh:recN(k[1]),c:recN(c[1]),op:'Atlante',cod:cd?cd[1]:'',nota:ds&&recN(ds[1])>0?`Green Gems descontaram ${eur(recN(ds[1]))}`:''}]}
+    // especificação: a morada e a duração podem partir de linha, com os preços da coluna ao lado pelo meio
+    const j=L.join(' ').replace(/(?:\b\d )?EUR [\d.,]+/g,' ').replace(/(\d{4}-) (\d{3})\b/g,'$1$2').replace(/\s+/g,' '),a=t.match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d\s*\|\s*kWh:\s*([\d.,]+)/),c=t.match(/Total \(incl\. impostos\)\s*EUR\s*([\d.,]+)/i);if(!a||!c)return [];
+    const du=(j.match(/Dura[çc][ãa]o:(.{0,60})/)||['',''])[1],u=re=>{const x=du.match(re);return x?+x[1]:0},mi=u(/(\d+)\s*hora/)*60+u(/(\d+)\s*minuto/),at=/PT\*ATL\*/.test(t),d0=recDia(a[1],a[2],a[3],a[4]),d=at&&d0>='2026-07'?recUtc(d0):d0,mo=j.match(/:\s*([^:]+?),? (\d{4}(?:-\d{3})?) ([^\d,:]+), PRT/);
+    return [{id,p:1,d,fim:mi?recMais(d,mi):undefined,h:1,kwh:recN(a[5]),c:recN(c[1]),op:at?'Atlante':'',cod:recCod(t),mor:mo?mo[1]:'',cp:mo?mo[2]:'',loc:mo?mo[3].trim():'',nota:'preço antes dos Green Gems'}]}
+  if(/continente/i.test(t)&&/Carregamento/.test(t)&&(m=t.match(/F[RT]\s*(\d+\/\d+)/))){
     const id='CNT-'+m[1],dt=t.match(/Emiss[ãa]o:\s*(\d{4})\/(\d\d)\/(\d\d)/),R=[...t.matchAll(/Carregamento.*?([\d.,]+)\s*€\s+([\d.,]+)\s+([\d.,]+)\s*€\s+[\d.,]+\s*%\s+([\d.,]+)\s*€/g)];if(!dt||!R.length)return [];
     return [{id,d:recDia(dt[3],dt[2],dt[1]),h:0,kwh:R.reduce((a,x)=>a+recN(x[2]),0),c:R.reduce((a,x)=>a+recN(x[4]),0),op:'Continente'}]}
   if(/EDP Comercial/.test(t)){
@@ -2088,7 +2091,7 @@ var REC=[];
 function recJunta(L){L.forEach(x=>{if(!(x.kwh>0)||!(x.c>=0)||!isFinite(Date.parse(x.d)))return;const o=REC.find(y=>y.id===x.id);
   if(!o){REC.push(x);return}
   // o mesmo carregamento em dois PDF (Atlante): o valor pago vem da fatura, a morada da especificação
-  const [a,b]=(x.p||0)>=(o.p||0)?[x,o]:[o,x];for(const k in b)if(a[k]==null||a[k]==='')a[k]=b[k];if(a!==o)Object.assign(o,a)});REC.sort((a,b)=>a.d<b.d?-1:1)}
+  const [a,b]=(x.p||0)>=(o.p||0)?[x,o]:[o,x];for(const k in b)if(k!=='nota'&&(a[k]==null||a[k]===''))a[k]=b[k];if(a!==o)Object.assign(o,a)});REC.sort((a,b)=>a.d<b.d?-1:1)}
 // estado de cada recibo face ao registo: dup já importado, mao escrito à mão (junta-se), dv parecido mas com kWh diferentes
 function recVer(){const pr=[];REC.forEach(x=>{x.dup=x.mao=x.dv=null;x.po=recPosto(x);x.dup=S.log.find(s=>s.rid===x.id)||null});
   S.log.forEach(s=>{if(s.casa||s.rid)return;const t=Date.parse(s.d);REC.forEach(x=>{if(x.dup)return;const a=Date.parse(x.d),b=x.fim?Date.parse(x.fim):a,md=s.d.slice(0,10)===x.d.slice(0,10),h=(t<a?a-t:t>b?t-b:0)/36e5,dk=Math.abs(s.kwh-x.kwh);if(h>12&&!md)return;
@@ -2103,9 +2106,9 @@ function recFill(){const b=$('xrecv');if(!b)return;if(!REC.length){b.innerHTML='
     `<p>${N.length?`<button type="button" id="xrecok" class="go" ${n?'':'disabled'}>Juntar ${n} ${n===1?'carregamento':'carregamentos'}</button> `:''}<button type="button" id="xrecno" class="cl">${N.length?'Cancelar':'Fechar'}</button></p>`}
 function recFim(){REC=[];recFill();if(/^#rec/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function recAbre(){if(window.XMENU)XMENU('xlgp');const b=document.querySelector('.xsub[data-p=xlgp] button[data-t=imp]');if(b)b.click();$('xrecm').textContent='';recFill();setTimeout(()=>{const e=$('xrecb');if(e)e.scrollIntoView({block:'start'})},150)}
-async function recFich(F){const m=$('xrecm');m.textContent='A ler…';let ok_=0;const mau=[];
-  for(const f of F){try{const L=recLer(await recPdf(await f.arrayBuffer()));if(L.length){recJunta(L);ok_++}else mau.push(f.name||'recibo')}catch(e){mau.push(f.name||'recibo')}}
-  m.textContent=(ok_?`${ok_} ${ok_===1?'recibo lido':'recibos lidos'}.`:'')+(mau.length?` Não consegui ler: ${mau.join(', ')}. Se for um recibo de carregamento, manda-mo para eu o acrescentar.`:'');recFill()}
+async function recFich(F){const m=$('xrecm');m.textContent='A ler…';let ok_=0;const mau=[],img=[];
+  for(const f of F){try{const T=await recPdf(await f.arrayBuffer()),L=recLer(T);if(L.length){recJunta(L);ok_++}else if(!T.length)img.push(f.name||'recibo');else mau.push(f.name||'recibo')}catch(e){mau.push(f.name||'recibo')}}
+  m.textContent=(ok_?`${ok_} ${ok_===1?'recibo lido':'recibos lidos'}.`:'')+(mau.length?` Não consegui ler: ${mau.join(', ')}. Se for um recibo de carregamento, manda-mo para eu o acrescentar.`:'')+(img.length?` Sem texto para ler (é só imagem): ${img.join(', ')}. Se for da Atlante, usa o outro anexo do email, «Especificação da fatura».`:'');recFill()}
 // #rec=<base64url de JSON>: [[id,d,fim,kwh,custo,operador,código,morada,código postal,localidade,nota],...] (d com 10 caracteres = sem hora); #recibo: PDF partilhados com a app
 function recLink(h){if(h==='recibo'){recAbre();(async()=>{try{const c=await caches.open('ev-recibos'),K=await c.keys(),F=[];for(const k of K){const r=await c.match(k);if(r)F.push(await r.blob());await c.delete(k)}if(F.length)await recFich(F);else $('xrecm').textContent='O recibo não chegou. Tenta partilhar outra vez ou escolhe o PDF aqui.'}catch(e){$('xrecm').textContent='Não consegui abrir o recibo partilhado. Escolhe o PDF aqui.'}})();return true}
   if(!h.startsWith('rec='))return false;
