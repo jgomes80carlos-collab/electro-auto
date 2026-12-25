@@ -919,7 +919,7 @@ li button[data-i]{padding:13px 16px;align-items:start}li button[data-i]:hover,li
 .note{border:0;background:none}
 /* cartões e botões */
 .xpanel,.xarea>details.xin{border:0!important;padding:20px 22px!important}
-.go,.xalb .go,.xlg .go,.xlgs.go,.rt .go,.xlge .go,#xsch label.go,.xlgb,.xobd button.go{background:var(--bt)!important;color:var(--btx)!important;border-color:var(--bt)!important;box-shadow:none!important}
+.go,.xalb .go,.xlg .go,.xlgs.go,.rt .go,.xlge .go,#xsch label.go,#xrecb label.go,.xlgb,.xobd button.go{background:var(--bt)!important;color:var(--btx)!important;border-color:var(--bt)!important;box-shadow:none!important}
 .cl,.xalb .cl,.rt .cl,.pt button,.chip,.pre button{border-width:1px!important;border-color:var(--bd)!important}
 .pre button[aria-pressed=true],.xk .xkc[aria-pressed=true],.pt button[aria-pressed=true]{background:var(--bt)!important;border-color:var(--bt)!important;color:var(--btx)!important}
 .pp .lk a{background:var(--bt);color:var(--btx);border-radius:12px}.leaflet-popup-content-wrapper{border-radius:18px}
@@ -938,6 +938,7 @@ input:focus,select:focus{border-color:var(--casa)!important;box-shadow:0 0 0 3px
 .xg1{background:var(--casa)}.xg2{background:var(--fora)}.xgr{border:0;background:var(--card);border-radius:16px;padding:16px 18px}.xgrb{height:190px}.xgrb button:hover,.xgrb button:focus-visible{background:var(--bg)}.xgrb button>i{width:min(24px,72%)}
 .xlf button{border-color:var(--bd);font-weight:600}.xlf button[aria-pressed=true]{background:var(--bt);border-color:var(--bt);color:var(--btx)}
 .xnbx{border:0;background:var(--card);border-radius:16px;padding:16px 18px}.xnbx>b:first-child{display:block;font-size:17px;font-weight:600;margin-bottom:8px}.xnbx .xtw{background:var(--bg)}#xmff{background:none;padding:0!important}
+.xrec li{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--bd)}.xrec li>div{flex:1;min-width:0}.xrec li small{display:block}.xrec li>span{text-align:right;white-space:nowrap}.xrec select{margin-top:6px;max-width:100%}.xrec .ck{min-height:44px;min-width:32px}
 .xtw{border-radius:14px}.xtw td{padding-top:9px;padding-bottom:9px;font-variant-numeric:tabular-nums}.xtw th{color:var(--mute);font-weight:600}.xtw tbody tr:nth-child(even){background:none}
 .xrm{box-shadow:none;border-radius:16px;padding:14px 18px}
 .xlgu li{padding-top:11px!important;padding-bottom:11px!important}
@@ -1173,7 +1174,11 @@ html[data-nav] #xnvc:not([hidden]){display:block;position:absolute;z-index:1100;
 <div id="xlgl"></div>
 <div data-s="reg"><details class="xaj"><summary>Como funciona</summary><p>Regista cada carregamento num posto (botão ⚡ Carreguei aqui, no posto: só pede os kWh) ou em casa (aqui; marca ☀️ Solar para a energia dos painéis, a custo 0), sempre com o carro. Se escreveres os km de cada carro em cada mês (🚗 Carro › 📏 Km), o site calcula o consumo, a autonomia e o custo por km reais. Fica guardado neste browser e, se ligares a sincronização em Mais › Definições, também no site; podes ainda exportar para CSV. O resumo de cada mês mostra a poupança fora de casa: quanto pagarias pela mesma energia em casa (Mais › Preços) menos o que pagaste fora. Pode ser positiva ou negativa.</p></details>
 </div>
-<div data-s="imp"><div id="xsch"><h4>Carregador de casa</h4><p>Importa o histórico do Schneider uma vez por mês. Nada se repete.</p>
+<div data-s="imp"><div id="xrecb"><h4>Recibos dos postos</h4><p>Lê os recibos em PDF da Electroverse, Atlante, EDP e Continente. Nada se repete.</p>
+<p><label class="go xlgil">Escolher recibos PDF <input type="file" id="xrecf" accept="application/pdf,.pdf" multiple hidden></label> <small id="xrecm" role="status"></small></p>
+<div id="xrecv"></div></div>
+<details class="xsec" data-sk="imp0"><summary><span>Onde estão os recibos?</span><em></em></summary><div class="xsb"><p><b>Electroverse:</b> não chegam por email. Na app, abre o carregamento, partilha o recibo e escolhe <b>Xixaro</b> (precisas de ter este site instalado no telemóvel). Também podes guardar o PDF e escolhê-lo aqui.</p><p><b>Atlante, EDP e Continente:</b> chegam por email. Abre o anexo e partilha-o da mesma forma.</p><p><small>Os PDF são lidos só no teu aparelho. Os carregamentos que já escreveste à mão juntam-se aos do recibo.</small></p></div></details>
+<div id="xsch"><h4>Carregador de casa</h4><p>Importa o histórico do Schneider uma vez por mês. Nada se repete.</p>
 <p><label class="go xlgil">Escolher o ficheiro CSV <input type="file" id="xschf" accept=".csv,.txt,text/csv" hidden></label> <small id="xschm"></small></p>
 <div id="xschv"></div></div>
 <details class="xsec" data-sk="imp1"><summary><span>Onde está o ficheiro?</span><em></em></summary><div class="xsb"><p>Na app <b>Wiser Home</b>: Controlo › Todos › EVlink Home Smart › Histórico › ícone de transferir. A app só exporta os últimos 30 dias. Os carregamentos que escreveste à mão juntam-se aos do ficheiro.</p></div></details>
@@ -1201,7 +1206,7 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=(v,d=2)=>Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
 const COL={p:'#1f6feb',a:'#e09400',g:'#d6336c',c:'#7a8494',s:'#b9c0ca'},LAB={p:'Pago, abaixo de 0,20',a:'0 €/kWh com ativação',g:'Gratuito',c:'0,20 €/kWh ou mais',s:'Sem preço na Electroverse'};
-const ESD='25/12 00:57',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
+const ESD='25/12 01:16',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
 const COR={g:'#22a06b',b:'#1d5fd1',m:'#eda320',c:'#c2372b',s:'#a9b2ba'},NIV=r=>{const e=ep(r);return e==null?'s':e===0?'g':e<0.20?'b':e<0.45?'m':'c'},colorOf=r=>COR[NIV(r)];
 const MXA=0.8,ORD={s:0,c:1,p:2,a:3,g:4,x:5};
 const st={cat:{p:true,a:true,g:true,c:true,s:false},mx:MXA,op:'',loc:'',kw:0,na:false,ch:false,es:0,sub:{pd:false,io:false},shown:60};
@@ -1760,7 +1765,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#xrsh');if(!b)re
   const t=`🧭 Rota ${[ro,...vias,rd].join(' → ')}${st_.length?'\nParagens para carregar:\n'+st_.map((x,k)=>`${k+1}. ${x}`).join('\n'):''}${gm?'\nGoogle Maps: '+gm.href:''}\nNo mapa: ${base()}#r=${encodeURIComponent(JSON.stringify([ro,vias,rd]))}`;
   partilhar('Rota',t,b)});
 // abrir um posto ou rota partilhados (#p=lat,lon ou #r=[...])
-function abrirLink(){const h=decodeURIComponent(location.hash.slice(1));
+function abrirLink(){const h=decodeURIComponent(location.hash.slice(1));if(recLink(h))return;
   if(h.startsWith('p=')){const [la,lo]=h.slice(2).split(',').map(Number);let bi=-1,bd=1e9;P.forEach((r,i)=>{const d=Math.abs(r[12]-la)+Math.abs(r[13]-lo);if(d<bd){bd=d;bi=i}});if(bi>=0&&bd<0.001)setTimeout(()=>abrirPosto(bi),600)}
   else if(h.startsWith('r=')){try{const [ro,vias,rd]=JSON.parse(h.slice(2));$('ro').value=ro;$('rd').value=rd;const box=$('rvs');if(box&&Array.isArray(vias)&&vias.length){box.innerHTML='';vias.forEach(t=>{const n=document.createElement('input');n.className='rvi';n.placeholder='Paragem intermédia (opcional)';n.setAttribute('aria-label','Paragem intermédia');n.autocomplete='off';n.value=t;box.appendChild(n)})}
     const nb=document.querySelector('#xnav button[data-m=rt]');if(nb&&nb.getAttribute('aria-expanded')!=='true')nb.click();setTimeout(()=>rota(),300)}catch(e){}}}
@@ -1870,6 +1875,95 @@ document.addEventListener('click',e=>{if(e.target.id==='xschhp'){S.hpc.kia=+e.ta
   rows.forEach(r=>{const x={d:r.d,n:'Casa',casa:true,kwh:Math.round(r.k*100)/100,c:Math.round((r.c!=null?r.c:r.k*hpOf(ck))*100)/100,f:'Casa · Schneider',car:ck,src:'sch'};if(r.fim)x.fim=r.fim;if(r.mao){if(r.c==null)x.c=r.mao.c;Object.assign(r.mao,x)}else S.log.push(x)});const jm=rows.filter(r=>r.mao).length;
   S.schm={h:SCH.H.join('|'),d:SCH.ci,k:SCH.ki,c:SCH.ui,u:SCH.un};S.schcar=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();SCH=null;schFill();
   $('xschm').textContent=`${rows.length-jm} carregamentos em casa importados para o ${CN[ck]}${jm?` e ${jm} ${jm===1?'junto':'juntos'} aos que já tinhas`:''}. Estão em 📒 Carregamentos.`;toast(`${rows.length} carregamentos importados.`)});
+
+// ---- recibos dos postos (PDF da Electroverse, Atlante, EDP e Continente): lidos no aparelho, nada é enviado
+// REC: {id, d, fim, h (tem hora), kwh, c, op, cod, mor, cp, loc, nota, on, car}; no registo ficam rid (id do recibo) e src 'rec'
+const RMES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],RMEN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const recDia=(d,m,y,t)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T${t||'12:00'}`;
+const recMais=(d,min)=>loc16(new Date(Date.parse(d)+min*6e4));
+// as horas dos postos Atlante vêm em UTC: nas especificações desde julho de 2026 e nas faturas desde agosto (os emails saem logo a seguir ao fim)
+const recUtc=d=>loc16(new Date(d+':00Z'));
+const recCod=t=>{const m=String(t||'').match(/PT\*?[A-Z0-9]{3}\*?E?\*?([A-Z]{3})\*(\d{5})/)||String(t||'').match(/\b([A-Z]{3})-(\d{5})\b/);return m?m[1]+'-'+m[2]:''};
+const recN=v=>{v=String(v||'').trim();return parseFloat(v.includes(',')?v.replace(/\./g,'').replace(',','.'):v)};
+function recLer(L){const t=L.join('\n');let m;
+  if(/electroverse/i.test(t)&&/\[kWh\]/i.test(t)){
+    const D=[...t.matchAll(/(\d{1,2})(?:st|nd|rd|th|º)?\s+(\p{L}{3})\p{L}*\.?\s+(\d{4})\s+(\d\d:\d\d):\d\d/gu)].map(x=>{const a=x[2].toLowerCase(),k=Math.max(RMES.indexOf(a),RMEN.indexOf(a));return k<0?null:recDia(x[1],k+1,x[3],x[4])}).filter(Boolean);
+    const k=t.match(/\[kWh\]\s*€?\s*[\d.,]+\s+([\d.,]+)/i),c=t.match(/(?:Valor a pagar|Amount (?:due|payable|to pay)|Total to pay)\s*€?\s*([\d.,]+)/i),id=t.match(/(?:Recibo|Receipt)(?:\s*(?:nº|no\.?|number|#))?\s+(\d{5,})/i);
+    if(!D[0]||!k||!c)return [];
+    const mo=t.match(/(?:Endereço|Address)\s+(.+)/i),lo=L.find(x=>/(Fim da sess|Session end|End of session)/i.test(x)),cp=t.match(/\b\d{4}-\d{3}\b/),op=t.match(/(?:Provedor|Provider|Operator)\s+(.+)/i);
+    return [{id:'EV-'+(id?id[1]:D[0]),d:D[0],fim:D[1],h:1,kwh:recN(k[1]),c:recN(c[1]),op:op?op[1].trim():'',cod:recCod(t),mor:mo?mo[1].trim():'',cp:cp?cp[0]:'',loc:lo?(lo.match(/\d\d:\d\d:\d\d\s+(\D.*)$/)||['',''])[1].trim():''}]}
+  if(/atlante/i.test(t)&&(m=t.match(/(?:Número de recibo:|Refer[êe]ncia d[oa] fatura\s*-)\s*(\d+)/i))){
+    const id='ATL-'+m[1],s=t.match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d\s*-\s*(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d/);
+    if(s){const k=t.match(/([\d.,]+)\s*kWh/),c=t.match(/Total \(com IVA\)\s*EUR\s*([\d.,]+)/),ds=t.match(/Green Gems\s*EUR\s*([\d.,]+)/),cd=t.match(/PT[A-Z0-9]{3}-([A-Z]{3}-\d{5})/),d=recDia(s[1],s[2],s[3],s[4]),f=recDia(s[5],s[6],s[7],s[8]),u=/PTATL-/.test(t)&&d>='2026-08';if(!k||!c)return [];
+      return [{id,p:2,d:u?recUtc(d):d,fim:u?recUtc(f):f,h:1,kwh:recN(k[1]),c:recN(c[1]),op:'Atlante',cod:cd?cd[1]:'',nota:ds&&recN(ds[1])>0?`Green Gems descontaram ${eur(recN(ds[1]))}`:''}]}
+    // especificação: a morada e a duração podem partir de linha, com os preços da coluna ao lado pelo meio
+    const j=L.join(' ').replace(/(?:\b\d )?EUR [\d.,]+/g,' ').replace(/(\d{4}-) (\d{3})\b/g,'$1$2').replace(/\s+/g,' '),a=t.match(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d\s*\|\s*kWh:\s*([\d.,]+)/),c=t.match(/Total \(incl\. impostos\)\s*EUR\s*([\d.,]+)/i);if(!a||!c)return [];
+    const du=(j.match(/Dura[çc][ãa]o:(.{0,60})/)||['',''])[1],u=re=>{const x=du.match(re);return x?+x[1]:0},mi=u(/(\d+)\s*hora/)*60+u(/(\d+)\s*minuto/),at=/PT\*ATL\*/.test(t),d0=recDia(a[1],a[2],a[3],a[4]),d=at&&d0>='2026-07'?recUtc(d0):d0,mo=j.match(/:\s*([^:]+?),? (\d{4}(?:-\d{3})?) ([^\d,:]+), PRT/);
+    return [{id,p:1,d,fim:mi?recMais(d,mi):undefined,h:1,kwh:recN(a[5]),c:recN(c[1]),op:at?'Atlante':'',cod:recCod(t),mor:mo?mo[1]:'',cp:mo?mo[2]:'',loc:mo?mo[3].trim():'',nota:'preço antes dos Green Gems'}]}
+  if(/continente/i.test(t)&&/Carregamento/.test(t)&&(m=t.match(/F[RT]\s*(\d+\/\d+)/))){
+    const id='CNT-'+m[1],dt=t.match(/Emiss[ãa]o:\s*(\d{4})\/(\d\d)\/(\d\d)/),R=[...t.matchAll(/Carregamento.*?([\d.,]+)\s*€\s+([\d.,]+)\s+([\d.,]+)\s*€\s+[\d.,]+\s*%\s+([\d.,]+)\s*€/g)];if(!dt||!R.length)return [];
+    return [{id,d:recDia(dt[3],dt[2],dt[1]),h:0,kwh:R.reduce((a,x)=>a+recN(x[2]),0),c:R.reduce((a,x)=>a+recN(x[4]),0),op:'Continente'}]}
+  if(/EDP Comercial/.test(t)){
+    // fatura mensal: uma linha por carregamento, sem IVA; o desconto só sobre a energia reparte-se pelo valor dela
+    const R=[...t.matchAll(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d (\d\d):(\d\d):(\d\d) ([A-Z]{3}-\d{5}) ([\d.,]+) ([\d.,]+) [\d.,]+ [\d.,]+ ([\d.,]+)/g)];
+    if(R.length){const v=[...t.matchAll(/Mobilidade el[ée]trica EDP Cart[ãa]o[^\n]*\nFatura[^\n]*?Valor:\s*([\d.,]+)\s*€/g)],tot=v.length?[...new Set(v.map(x=>x[0]))].reduce((a,x)=>a+recN(x.match(/Valor:\s*([\d.,]+)/)[1]),0):null,
+        b=R.map(x=>recN(x[11])*1.23+recN(x[9])*.00123),e=R.map(x=>recN(x[10])),sb=b.reduce((a,x)=>a+x,0),se=e.reduce((a,x)=>a+x,0),df=tot!=null&&tot<=sb+.05&&tot>=sb*.4?tot-sb:0;
+      return R.map((x,i)=>{const d=recDia(x[1],x[2],x[3],x[4]),mi=+x[5]*60+ +x[6]+ +x[7]/60,mo=t.match(new RegExp('^'+x[8]+' (.+)$','m'));
+        return {id:'EDP-'+d,d,fim:recMais(d,mi),h:1,kwh:recN(x[9]),c:Math.max(0,b[i]+(se?df*e[i]/se:0)),op:'',cod:x[8],mor:'',loc:mo?mo[1].split(',').pop().replace(/[\d-]/g,'').trim():'',nota:df<-.05?'desconto da EDP incluído':''}})}
+    const dt=t.match(/Data de carregamento\s+(\d\d)\/(\d\d)\/(\d{4})/),k=t.match(/Energia consumida\s+([\d.,]+)\s*kWh/),h=t.match(/in[íi]cio de carregamento\s+(\d\d:\d\d)/),du=t.match(/Dura[çc][ãa]o do carregamento\s+([\d.,]+)\s*min/),l=t.match(/Local de carregamento\s+([A-Z]{3}-\d{5})\S*-(.+?),\s*(\d{4}-\d{3})\s+(.+)/),c=t.match(/Valor Pago[^€]*?([\d.,]+)\s*€\s*(?:\n|$)/);
+    if(dt&&k&&h&&c){const d=recDia(dt[1],dt[2],dt[3],h[1]);return [{id:'EDP-'+d,d,fim:du?recMais(d,recN(du[1])):undefined,h:1,kwh:recN(k[1]),c:recN(c[1]),op:'',cod:l?l[1]:'',mor:l?l[2]:'',cp:l?l[3]:'',loc:l?l[4].trim():''}]}}
+  return []}
+let PDFJ=null;
+async function recPdf(buf){if(!PDFJ){PDFJ=await import(new URL('pdfjs/pdf.min.js',location.href.split('#')[0]).href);PDFJ.GlobalWorkerOptions.workerSrc=new URL('pdfjs/pdf.worker.min.js',location.href.split('#')[0]).href}
+  const doc=await PDFJ.getDocument({data:new Uint8Array(buf),isEvalSupported:false,verbosity:0}).promise,o=[];
+  try{for(let i=1;i<=Math.min(doc.numPages,12);i++){const tc=await(await doc.getPage(i)).getTextContent(),L_=[];
+    for(const x of tc.items){if(!x.str||!x.str.trim())continue;const y=x.transform[5];let l=L_.find(l=>Math.abs(l.y-y)<3);if(!l)L_.push(l={y,i:[]});l.i.push([x.transform[4],x.str.trim()])}
+    L_.sort((a,b)=>b.y-a.y).forEach(l=>o.push(l.i.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join(' ').replace(/\s+/g,' ')))}}finally{doc.destroy()}
+  return o}
+// posto do site a que o recibo se refere: pelo código MOBI.E ou, se não, por código postal, operador e rua
+const recNm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function recPosto(x){if(x.cod){const r=P.find(r=>r[0].startsWith(x.cod));if(r)return r}
+  if(!x.cp)return null;const C=P.filter(r=>r[2]===x.cp&&(!x.op||recNm(r[4])===recNm(x.op))),a=recNm(x.mor).replace(/ (\d+|sn|s n)$/,'');
+  return C.find(r=>a&&recNm(r[1]).startsWith(a))||(x.op&&C.length===1&&!a?C[0]:null)}
+var REC=[];
+function recJunta(L){L.forEach(x=>{if(!(x.kwh>0)||!(x.c>=0)||!isFinite(Date.parse(x.d)))return;const o=REC.find(y=>y.id===x.id);
+  if(!o){REC.push(x);return}
+  // o mesmo carregamento em dois PDF (Atlante): o valor pago vem da fatura, a morada da especificação
+  const [a,b]=(x.p||0)>=(o.p||0)?[x,o]:[o,x];for(const k in b)if(k!=='nota'&&(a[k]==null||a[k]===''))a[k]=b[k];if(a!==o)Object.assign(o,a)});REC.sort((a,b)=>a.d<b.d?-1:1)}
+// estado de cada recibo face ao registo: dup já importado, mao escrito à mão (junta-se), dv parecido mas com kWh diferentes
+function recVer(){const pr=[];REC.forEach(x=>{x.dup=x.mao=x.dv=null;x.po=recPosto(x);x.dup=S.log.find(s=>s.rid===x.id)||null});
+  S.log.forEach(s=>{if(s.casa||s.rid)return;const t=Date.parse(s.d);REC.forEach(x=>{if(x.dup)return;const a=Date.parse(x.d),b=x.fim?Date.parse(x.fim):a,md=s.d.slice(0,10)===x.d.slice(0,10),h=(t<a?a-t:t>b?t-b:0)/36e5,dk=Math.abs(s.kwh-x.kwh);if(h>12&&!md)return;
+    if(dk<=Math.max(.6,x.kwh*.12))pr.push([(x.h?h:0)+dk*2,s,x]);else if(x.h?h<=1:md)x.dv=s})});
+  const us=new Set();pr.sort((a,b)=>a[0]-b[0]).forEach(([,s,x])=>{if(x.mao||us.has(s))return;x.mao=s;us.add(s)});REC.forEach(x=>{if(x.mao||us.has(x.dv))x.dv=null})}
+const recNome=x=>x.po?x.po[0]:x.op==='Continente'?'Continente Plug&Charge':[x.op,x.cod].filter(Boolean).join(' ')||x.mor||'Posto';
+const recOn=x=>x.on==null?!x.dv:x.on,recCar=x=>x.car||(x.mao&&x.mao.car)||S.reccar||'kia';
+function recFill(){const b=$('xrecv');if(!b)return;if(!REC.length){b.innerHTML='';return}recVer();
+  const N=REC.filter(x=>!x.dup),nd=REC.length-N.length,n=N.filter(recOn).length;
+  b.innerHTML=(N.length?`<ul class="xlgu xrec">${N.map(x=>{const i=REC.indexOf(x);return `<li><label class="ck"><input type="checkbox" data-ro="${i}" ${recOn(x)?'checked':''} aria-label="Juntar este carregamento"></label><div><b>${esc(recNome(x))}</b><small>${esc(x.d.slice(8,10)+'/'+x.d.slice(5,7)+'/'+x.d.slice(0,4)+(x.h?' '+x.d.slice(11,16):''))}${x.po||x.loc?' · '+esc(x.po?x.po[3]:x.loc):''}</small>${x.mao?`<small>Junta-se ao que já escreveste (${x.mao.kwh.toLocaleString('pt-PT')} kWh, ${eur(x.mao.c)})</small>`:x.dv?`<small class="xmais">Vê se repete: já tens ${x.dv.kwh.toLocaleString('pt-PT')} kWh ${x.h?'a essa hora':'nesse dia'}</small>`:''}${x.nota?`<small>${esc(x.nota)}</small>`:''}${carSel('xrecc',recCar(x)).replace('<select ',`<select data-rc="${i}" aria-label="Carro" `)}</div><span><b>${eur(x.c)}</b><small>${x.kwh.toLocaleString('pt-PT',{maximumFractionDigits:2})} kWh</small></span></li>`}).join('')}</ul>`:'')+
+    (nd?`<p><small>${nd===1?'1 recibo já estava registado.':nd+' recibos já estavam registados.'}</small></p>`:'')+
+    `<p>${N.length?`<button type="button" id="xrecok" class="go" ${n?'':'disabled'}>Juntar ${n} ${n===1?'carregamento':'carregamentos'}</button> `:''}<button type="button" id="xrecno" class="cl">${N.length?'Cancelar':'Fechar'}</button></p>`}
+function recFim(){REC=[];recFill();if(/^#rec/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+function recAbre(){if(window.XMENU)XMENU('xlgp');const b=document.querySelector('.xsub[data-p=xlgp] button[data-t=imp]');if(b)b.click();$('xrecm').textContent='';recFill();setTimeout(()=>{const e=$('xrecb');if(e)e.scrollIntoView({block:'start'})},150)}
+async function recFich(F){const m=$('xrecm');m.textContent='A ler…';let ok_=0;const mau=[],img=[];
+  for(const f of F){try{const T=await recPdf(await f.arrayBuffer()),L=recLer(T);if(L.length){recJunta(L);ok_++}else if(!T.length)img.push(f.name||'recibo');else mau.push(f.name||'recibo')}catch(e){mau.push(f.name||'recibo')}}
+  m.textContent=(ok_?`${ok_} ${ok_===1?'recibo lido':'recibos lidos'}.`:'')+(mau.length?` Não consegui ler: ${mau.join(', ')}. Se for um recibo de carregamento, manda-mo para eu o acrescentar.`:'')+(img.length?` Sem texto para ler (é só imagem): ${img.join(', ')}. Se for da Atlante, usa o outro anexo do email, «Especificação da fatura».`:'');recFill()}
+// #rec=<base64url de JSON, simples ou em gzip>: [[id,d,fim,kwh,custo,operador,código,morada,código postal,localidade,nota],...] (d com 10 caracteres = sem hora); #recibo: PDF partilhados com a app
+function recLink(h){if(h==='recibo'){recAbre();(async()=>{try{const c=await caches.open('ev-recibos'),K=await c.keys(),F=[];for(const k of K){const r=await c.match(k);if(r)F.push(await r.blob());await c.delete(k)}if(F.length)await recFich(F);else $('xrecm').textContent='O recibo não chegou. Tenta partilhar outra vez ou escolhe o PDF aqui.'}catch(e){$('xrecm').textContent='Não consegui abrir o recibo partilhado. Escolhe o PDF aqui.'}})();return true}
+  if(!h.startsWith('rec='))return false;
+  (async()=>{try{let B=Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(B[0]===31&&B[1]===139)B=await new Response(new Blob([B]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const J=JSON.parse(new TextDecoder().decode(B)),T=v=>v==null?'':String(v).slice(0,120),D=v=>/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(v||'');
+    REC=[];recJunta(J.filter(a=>Array.isArray(a)&&D(a[1])).map(a=>({id:T(a[0]),d:a[1].length===10?a[1]+'T12:00':a[1],fim:D(a[2])?a[2]:undefined,h:a[1].length>10?1:0,kwh:+a[3],c:+a[4],op:T(a[5]),cod:T(a[6]),mor:T(a[7]),cp:T(a[8]),loc:T(a[9]),nota:T(a[10])})));recAbre()}
+  catch(e){toast('Este link de recibos não está completo.')}})();return true}
+document.addEventListener('change',async e=>{const i=e.target;if(i.id==='xrecf'){const F=[...i.files];i.value='';if(F.length)await recFich(F);return}
+  if(i.dataset&&i.dataset.ro!=null){REC[+i.dataset.ro].on=i.checked;recFill()}else if(i.dataset&&i.dataset.rc!=null){REC.forEach(x=>{if(!x.car)x.car=recCar(x)});REC[+i.dataset.rc].car=i.value;S.reccar=i.value;sv();recFill()}});
+document.addEventListener('click',e=>{if(e.target.id==='xrecno'){$('xrecm').textContent='';recFim();return}if(e.target.id!=='xrecok')return;recVer();
+  const N=REC.filter(x=>!x.dup&&recOn(x)),jm=N.filter(x=>x.mao).length;
+  N.forEach(x=>{const r=x.po,mn=x.fim?(Date.parse(x.fim)-Date.parse(x.d))/6e4:0,kw=mn>0?x.kwh/mn*60:0,dc=r&&conns(r).length&&conns(r).every(isDC)?true:kw>22;
+    const y={d:x.d,n:recNome(x),l:r?r[3]:x.loc||'',o:r?r[4]:x.op||'',f:dc?'CCS':'',dc,kwh:Math.round(x.kwh*100)/100,c:Math.round(x.c*100)/100,car:recCar(x),src:'rec',rid:x.id};if(r)y.k=key(r);if(x.fim)y.fim=x.fim;
+    const m=x.mao;if(m){['n','l','o','f','k'].forEach(k=>{if(m[k])y[k]=m[k]});if(m.f)y.dc=!!m.dc;if(!x.h)y.d=m.d;Object.assign(m,y)}else S.log.push(y)});
+  S.log.sort((a,b)=>a.d<b.d?-1:1);recFim();sv();logFill();
+  $('xrecm').textContent=`${N.length===1?'1 carregamento junto':N.length+' carregamentos juntos'} aos Registos${jm?` (${jm} já ${jm===1?'estava escrito':'estavam escritos'} à mão)`:''}.`;toast('Carregamentos dos recibos guardados.')});
+
 
 // ---- onde carregar o Kia hoje: casa (preço do Kia) contra o posto mais barato perto
 function ondeHtml(){const ck='kia',V=XV[ck],a=Math.max(0,Math.min(99,S.sa)),b=Math.max(a+1,Math.min(100,S.sb)),cs=casa(ck,a,b);
@@ -2200,7 +2294,7 @@ function instalar(){if(BIP){BIP.prompt();BIP.userChoice.finally(()=>{BIP=null;$(
   toast(/iphone|ipad/i.test(navigator.userAgent)?'No iPhone: Safari > Partilhar > Adicionar ao ecrã principal.':'Usa o menu do browser > Instalar app (ou Adicionar ao ecrã principal).')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // aviso de versão nova: compara a versão desta página com a publicada (versao.txt), ao voltar à janela e de 10 em 10 minutos
-const VER='2fd95ef37fda';let VERT=0;
+const VER='f227327eccec';let VERT=0;
 async function verNova(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VERT<60000||$('xver'))return;VERT=Date.now();
   try{const r=await fetch('versao.txt',{cache:'no-store',redirect:'manual'});if(r.type==='opaqueredirect'){if($('xver'))return;const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>A tua sessão terminou.</span> <button type="button">Entrar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);return}if(!r.ok)return;const e=(await r.text()).trim();if(!/^[0-9a-f]{12}$/.test(e)||e===VER)return;
     const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>🔄 Há uma versão nova do site.</span> <button type="button">Atualizar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}catch(e){}}
@@ -2299,7 +2393,7 @@ function regSave(box){const q=regCalc(box);if(!q)return;const {r,c,ck,kwh,x}=q,c
   S.log.push(s);S.car=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();box.hidden=true;toast(`Carregamento registado (${CN[ck]}): ${kwh.toLocaleString('pt-PT')} kWh, ${eur(s.c)} (${eur(s.c/kwh,3)}/kWh).`);logFill()}
 document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b&&!e.target.classList.contains('xlgc'))regCalc(b)});
 document.addEventListener('change',e=>{const b=e.target.closest&&e.target.closest('.xlg');if(b)regCalc(b)});
-function logFill(){if(typeof carFill==='function')try{carFill()}catch(e){}const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').textContent=L_.length?`· ${L_.length} registos`:'';
+function logFill(){if(REC.length)recFill();if(typeof carFill==='function')try{carFill()}catch(e){}const el=$('xlgl');if(!el)return;const L_=S.log;$('xlgs').textContent=L_.length?`· ${L_.length} registos`:'';
   if(!L_.length){el.innerHTML='<p>Ainda sem registos. Abre um posto no mapa e toca em 🔌 Registar carregamento, ou regista um carregamento em casa aqui em cima.</p>';subs();return}
   const M=new Map();L_.forEach(s=>{const m=s.d.slice(0,7),ck=s.car||'?';if(!M.has(m))M.set(m,new Map());const G=M.get(m);if(!G.has(ck))G.set(ck,{nf:0,kf:0,cf:0,h:0,nc:0,kc:0,cc:0,b:0,ns:0,ks:0});const o=G.get(ck);
     o.b+=bat(s);if(s.solar){o.ns++;o.ks+=s.kwh}else if(s.casa){o.nc++;o.kc+=s.kwh;o.cc+=s.c}else{o.nf++;o.kf+=s.kwh;o.cf+=s.c;o.h+=emCasa(s)}});
@@ -2384,7 +2478,7 @@ function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('
 function mcClose(){MC.on=false;$('xmc').hidden=true;document.body.classList.remove('xmcon');if(MC.w!=null)navigator.geolocation.clearWatch(MC.w);MC.w=null;if(MC.lk){MC.lk.release().catch(()=>{});MC.lk=null}st.shown=60;render()}
 document.addEventListener('visibilitychange',()=>{if(MC.on&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>MC.lk=l).catch(()=>{})});
 // ---- guardar no site (Cloudflare KV, função /dados) com um código pessoal: o mesmo em todos os aparelhos
-const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','hpc','hkc','sol','kmm','soh','cel','celv','dia','dt','mt','mf','desde','lmax','vl','bh'];
+const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','reccar','hpc','hkc','sol','kmm','soh','cah','cel','celv','dia','dt','mt','mf','desde','lmax','vl','bh'];
 const SY={c:'',t:null};
 try{SY.c=localStorage.getItem('ev-sync')||''}catch(e){}
 const syMsg=t=>{const e=$('xsys');if(e)e.textContent=t};
@@ -2722,7 +2816,7 @@ function corr(co){
 }
 // Escolhe paragens: em cada troço, entre 50% e 100% da autonomia, o posto mais perto da rota (o preço desempata: 0,10 €/kWh = 2 km).
 function pickStops(total,first,au){const xp=X.pick(total,first,au);if(xp)return xp;
-  const cs=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&X.tomadas(r,i).length).map(([r,i])=>({r,i,km:RT.at[i],off:RT.off[i],sc:RT.off[i]+ep(r)*20})).sort((a,b)=>a.km-b.km);
+  const cs=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&X.tomadas(r,i).length).map(([r,i])=>({r,i,km:RT.ef(RT.at[i]),off:RT.off[i],sc:RT.off[i]+ep(r)*20})).sort((a,b)=>a.km-b.km);
   const stops=[];let pos=0,gap=null;
   let rg=first;
   while(total-pos>rg){
@@ -2766,6 +2860,26 @@ async function rotaR(pts){
   catch(e){console.error(e);return osrm(pts)}
   finally{clearTimeout(tm)}
 }
+async function altRota(base,car,csm){
+  const co=base.geometry.coordinates,n=co.length;if(n<2)return null;
+  const cum=[0];for(let i=1;i<n;i++){const a=co[i-1],b=co[i];const dy=(b[1]-a[1])*110.574,dx=(b[0]-a[0])*111.32*Math.cos(a[1]*Math.PI/180);cum.push(cum[i-1]+Math.hypot(dx,dy))}
+  const tot=cum[n-1];if(tot<5)return null;
+  const step=Math.max(2,tot/150),idx=[0];let nx=step;for(let i=1;i<n-1;i++)if(cum[i]>=nx){idx.push(i);nx+=step}idx.push(n-1);
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let j;
+  try{const r=await fetch('https://valhalla1.openstreetmap.de/height',{method:'POST',headers:{'content-type':'application/json'},signal:ac.signal,body:JSON.stringify({range:false,shape:idx.map(i=>({lat:co[i][1],lon:co[i][0]}))})});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json()}
+  finally{clearTimeout(tm)}
+  const hs=j&&j.height;if(!hs||hs.length!==idx.length)return null;
+  const kg=car.kg||1800,ekm=csm/100,effc=[0];let up=0,down=0,kwh=0;
+  for(let q=1;q<idx.length;q++){const sg=cum[idx[q]]-cum[idx[q-1]],dh=hs[q]-hs[q-1];
+    const e=dh>0?kg*9.81*dh/3.6e6/0.9:-0.6*kg*9.81*(-dh)/3.6e6;if(dh>0)up+=dh;else down-=dh;kwh+=e;
+    effc.push(effc[q-1]+Math.max(0.2*sg,sg+e/ekm))}
+  const L=effc.length-1;
+  const eff=k=>{if(k<=0)return k;if(k>=tot)return effc[L]+(k-tot);let lo=0,hi=L;while(hi-lo>1){const m=(lo+hi)>>1;if(cum[idx[m]]<=k)lo=m;else hi=m}
+    const d=cum[idx[hi]]-cum[idx[lo]];const f=d>0?(k-cum[idx[lo]])/d:0;return effc[lo]+(effc[hi]-effc[lo])*f};
+  const real=e=>{if(e<=0)return e;if(e>=effc[L])return tot+(e-effc[L]);let lo=0,hi=L;while(hi-lo>1){const m=(lo+hi)>>1;if(effc[m]<=e)lo=m;else hi=m}
+    const d=effc[hi]-effc[lo];const f=d>0?(e-effc[lo])/d:0;return cum[idx[lo]]+f*(cum[idx[hi]]-cum[idx[lo]])};
+  return {eff,real,up:Math.round(up),down:Math.round(down),kwh,tot}
+}
 async function rota(){
   const b=$('rgo'),to=$('ro').value.trim(),td=$('rd').value.trim();setPick(null);saveRt();
   if(!to||!td){msg('Escreve a origem e o destino, ou escolhe-os no mapa com 📍.',1);return}
@@ -2778,16 +2892,19 @@ async function rota(){
     const car=CAR[$('rcar').value],b0=Math.min(100,Math.max(1,num('rb0',80))),bm=Math.min(60,Math.max(0,num('rbm',10))),bc=Math.min(100,Math.max(bm+10,num('rbc',80))),csm=Math.min(40,Math.max(8,num('rcs',car?car.cs:18)));
     const kmPct=car?car.kwh/csm:0,first=Math.max(0,(b0-bm)*kmPct),au=(bc-bm)*kmPct;
     if(car&&first<1){msg('Com '+b0+' % de bateria e chegada com '+bm+' % não há autonomia para sair. Ajusta as percentagens.',1);return}
-    let {stops,gap}=car?(RT.fx?X.fixa():pickStops(c.km,first,au)):{stops:[],gap:null};
+    RT.ef=k=>k;RT.rl=k=>k;c.ef=c.km;
+    let alt=null;try{alt=car?await altRota(base,{kwh:car.kwh,kg:$('rcar').value==='ford'?2400:1800},csm):null}catch(e){console.error(e)}
+    if(alt){RT.ef=alt.eff;RT.rl=alt.real;c.ef=alt.eff(c.km)}
+    let {stops,gap}=car?(RT.fx?X.fixa():pickStops(c.ef,first,au)):{stops:[],gap:null};
     const pares=[];X.tomar(stops,b0,kmPct);
     if(stops.length){RT.bad=new Set();msg('A confirmar o estado das paragens…');
       for(let k=0;k<8;k++){const nv=stops.filter(x=>!RT.fs.has(x.i));if(!nv.length)break;
         const bad=new Set(await vivo(nv,Math.max(1,st.es))),fora=stops.filter(x=>bad.has(x.i)||(x.tk&&X.morta(x.i,x.tk.c)));if(!fora.length)break;
         fora.forEach(x=>{if(bad.has(x.i))RT.bad.add(x.i);pares.push(esc(x.r[0])+(bad.has(x.i)?'':' ('+X.tomN(x.tk.c)+')'))});
-        cur=filt();({stops,gap}=pickStops(c.km,first,au));X.tomar(stops,b0,kmPct)}}
+        cur=filt();({stops,gap}=pickStops(c.ef,first,au));X.tomar(stops,b0,kmPct)}}
     await X.rotaFim(stops,vivo);cur=filt();
     stops.forEach((x,k)=>RT.si[x.i]=k+1);
-    const todas=[...vias.map(v=>({lat:v.lat,lon:v.lon,km:kmDe(v,base)})),...stops.map(x=>({lat:x.r[12],lon:x.r[13],km:x.km}))].sort((a,b)=>a.km-b.km);
+    const todas=[...vias.map(v=>({lat:v.lat,lon:v.lon,km:alt?alt.eff(kmDe(v,base)):kmDe(v,base)})),...stops.map(x=>({lat:x.r[12],lon:x.r[13],km:x.km}))].sort((a,b)=>a.km-b.km);
     let fin=base,fail=false;
     if(stops.length||vias.length){try{fin=await rotaR([o,...todas,d])}catch(e){console.error(e);fail=true}}
     RT.lay.clearLayers();
@@ -2801,19 +2918,20 @@ async function rota(){
     render();if(!document.documentElement.dataset.nav)map.fitBounds(line.getBounds().pad(.08));
     const tot=fin.distance/1000;
     let h=`<b>${fkm(tot)}</b>, cerca de ${fdur(fin.duration)} sem contar as paragens`;
+    if(alt)h+=`<div>Subidas ${alt.up} m e descidas ${alt.down} m: ${alt.kwh>=0?'+':'−'}${Math.abs(alt.kwh).toFixed(1)} kWh na bateria (estimativa: massa ${$('rcar').value==='ford'?'2400':'1800'} kg, 90 % no motor nas subidas, 60 % recuperado nas descidas). Só afeta a bateria, não os km.</div>`;
     if(stops.length&&!fail)h+=` · ${stops.length} ${stops.length>1?'paragens':'paragem'}, mais ${fkm(Math.max(0,tot-base.distance/1000))} que o caminho ${vias.length?'com as paragens intermédias':'direto'}`;
     h+=` · ${RT.nt===1?'1 posto':RT.nt.toLocaleString('pt-PT')+' postos'} a menos de ${RT.dv} km do caminho${X.filtrada()?', com os filtros do mapa':''}.`;
     if(pares.length)h+=`<div>Fora de serviço agora, por isso não contei com: ${pares.join(', ')}.</div>`;
     const pc=v=>Math.round(v)+' %';
     if(car){h+=`<div>${$('rcar').selectedOptions[0].textContent}: ${csm.toLocaleString('pt-PT')} kWh/100 km, ${fkm(100*kmPct)} com a bateria cheia; sais com ${pc(b0)}, chegas sempre com pelo menos ${pc(bm)} e carregas só o necessário${stops.length?` (no máximo até ${pc(bc)})`:''}.</div>`;
       const ul=stops[stops.length-1];
-      const fim=RT.fim=ul?ul.L-(c.km-ul.km+1.3*ul.off)/kmPct:b0-c.km/kmPct;
+      const fim=RT.fim=ul?ul.L-(c.ef-ul.km+1.3*ul.off)/kmPct:b0-c.ef/kmPct;
       if(!stops.length&&!gap)h+=`<div>Não precisas de parar: chegas com cerca de <b>${pc(fim)}</b>.</div>`;
       else if(stops.length&&!gap)h+=`<div>Chegas ao destino com cerca de <b>${pc(fim)}</b>.</div>`;}
-    if(stops.length)h+='<ol>'+stops.map(x=>`<li><button data-s="${x.i}">${esc(x.r[0])}</button> · ${esc(x.r[3])} · km ${Math.round(x.km)}, a ${fkm(x.off)} do caminho${X.parTxt(x)}</li>`).join('')+'</ol>';
+    if(stops.length)h+='<ol>'+stops.map(x=>`<li><button data-s="${x.i}">${esc(x.r[0])}</button> · ${esc(x.r[3])} · km ${Math.round(RT.rl(x.km))}, a ${fkm(x.off)} do caminho${X.parTxt(x)}</li>`).join('')+'</ol>';
     h+=X.rsum(stops);
     if(fail)h+='<div class="err">Não consegui recalcular a rota a passar pelas paragens (OSRM sem resposta). A linha azul é o caminho direto; as paragens estão numeradas no mapa.</div>';
-    if(gap)h+=`<div class="err">Entre o km ${Math.round(gap[0])} e o km ${Math.round(gap[1])} não há tomadas a funcionar${X.filtrada()?' com os filtros do mapa':''} a menos de ${RT.dv} km do caminho. Aumenta o desvio ou a bateria à saída${X.filtrada()?', ou desliga «Usar os filtros do mapa»':''}.</div>`;
+    if(gap)h+=`<div class="err">Entre o km ${Math.round(RT.rl(gap[0]))} e o km ${Math.round(RT.rl(gap[1]))} não há tomadas a funcionar${X.filtrada()?' com os filtros do mapa':''} a menos de ${RT.dv} km do caminho. Aumenta o desvio ou a bateria à saída${X.filtrada()?', ou desliga «Usar os filtros do mapa»':''}.</div>`;
     const gm='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+o.lat+','+o.lon+'&destination='+d.lat+','+d.lon+(todas.length?'&waypoints='+encodeURIComponent(todas.map(x=>x.lat+','+x.lon).join('|')):'');
     h+=`<div><a href="${gm}" target="_blank" rel="noopener">Abrir no Google Maps${stops.length?' com as paragens':''}</a></div>`;
     msg(X.rotaCard(h,{prox:todas[0]||d,para:todas.length,stops,car,gap,gm,fim:RT.fim,km:fkm(tot),seg:fin.duration}));RT.nv={todas,d};X.pbInicia();
@@ -2881,7 +2999,7 @@ Promise.resolve(PTS).then(d=>{
 <p><b>2.</b> Nas definições de Bluetooth do telemóvel, emparelha o dongle (costuma chamar-se OBDII; o PIN costuma ser 1234 ou 0000).</p>
 <p><b>3.</b> Tenta primeiro este:<br><button type="button" class="go" id="xobs">Ligar ao dongle</button></p>
 <p>O dongle não aparece na lista ou dá erro? Pode ser do outro tipo de Bluetooth:<br><button type="button" id="xobb">Tentar Bluetooth LE</button></p></div>
-<div id="xobr" hidden><div class="xobv"><span>Bateria</span><b class="g" id="xo-soc"></b><span>Energia na bateria (estimativa)</span><b id="xo-kr"></b><span id="xo-kl">Potência</span><b class="g" id="xo-kw"></b><span>Temperatura dos módulos</span><b id="xo-t"></b><div class="xott" id="xo-tt"></div><span id="xo-sl">Saúde da bateria</span><b id="xo-soh"></b><span>Conta-quilómetros</span><b id="xo-km"></b></div>
+<div id="xobr" hidden><div class="xobv"><span>Bateria</span><b class="g" id="xo-soc"></b><span>Energia na bateria (estimativa)</span><b id="xo-kr"></b><span id="xo-kl">Potência</span><b class="g" id="xo-kw"></b><span>Temperatura dos módulos</span><b id="xo-t"></b><div class="xott" id="xo-tt"></div><span id="xo-sl">Saúde da bateria</span><b id="xo-soh"></b><span id="xo-cpl">Capacidade medida</span><b id="xo-cp"></b><span>Conta-quilómetros</span><b id="xo-km"></b></div>
 <details id="xobdd"><summary>🔎 Mais dados da bateria</summary><div class="xobv"><span>Carga real</span><b id="xo-sr"></b><span>Tensão</span><b id="xo-v"></b><span>Corrente</span><b id="xo-a"></b><span>Diferença entre células</span><b id="xo-cd"></b><span id="xo-ml">Média nesta ligação</span><b id="xo-cm"></b><span>Célula mais baixa</span><b id="xo-cl"></b><span>Célula mais alta</span><b id="xo-ch"></b><span id="xo-dl">Célula com mais desgaste</span><b id="xo-dt"></b><span>Energia total carregada</span><b id="xo-ec"></b><span>Energia total descarregada</span><b id="xo-ed"></b><span>Bateria de 12 V</span><b id="xo-12"></b><span id="xo-hl">Aquecimento da bateria</span><b id="xo-ht"></b><span id="xo-il">Resistência de isolamento</span><b id="xo-is"></b></div><div id="xo-ia"></div><small id="xo-hn"></small><small>O Kia mede as células em passos de 20 mV: ver 0 ou 20 de uma leitura para a outra é normal. A média é mais fina e aparece quando a tensão variou o suficiente, por exemplo ao fim de cerca de meia hora a carregar com o dongle ligado. As cores do termómetro mostram os kW que o Kia aceita num posto rápido, pelo módulo mais frio, segundo medições de donos; em casa a velocidade não muda. A célula com mais desgaste é a que o próprio Kia indica, e a saúde da bateria é a dela; com 100 % ainda não há desgaste que ele consiga medir. A resistência de isolamento mostra se a alta tensão está bem isolada da carroçaria: quanto mais alta, melhor. Bom: acima de 900 kΩ. Atenção: de 206 a 900. Mau: abaixo de 206. O e-Niro de 2019 só mede até 1000. A energia na bateria é calculada: capacidade útil × saúde × percentagem do painel. O e-Niro de 2019 não dá esse valor diretamente. A carga real inclui a reserva que o painel não mostra. A energia total é desde novo e conta também a recuperada a travar.</small></details>
 <p id="xobn"></p><p><label>Avisar aos <input type="number" id="xobz" min="20" max="100" step="5" inputmode="numeric"> %</label> <label><input type="checkbox" id="xobw"> e quando deixar de compensar</label></p><small>O aviso toca com esta página aberta e o ecrã ligado. O ecrã fica ligado enquanto carrega.</small><br>
 <button type="button" class="go" id="xobu">Usar na rota</button><button type="button" id="xobi">⚡ Começar carregamento</button><button type="button" id="xobf" hidden>🏁 Terminar carregamento</button></div>
@@ -2971,7 +3089,7 @@ async function lerKia(comKm){
   if(comKm&&b.length>=36){const v=[];for(const p of ['0102','0103','0104']){const c=await opc(p,36);if(!c)break;v.push(...c.slice(4,36))}
     v.push(b[34],b[35]);if(v.length===98&&v.every(q=>q>=100&&q<=225))cel=v}
   const ok=a[23]>0&&a[25]>0,md=[16,17,18,19].map(i=>s8(a[i])); // com o carro a dormir estes valores vêm a zero
-  const x={t:Date.now(),cg,cel,soc:b[31]/2,soh:u16(b,25)/10,htr:s8(b[23]),lim:u16(b,16)>0&&u16(b,16)<3e4?u16(b,16)/100:null,det:b[27]>=1&&b[27]<=98&&b[25]+b[26]?b[27]:null,kw:-(s16(a,10)/10)*(u16(a,12)/10)/1000,v:u16(a,12)/10,amp:-s16(a,10)/10,socr:ok?a[4]/2:null,tx:ok?Math.max(...md):null,tn:ok?Math.min(...md):null,cd:ok?(a[23]-a[25])/50:null,clo:ok?{n:a[26],v:a[25]/50}:null,chi:ok?{n:a[24],v:a[23]/50}:null,v12:a[29]?a[29]/10:null,iso:ok&&a.length>58?u16(a,57):null,cec:u32(a,38)/10,ced:u32(a,42)/10,dc:!!(a[9]&64),km};
+  const x={t:Date.now(),cg,cel,soc:b[31]/2,soh:u16(b,25)/10,htr:s8(b[23]),lim:u16(b,16)>0&&u16(b,16)<3e4?u16(b,16)/100:null,det:b[27]>=1&&b[27]<=98&&b[25]+b[26]?b[27]:null,kw:-(s16(a,10)/10)*(u16(a,12)/10)/1000,v:u16(a,12)/10,amp:-s16(a,10)/10,socr:ok?a[4]/2:null,tx:ok?Math.max(...md):null,tn:ok?Math.min(...md):null,cd:ok?(a[23]-a[25])/50:null,clo:ok?{n:a[26],v:a[25]/50}:null,chi:ok?{n:a[24],v:a[23]/50}:null,v12:a[29]?a[29]/10:null,iso:ok&&a.length>58?u16(a,57):null,cec:u32(a,38)/10,ced:u32(a,42)/10,ahc:ok?u32(a,30)/10:null,ahd:ok?u32(a,34)/10:null,dc:!!(a[9]&64),km};
   if(!(x.soc>=0&&x.soc<=100)||!(x.v>200&&x.v<450))throw new Erro('Os valores lidos não fazem sentido para o e-Niro. Copia os detalhes técnicos e envia-mos.');
   return x}
 // Ford Explorer EV (plataforma MEB da VW): endereços de 29 bits; perfil MEB do WiCAN e do evDash
@@ -3016,9 +3134,9 @@ function assiste(x){
 async function ecra(on){try{if(on&&!lock&&navigator.wakeLock&&!document.hidden){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null})}else if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}}
 // ---- saúde da bateria do Kia: uma leitura por dia, guardada com os outros dados do site
 const dia=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-function guardaSaude(x,capc){if(!Q||CK()!=='kia'||!(x.soh>40&&x.soh<=100))return;const L=Array.isArray(Q.S.soh)?Q.S.soh:(Q.S.soh=[]),d=dia();let e=L.find(q=>q.d===d);
+function guardaSaude(x){if(!Q||CK()!=='kia'||!(x.soh>40&&x.soh<=100))return;const L=Array.isArray(Q.S.soh)?Q.S.soh:(Q.S.soh=[]),d=dia();let e=L.find(q=>q.d===d);
   const g=x.cg,novo=g&&!(e&&e.cg&&['na','nd','ka','kd'].every(k=>e.cg[k]===g[k]));
-  if(e&&e.soh===x.soh&&!capc&&!novo)return;if(!e){e={d};L.push(e);L.sort((a,b)=>a.d<b.d?-1:1)}e.soh=x.soh;if(x.km)e.km=x.km;if(capc)e.cap=capc;if(g)e.cg=g;Q.sv();graf()}
+  if(e&&e.soh===x.soh&&!novo)return;if(!e){e={d};L.push(e);L.sort((a,b)=>a.d<b.d?-1:1)}e.soh=x.soh;if(x.km)e.km=x.km;if(g)e.cg=g;Q.sv();graf()}
 // cargas rápidas e lentas desde novo: a última leitura guardada, também sem o dongle ligado
 function cargas(){const el=$('xobct'),su=$('xobcs');su.textContent='';
   const e=CK()==='kia'&&(Q&&Array.isArray(Q.S.soh)?Q.S.soh:[]).filter(q=>q&&q.cg).pop();$('xobcd').hidden=!e;if(!e)return; // o e-Niro de 2019 do João não os dá
@@ -3057,14 +3175,32 @@ function celulas(){const el=$('xobce'),k=CK(),L=(Q&&Array.isArray(Q.S.cel)?Q.S.c
     s+=`<p><b>Cada célula na última leitura (V)</b></p><svg class="xobg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tensão de cada uma das 98 células">`+G.map(q=>`<line x1="50" x2="${W-14}" y1="${Y(q)}" y2="${Y(q)}"/><text x="44" y="${Y(q)+4}" text-anchor="end">${pt(q/50,2)}</text>`).join('')+v.map((q,i)=>`<circle cx="${X_(i).toFixed(1)}" cy="${Y(q).toFixed(1)}" r="2.6" style="stroke-width:.5"><title>Célula ${i+1}: ${pt(q/50,2)} V</title></circle>`).join('')+`<text x="50" y="${H-6}">célula 1</text><text x="${W-14}" y="${H-6}" text-anchor="end">98</text></svg><p>${a===b?'Todas iguais, a '+pt(a/50,2)+' V.':'Mais baixa: '+pt(a/50,2)+' V ('+qs(a)+'). Mais alta: '+pt(b/50,2)+' V ('+qs(b)+').'} <small>${dt(C.t)} ${hr(C.t)}</small></p>`}
   s+='<p><span class="xosl xosb">bom</span> abaixo de 50 mV <span class="xosl xosa">atenção</span> de 50 a 99 <span class="xosl xosm">mau</span> 100 ou mais</p>';
   el.innerHTML=s+'<small>'+(k==='kia'?'O Kia mede em passos de 20 mV: «menos de 20» quer dizer que não chega a um passo, e saltos de 20 são normais. ':'')+'Lê com o carro parado e a bateria acima de 20 %: em esforço ou com pouca carga a diferença cresce, e por isso aí não passa de «atenção».</small>'}
+// ---- capacidade medida: Ah que entraram menos os que saíram entre duas leituras, por cada 100 % de carga real
+// AHN = valor normal: mediana das capturas OBDb do e-Niro 2019-2022 e do Kona 64 kWh (187 a 196 Ah com 30 % ou mais entre leituras).
+// Em Ah dá o mesmo a carregar e a conduzir; em kWh não (perdas dentro da bateria).
+const AHN=190,DSM=30;
+const leAh=()=>(Q&&Array.isArray(Q.S.cah)?Q.S.cah:[]).filter(e=>e&&['t','s','p','c','d'].every(k=>isFinite(e[k])));
+function medida(){const L=leAh(),P=[];if(L.length<2)return null;const f=L[L.length-1].t-90*864e5;
+  for(let j=1;j<L.length;j++)if(L[j].t>=f)for(let i=0;i<j;i++){const a=L[i],b=L[j],c=b.c-a.c,d=b.d-a.d,ds=b.s-a.s;if(Math.abs(ds)<DSM||c<0||d<0||c+d>400)continue;const ah=(c-d)/ds*100;if(ah>90&&ah<230)P.push({ah,ds:Math.abs(ds),t:b.t})}
+  if(!P.length)return null;P.sort((a,b)=>b.ds-a.ds||b.t-a.t);const T=P.slice(0,5).map(q=>q.ah).sort((a,b)=>a-b),m=T.length>>1,ah=T.length%2?T[m]:(T[m-1]+T[m])/2;
+  return{ah,pc:ah/AHN*100,kwh:64*ah/AHN,ds:P[0].ds,n:P.length}}
+function guardaAh(x){if(!Q||CK()!=='kia'||x.socr==null||!(x.ahc>0&&x.ahd>0))return;const L=Q.S.cah=leAh(),u=L[L.length-1];
+  if(u&&x.t-u.t<6*36e5&&Math.abs(x.socr-u.s)<5)return;
+  L.push({t:x.t,s:x.socr,p:x.soc,c:x.ahc,d:x.ahd});if(L.length>120)L.splice(0,L.length-120);
+  const m=medida(),e=m&&(Q.S.soh||[]).find(q=>q&&q.d===dia());if(e)e.cm=Math.round(m.kwh*10)/10;Q.sv();graf()}
+function textoCap(){const m=medida(),L=leAh(),u=L[L.length-1];let s='<h4>Capacidade medida</h4>';
+  if(m)s+=`<p><b>Cerca de ${pt(m.kwh,0)} kWh</b>, ${pt(m.pc,0)} % do normal para uma bateria de 64 kWh. Margem de ±3 %.</p><p>Medida em leituras com ${pt(m.ds,0)} % de carga de diferença.</p>`;
+  else if(!u)s+='<p>Ainda não há leituras. Liga o dongle uma vez com a bateria alta e outra com ela baixa.</p>';
+  else{const b=u.p-33,c=u.p+33;s+=`<p>Falta uma leitura. A última foi com ${pt(u.p,0)} %. Volta a ligar o dongle, nos próximos dias, com ${[b>=5?'menos de '+pt(b,0)+' %':'',c<=100?'mais de '+pt(c,0)+' %':''].filter(Boolean).join(' ou ')}.</p>`}
+  return s+'<small>Conta a carga que entrou e saiu da bateria entre duas leituras. Usa a percentagem do próprio carro, por isso serve para acompanhar mudanças ao longo do tempo e não substitui um teste de oficina.</small>'}
 function graf(){const L=(Q&&Array.isArray(Q.S.soh)?Q.S.soh:[]).filter(e=>e&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&e.soh>0),el=$('xobg');
-  if(!L.length){el.innerHTML='<p>Ainda não há leituras. Cada vez que ligares o dongle ao Kia fica guardada uma por dia.</p>';return}
-  const M=new Map();L.forEach(e=>{const k=e.d.slice(0,7),m=M.get(k)||{k,n:0,s:0};m.n++;m.s+=+e.soh;if(e.km)m.km=+e.km;if(e.cap)m.cap=+e.cap;M.set(k,m)});
+  if(!L.length){el.innerHTML=textoCap()+'<p>Ainda não há leituras. Cada vez que ligares o dongle ao Kia fica guardada uma por dia.</p>';return}
+  const M=new Map();L.forEach(e=>{const k=e.d.slice(0,7),m=M.get(k)||{k,n:0,s:0};m.n++;m.s+=+e.soh;if(e.km)m.km=+e.km;if(e.cm>0)m.cap=+e.cm;M.set(k,m)});
   const R=[...M.values()].map(m=>({...m,v:m.s/m.n,x:+m.k.slice(0,4)*12+ +m.k.slice(5)-1})),mn=k=>k.slice(5)+'/'+k.slice(0,4);
   let s='';if(R.length>1){const W=400,Hh=170,x0=R[0].x,x1=R[R.length-1].x,lo=Math.min(95,Math.floor((Math.min(...R.map(m=>m.v))-1)/5)*5),X_=m=>44+(m.x-x0)/(x1-x0)*(W-64),Y=v=>14+(100-v)/(100-lo)*(Hh-44);
     s=`<svg class="xobg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Saúde da bateria do Kia por mês">`+[100,(100+lo)/2,lo].map(v=>`<line x1="44" x2="${W-14}" y1="${Y(v)}" y2="${Y(v)}"/><text x="38" y="${Y(v)+4}" text-anchor="end">${pt(v,v%1?1:0)} %</text>`).join('')+`<path d="M${R.map(m=>X_(m).toFixed(1)+' '+Y(m.v).toFixed(1)).join('L')}"/>`+R.map(m=>`<circle cx="${X_(m).toFixed(1)}" cy="${Y(m.v).toFixed(1)}" r="4.5"><title>${mn(m.k)}: ${pt(m.v,1)} %</title></circle>`).join('')+`<text x="44" y="${Hh-6}">${mn(R[0].k)}</text><text x="${W-14}" y="${Hh-6}" text-anchor="end">${mn(R[R.length-1].k)}</text></svg>`}
   else s='<p>O gráfico aparece quando houver leituras em dois meses.</p>';
-  el.innerHTML=s+'<table><tr><th>Mês</th><th>Saúde</th><th>km</th><th>Capacidade estimada</th></tr>'+R.slice().reverse().map(m=>`<tr><td>${mn(m.k)}</td><td>${pt(m.v,1)} %</td><td>${m.km?m.km.toLocaleString('pt-PT'):'—'}</td><td>${m.cap?pt(m.cap,1)+' kWh':'—'}</td></tr>`).join('')+'</table><small>A saúde é o valor que o próprio carro calcula. A capacidade é estimada quando registas um carregamento de 30 % ou mais.</small>'}
+  el.innerHTML=s+'<table><tr><th>Mês</th><th>Saúde</th><th>km</th><th>Capacidade medida</th></tr>'+R.slice().reverse().map(m=>`<tr><td>${mn(m.k)}</td><td>${pt(m.v,1)} %</td><td>${m.km?m.km.toLocaleString('pt-PT'):'—'}</td><td>${m.cap?pt(m.cap,1)+' kWh':'—'}</td></tr>`).join('')+'</table><small>A saúde é o valor que o próprio carro calcula.</small>'+textoCap()}
 // ---- termómetro: potência que o Kia de 64 kWh aceita em carga rápida, pelo módulo mais frio
 // [até °C, kW, cor]: InsideEVs Forum (18/25/40/56/>70 kW) e evDash CarKiaEniro.cpp (40/60/90/120/200 A; 180 A a partir de 35 °C)
 const TK=[[0,18,'#c62828','muito lenta'],[4,25,'#c62828','muito lenta'],[14,40,'#d9730d','lenta'],[24,55,'#c79a00','quase no máximo'],[34,75,'#1a7f37','no máximo'],[99,70,'#1a7f37','quase no máximo']];
@@ -3095,10 +3231,10 @@ function aquece(x){const h=CK()!=='kia',t=x.htr;$('xo-hl').hidden=$('xo-ht').hid
   $('xo-ht').textContent=v;$('xo-hn').textContent='Aquecimento: '+o}
 // ---- ecrã
 function vista(){cargas();const s=D.s,f=D.f;$('xobk').value=CK();$('xobk').disabled=!!link||!!busy||!!s||!!f;$('xobz').value=D.alvo;$('xobw').checked=!!D.comp;$('xobc').hidden=!!link||!!busy;$('xobr').hidden=!link||!last;$('xobi').hidden=!!s||!!f;$('xobf').hidden=!s;$('xobe').hidden=!f;
-  if(last){$('xo-soc').textContent=pt(last.soc,1)+' %';{const c=CK()==='ford'?last.cap||vk().kwh:vk().kwh*(last.soh>50?last.soh:100)/100;$('xo-kr').textContent='cerca de '+pt(c*last.soc/100,0)+' kWh'}$('xo-kl').textContent=last.kw>=.1?'Velocidade de carga':last.kw<=-.1?'A gastar':'Potência';$('xo-kw').textContent=Math.abs(last.kw)<.1?'0 kW':pt(Math.abs(last.kw),1)+' kW';{const T=(i,v,d,u)=>$(i).textContent=v==null||!isFinite(v)?'—':pt(v,d)+u;$('xo-tt').innerHTML=termo(last);$('xo-t').textContent=last.tn==null?'—':'mín. '+pt(last.tn,0)+' · máx. '+pt(last.tx,0)+' °C';T('xo-sr',last.socr,1,' %');T('xo-v',last.v,1,' V');T('xo-a',last.amp==null?null:Math.abs(last.amp),1,' A'+(last.amp>.05?' a carregar':last.amp<-.05?' a gastar':''));$('xo-cd').innerHTML=last.cd==null?'—':selo(last.cd*1000,last.soc,last.kw);{const c=q=>!q||!q.v?'—':'nº '+q.n+' · '+pt(q.v,CK()==='ford'?3:2)+' V',ig=last.cd===0,md=media();$('xo-ml').hidden=$('xo-cm').hidden=CK()==='ford';$('xo-cm').textContent=md==null?'ainda a medir':pt(md,1)+' mV';$('xo-cl').textContent=ig?'sem diferença visível':c(last.clo);$('xo-ch').textContent=ig?'sem diferença visível':c(last.chi)};T('xo-ec',last.cec==null?last.ecT:last.cec,0,' kWh');T('xo-ed',last.ced,0,' kWh');T('xo-12',last.v12,1,' V');isola(last);aquece(last);$('xo-dl').hidden=$('xo-dt').hidden=CK()!=='kia';$('xo-dt').textContent=last.det?'nº '+last.det+' · saúde '+pt(last.soh,1)+' %':'o carro não indica'}$('xo-sl').textContent=CK()==='ford'?'Capacidade útil':'Saúde da bateria';$('xo-soh').textContent=CK()==='ford'?(last.cap?pt(last.cap,1)+' kWh':'—'):pt(last.soh,1)+' %';$('xo-km').textContent=last.km?last.km.toLocaleString('pt-PT')+' km':'—'}
+  if(last){$('xo-soc').textContent=pt(last.soc,1)+' %';{const c=CK()==='ford'?last.cap||vk().kwh:vk().kwh*(last.soh>50?last.soh:100)/100;$('xo-kr').textContent='cerca de '+pt(c*last.soc/100,0)+' kWh'}{const k=CK()==='kia',m=k?medida():null;$('xo-cpl').hidden=$('xo-cp').hidden=!k;$('xo-cp').textContent=m?pt(m.kwh,0)+' kWh · '+pt(m.pc,0)+' %':'falta uma leitura'}$('xo-kl').textContent=last.kw>=.1?'Velocidade de carga':last.kw<=-.1?'A gastar':'Potência';$('xo-kw').textContent=Math.abs(last.kw)<.1?'0 kW':pt(Math.abs(last.kw),1)+' kW';{const T=(i,v,d,u)=>$(i).textContent=v==null||!isFinite(v)?'—':pt(v,d)+u;$('xo-tt').innerHTML=termo(last);$('xo-t').textContent=last.tn==null?'—':'mín. '+pt(last.tn,0)+' · máx. '+pt(last.tx,0)+' °C';T('xo-sr',last.socr,1,' %');T('xo-v',last.v,1,' V');T('xo-a',last.amp==null?null:Math.abs(last.amp),1,' A'+(last.amp>.05?' a carregar':last.amp<-.05?' a gastar':''));$('xo-cd').innerHTML=last.cd==null?'—':selo(last.cd*1000,last.soc,last.kw);{const c=q=>!q||!q.v?'—':'nº '+q.n+' · '+pt(q.v,CK()==='ford'?3:2)+' V',ig=last.cd===0,md=media();$('xo-ml').hidden=$('xo-cm').hidden=CK()==='ford';$('xo-cm').textContent=md==null?'ainda a medir':pt(md,1)+' mV';$('xo-cl').textContent=ig?'sem diferença visível':c(last.clo);$('xo-ch').textContent=ig?'sem diferença visível':c(last.chi)};T('xo-ec',last.cec==null?last.ecT:last.cec,0,' kWh');T('xo-ed',last.ced,0,' kWh');T('xo-12',last.v12,1,' V');isola(last);aquece(last);$('xo-dl').hidden=$('xo-dt').hidden=CK()!=='kia';$('xo-dt').textContent=last.det?'nº '+last.det+' · saúde '+pt(last.soh,1)+' %':'o carro não indica'}$('xo-sl').textContent=CK()==='ford'?'Capacidade útil':'Saúde da bateria';$('xo-soh').textContent=CK()==='ford'?(last.cap?pt(last.cap,1)+' kWh':'—'):pt(last.soh,1)+' %';$('xo-km').textContent=last.km?last.km.toLocaleString('pt-PT')+' km':'—'}
   if(f)$('xobet').textContent=`Entraram ${pt(f.bat,1)} kWh na bateria (${pt(f.a,0)} % a ${pt(f.b,0)} %). Com as perdas, o carregador deve marcar cerca de ${pt(f.kwh,1)} kWh.`+(f.av?' '+f.av:'')}
 async function ciclo(g){if(g!==gen||!link||!$('xobd').open)return;
-  if(!busy){try{busy=true;last=await ler(false);if(g===gen){somaCel(last);if(D.s){D.s.mx=Math.max(D.s.mx||0,last.kw);if(last.dc)D.s.dc=true;save()}assiste(last);ecra(last.kw>.5);guardaSaude(last);say('Ligado ao carro. Os valores atualizam sozinhos.')}}catch(e){if(g===gen&&link)say(e.message)}finally{busy=false;vista()}}
+  if(!busy){try{busy=true;last=await ler(false);if(g===gen){somaCel(last);if(D.s){D.s.mx=Math.max(D.s.mx||0,last.kw);if(last.dc)D.s.dc=true;save()}assiste(last);ecra(last.kw>.5);guardaSaude(last);guardaAh(last);say('Ligado ao carro. Os valores atualizam sozinhos.')}}catch(e){if(g===gen&&link)say(e.message)}finally{busy=false;vista()}}
   if(g===gen)tm=setTimeout(()=>ciclo(g),5000)}
 async function ligar(ble){
   if(busy)return;const g=++gen;last=null;CM=null;clearTimeout(tm);$('xoba').hidden=true;try{som=som||new AudioContext();som.resume()}catch(e){}
@@ -3112,7 +3248,7 @@ async function ligar(ble){
       try{L=await abrirSerie(p)}catch(e){D.falhou=1;save();throw e}}
     link=L;log('ligado, Bluetooth '+L.tipo);say('Dongle ligado. A falar com o carro…');
     try{await iniciar()}catch(e){if(!ble)D.falhou=1;save();throw new Erro('Liguei-me ao aparelho, mas não responde como um dongle OBD. Confirma que escolheste o dongle certo'+(ble?'.':' ou tenta o Bluetooth LE.'))}
-    last=await ler(true);delete D.falhou;save();mxp=last.dc?last.kw:0;mal=0;avisado={};assiste(last);ecra(last.kw>.5);guardaSaude(last);guardaCel(last);somaCel(last);say('Ligado ao carro. Os valores atualizam sozinhos.');busy=false;tm=setTimeout(()=>ciclo(g),5000)
+    last=await ler(true);delete D.falhou;save();mxp=last.dc?last.kw:0;mal=0;avisado={};assiste(last);ecra(last.kw>.5);guardaSaude(last);guardaAh(last);guardaCel(last);somaCel(last);say('Ligado ao carro. Os valores atualizam sozinhos.');busy=false;tm=setTimeout(()=>ciclo(g),5000)
   }catch(e){log('! '+e.name+': '+e.message);const l=link;link=null;if(l)await l.close();
     say(e instanceof Erro?e.message:e.name==='NotFoundError'?'Não escolheste nenhum dongle. Se ele não aparece na lista, confirma que está emparelhado (Bluetooth normal) ou tenta o outro botão.':'Não consegui ligar ao dongle. Desliga-o da ficha OBD, volta a ligá-lo, fecha outras apps que o usem e tenta outra vez. Se continuar, tenta o outro botão.')
   }finally{busy=false;vista()}}
@@ -3128,7 +3264,6 @@ $('xobf').addEventListener('click',()=>{const s=D.s;if(!last||!s)return;const h=
   if(s.km&&last.km&&last.km-s.km>1)av='Atenção: o carro andou desde o início, por isso confirma os kWh.';
   if(bat<=0||Math.abs(bat-est)>Math.max(3,est*.25)){if(est>0){bat=est;av='Calculei pela percentagem da bateria, porque o contador do carro não bateu certo. Confirma os kWh.'}else{say('Não consegui calcular os kWh. Regista este carregamento à mão.');return}}
   let l=CK()==='ford'?[15,10,9,6,8]:[15,12,12,6,8];try{const q=JSON.parse(localStorage.getItem('ev-x1')).loss[CK()];if(Array.isArray(q)&&q.length===5)l=q}catch(e){}
-  if(last.cec!=null&&!av&&last.soc-s.soc>=30)guardaSaude(last,Math.round(bat/(last.soc-s.soc)*1000)/10);
   const pw=Math.max(s.mx||0,h>.1?bat/h:0),dc=s.dc||last.dc||pw>12,p=dc?(pw<=50?l[3]:l[4]):(pw<=3.7?l[0]:l[1]);
   D.f={car:CK(),t:s.t,a:s.soc,b:last.soc,bat,kwh:Math.round(bat*(1+p/100)*10)/10,km:last.km,av};delete D.s;save();vista();say('')});
 $('xobx').addEventListener('click',()=>{delete D.f;save();vista()});
