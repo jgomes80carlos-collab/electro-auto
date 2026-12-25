@@ -1138,10 +1138,10 @@ X_LOG = """<!--xlg--><details class="rt" id="xsyp"><summary>☁️ Guardar no si
 <div id="xlgl"></div>
 <div data-s="reg"><details class="xaj"><summary>Como funciona</summary><p>Regista cada carregamento num posto (botão ⚡ Carreguei aqui, no posto: só pede os kWh) ou em casa (aqui; marca ☀️ Solar para a energia dos painéis, a custo 0), sempre com o carro. Se escreveres os km de cada carro em cada mês (🚗 Carro › 📏 Km), o site calcula o consumo, a autonomia e o custo por km reais. Fica guardado neste browser e, se ligares a sincronização em Mais › Definições, também no site; podes ainda exportar para CSV. O resumo de cada mês mostra a poupança fora de casa: quanto pagarias pela mesma energia em casa (Mais › Preços) menos o que pagaste fora. Pode ser positiva ou negativa.</p></details>
 </div>
-<div data-s="imp"><div id="xrecb"><h4>Recibos dos postos</h4><p>Lê os recibos em PDF da Electroverse, Atlante, EDP e Continente. Nada se repete.</p>
+<div data-s="imp"><div id="xrecb"><h4>Recibos dos postos</h4><p>Lê os recibos em PDF da Electroverse, Atlante, EDP, Continente e Moeve. Nada se repete.</p>
 <p><label class="go xlgil">Escolher recibos PDF <input type="file" id="xrecf" accept="application/pdf,.pdf" multiple hidden></label> <small id="xrecm" role="status"></small></p>
 <div id="xrecv"></div></div>
-<details class="xsec" data-sk="imp0"><summary><span>Onde estão os recibos?</span><em></em></summary><div class="xsb"><p><b>Electroverse:</b> não chegam por email. Na app, abre o carregamento, partilha o recibo e escolhe <b>Xixaro</b> (precisas de ter este site instalado no telemóvel). Também podes guardar o PDF e escolhê-lo aqui.</p><p><b>Atlante, EDP e Continente:</b> chegam por email. Abre o anexo e partilha-o da mesma forma.</p><p><small>Os PDF são lidos só no teu aparelho. Os carregamentos que já escreveste à mão juntam-se aos do recibo.</small></p></div></details>
+<details class="xsec" data-sk="imp0"><summary><span>Onde estão os recibos?</span><em></em></summary><div class="xsb"><p><b>Electroverse:</b> não chegam por email. Na app, abre o carregamento, partilha o recibo e escolhe <b>Xixaro</b> (precisas de ter este site instalado no telemóvel). Também podes guardar o PDF e escolhê-lo aqui.</p><p><b>Atlante, EDP, Continente e Moeve:</b> chegam por email. Abre o anexo e partilha-o da mesma forma.</p><p><small>Os PDF são lidos só no teu aparelho. Os carregamentos que já escreveste à mão juntam-se aos do recibo.</small></p></div></details>
 <div id="xsch"><h4>Carregador de casa</h4><p>Importa o histórico do Schneider uma vez por mês. Nada se repete.</p>
 <p><label class="go xlgil">Escolher o ficheiro CSV <input type="file" id="xschf" accept=".csv,.txt,text/csv" hidden></label> <small id="xschm"></small></p>
 <div id="xschv"></div></div>
@@ -2038,7 +2038,7 @@ document.addEventListener('click',e=>{if(e.target.id==='xschhp'){S.hpc.kia=+e.ta
   S.schm={h:SCH.H.join('|'),d:SCH.ci,k:SCH.ki,c:SCH.ui,u:SCH.un};S.schcar=ck;S.log.sort((a,b)=>a.d<b.d?-1:1);sv();logFill();SCH=null;schFill();
   $('xschm').textContent=`${rows.length-jm} carregamentos em casa importados para o ${CN[ck]}${jm?` e ${jm} ${jm===1?'junto':'juntos'} aos que já tinhas`:''}. Estão em 📒 Carregamentos.`;toast(`${rows.length} carregamentos importados.`)});
 
-// ---- recibos dos postos (PDF da Electroverse, Atlante, EDP e Continente): lidos no aparelho, nada é enviado
+// ---- recibos dos postos (PDF da Electroverse, Atlante, EDP, Continente e Moeve): lidos no aparelho, nada é enviado
 // REC: {id, d, fim, h (tem hora), kwh, c, op, cod, mor, cp, loc, nota, on, car}; no registo ficam rid (id do recibo) e src 'rec'
 const RMES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],RMEN=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 const recDia=(d,m,y,t)=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}T${t||'12:00'}`;
@@ -2065,6 +2065,10 @@ function recLer(L){const t=L.join('\n');let m;
   if(/continente/i.test(t)&&/Carregamento/.test(t)&&(m=t.match(/F[RT]\s*(\d+\/\d+)/))){
     const id='CNT-'+m[1],dt=t.match(/Emiss[ãa]o:\s*(\d{4})\/(\d\d)\/(\d\d)/),R=[...t.matchAll(/Carregamento.*?([\d.,]+)\s*€\s+([\d.,]+)\s+([\d.,]+)\s*€\s+[\d.,]+\s*%\s+([\d.,]+)\s*€/g)];if(!dt||!R.length)return [];
     return [{id,d:recDia(dt[3],dt[2],dt[1]),h:0,kwh:R.reduce((a,x)=>a+recN(x[2]),0),c:R.reduce((a,x)=>a+recN(x[4]),0),op:'Continente'}]}
+  if(/moeve/i.test(t)&&(m=t.match(/\bF[SRT] (\S+\/\d+)\s+(\d\d)\/(\d\d)\/(\d{4})/))){
+    // só traz a data; o posto vem pelo código MOBI.E
+    const k=t.match(/Energ[íi]a[^\n]*?([\d.,]+)\s*kWh/i),c=t.match(/Total a pagar\s*([\d.,]+)\s*€/i),cd=t.match(/\b[A-Z]{3}-\d{5}\b/);if(!k||!c)return [];
+    return [{id:'MOE-'+m[1],d:recDia(m[2],m[3],m[4]),h:0,kwh:recN(k[1]),c:recN(c[1]),op:'',cod:cd?cd[0]:''}]}
   if(/EDP Comercial/.test(t)){
     // fatura mensal: uma linha por carregamento, sem IVA; o desconto só sobre a energia reparte-se pelo valor dela
     const R=[...t.matchAll(/(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d):\d\d (\d\d):(\d\d):(\d\d) ([A-Z]{3}-\d{5}) ([\d.,]+) ([\d.,]+) [\d.,]+ [\d.,]+ ([\d.,]+)/g)];
