@@ -2097,7 +2097,9 @@ function recJunta(L){L.forEach(x=>{if(!(x.kwh>0)||!(x.c>=0)||!isFinite(Date.pars
   // o mesmo carregamento em dois PDF (Atlante): o valor pago vem da fatura, a morada da especificação
   const [a,b]=(x.p||0)>=(o.p||0)?[x,o]:[o,x];for(const k in b)if(k!=='nota'&&(a[k]==null||a[k]===''))a[k]=b[k];if(a!==o)Object.assign(o,a)});REC.sort((a,b)=>a.d<b.d?-1:1)}
 // estado de cada recibo face ao registo: dup já importado, mao escrito à mão (junta-se), dv parecido mas com kWh diferentes
-function recVer(){const pr=[];REC.forEach(x=>{x.dup=x.mao=x.dv=null;x.po=recPosto(x);x.dup=S.log.find(s=>s.rid===x.id)||null});
+// EVA-: carregamento lido da lista da app Electroverse (sem número); o recibo EV- do mesmo dia com os mesmos kWh é o mesmo
+const recApp=(a,b)=>/^EVA-/.test(a||'')&&/^EV-/.test(b||'')||/^EV-/.test(a||'')&&/^EVA-/.test(b||'');
+function recVer(){const pr=[];REC.forEach(x=>{x.dup=x.mao=x.dv=null;x.po=recPosto(x);x.dup=S.log.find(s=>s.rid===x.id||recApp(s.rid,x.id)&&s.d.slice(0,10)===x.d.slice(0,10)&&Math.abs(s.kwh-x.kwh)<.03)||null});
   S.log.forEach(s=>{if(s.casa||s.rid)return;const t=Date.parse(s.d);REC.forEach(x=>{if(x.dup)return;const a=Date.parse(x.d),b=x.fim?Date.parse(x.fim):a,md=s.d.slice(0,10)===x.d.slice(0,10),h=(t<a?a-t:t>b?t-b:0)/36e5,dk=Math.abs(s.kwh-x.kwh);if(h>12&&!md)return;
     if(dk<=Math.max(.6,x.kwh*.12))pr.push([(x.h?h:0)+dk*2,s,x]);else if(x.h?h<=1:md)x.dv=s})});
   const us=new Set();pr.sort((a,b)=>a[0]-b[0]).forEach(([,s,x])=>{if(x.mao||us.has(s))return;x.mao=s;us.add(s)});REC.forEach(x=>{if(x.mao||us.has(x.dv))x.dv=null})}
