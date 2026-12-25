@@ -477,10 +477,12 @@
 2026-12-25;preco;Rua Cesina Adães Bermudes;Rua Cesina Adães Bermudes S/N;1600-604;EMEL;Lisboa;0,00;0,12;0,12
 2026-12-25;preco;Largo do Ministro;Largo do Ministro;1750-200;EMEL;Lisboa;0,00;0,12;0,12
 2026-12-25;preco;LSB-00288;Azinhaga da Cidade;1750-111;EMEL;Lisboa;0,00;0,12;0,12
-2026-12-25;preco;Parque - Azinhaga das Carmelitas;Azinhaga das Carmelitas, 27;1600-419;EMEL;Lisboa;0,00;0,12;0,12
-2026-12-25;preco;Enable Mobility UltraFast Charging Station;VIA DR. FRANCISCO SÁ CARNEIRO, ZONA INDUSTRIA;4470-518;Enable Mobility Solutions;Maia;0,37;0,33;0,33
-2026-12-25;preco;Praça Nuno Rodrigues dos Santos;PRACA NUNO RODRIGUES DOS SANTOS S/N;1600-171;EMEL;Lisboa;0,00;0,12;0,12
-2026-12-25;preco;LSB-00425;Largo da República da Turquia;1750-250;EMEL;Lisboa;0,00;0,12;0,12
-2026-12-25;preco;LSB-00405;Calçada do Marquês de Tancos 18;1100-006;EMEL;Lisboa;0,00;0,12;0,12
-2026-12-25;preco;Parque Estacionamento Graça - EMEL;Rua da Verónica;1750-165;EMEL;Lisboa;0,00;0,12;0,12
-2026-12-25;preco;Parque de Estacionamento Manuel Gouveia - EMEL;Rua Manuel Gouveia;1750-150;EMEL;Lisboa;0,00;0,12;0,12
+2026-12-25;preco;Bricomarché Seia;Avenida Terras de Sena nº 83;6270-485;Helexia;Seia;0,25;0,09;0,09
+2026-12-25;preco;LSB-90141;PRAÇA DE LONDRES;1000-192;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-25;preco;Parque - Azinhaga das Carmelitas;Azinhaga das Carmelitas, 27;1600-419;EMEL;Lisboa;0,12;0,00;0,00
+2026-12-25;novo;Enable Mobility UltraFast Charging Station;VIA DR. FRANCISCO SÁ CARNEIRO, ZONA INDUSTRIA;4470-518;Enable Mobility Solutions;Maia;;0,33;0,38
+2026-12-25;preco;Praça Nuno Rodrigues dos Santos;PRACA NUNO RODRIGUES DOS SANTOS S/N;1600-171;EMEL;Lisboa;0,12;0,00;0,00
+2026-12-25;preco;LSB-00425;Largo da República da Turquia;1750-250;EMEL;Lisboa;0,12;0,00;0,00
+2026-12-25;preco;LSB-00405;Calçada do Marquês de Tancos 18;1100-006;EMEL;Lisboa;0,12;0,00;0,00
+2026-12-25;preco;Parque Estacionamento Graça - EMEL;Rua da Verónica;1750-165;EMEL;Lisboa;0,12;0,00;0,00
+2026-12-25;preco;Parque de Estacionamento Manuel Gouveia - EMEL;Rua Manuel Gouveia;1750-150;EMEL;Lisboa;0,12;0,00;0,00
