@@ -8,7 +8,7 @@ Electroverse tem ficam como estao.
 Resumo das 08:00 no telemovel com os postos novos: python postos_mobie.py --avisar (workflow novos.yml).
 mobie_vistos.json guarda os postos ja conhecidos.
 """
-import argparse, datetime, json, math, os, re, statistics, sys, time, urllib.request
+import argparse, datetime, io, json, math, os, re, statistics, sys, time, urllib.request
 from collections import Counter, defaultdict
 from zoneinfo import ZoneInfo
 
@@ -306,9 +306,7 @@ def main():
     ap.add_argument("--teste", action="store_true", help="so confirma que a ntfy aceita mensagens com hora marcada")
     a = ap.parse_args()
     if a.estado:
-        q = urllib.request.Request(ESTADO, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(q, timeout=120) as r:
-            J = ler_estado(r, os.path.join(os.path.dirname(a.site), "outros.json"))
+        J = ler_estado(io.BytesIO(oc.baixar(ESTADO, 4)), os.path.join(os.path.dirname(a.site), "outros.json"))   # a ligacao cai as vezes a meio: baixar() repete
         json.dump(J, open(a.estado, "w", encoding="utf-8"), separators=(",", ":"))
         print(f"Estado das {J['asof']}: {len(J['postos'])} postos.", dict(Counter(letra(p["evses"]) for p in J["postos"].values())))
         return 0
