@@ -1,0 +1,66 @@
+name: Resumo dos postos novos
+
+# Todos os dias as 08:00 de Portugal chega a app ntfy o resumo dos postos novos das ultimas 24 horas.
+# A MOBI.E publica a lista por volta das 06:12 UTC. Corre-se logo a seguir e a mensagem fica marcada na ntfy para as 08:00,
+# para os atrasos do GitHub e a mudanca da hora nao contarem. As outras duas corridas so fazem alguma coisa se a primeira falhou.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+    - cron: "43 6 * * *"
+    - cron: "23 7 * * *"
+  workflow_dispatch:
+    inputs:
+      teste:
+        description: "so testar a hora marcada da ntfy, num topico a parte (nao avisa ninguem nem grava nada)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: postos-novos
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # para guardar o mobie_vistos.json
+
+jobs:
+  novos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Testar a hora marcada
+        if: github.event_name == 'workflow_dispatch' && inputs.teste
+        run: python postos_mobie.py --teste
+      - name: Marcar o resumo para as 08:00
+        id: resumo
+        if: github.event_name == 'schedule' || !inputs.teste
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python postos_mobie.py --avisar ${{ github.event.schedule != '23 6 * * *' && github.event.schedule != '43 6 * * *' && '--ultima' || '' }}
+          git diff --quiet mobie_vistos.json || echo "feito=1" >> "$GITHUB_OUTPUT"
+      - name: Guardar os postos ja vistos
+        if: steps.resumo.outputs.feito == '1'
+        run: |
+          git config user.name "atualizacao-automatica"
+          git config user.email "actions@users.noreply.github.com"
+          git add mobie_vistos.json
+          git commit -m "Postos vistos $(date -u +%Y-%m-%d)"
+          for n in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+      # Poe os postos novos no mapa antes das 08:00. Nao grava o site: a corrida seguinte de "Atualizar carregadores" faz o mesmo e grava.
+      - name: Juntar os postos novos ao site
+        if: steps.resumo.outputs.feito == '1'
+        run: python outros_cartoes.py --site cf/site/index.html
+      - name: Publicar no Cloudflare Pages
+        if: steps.resumo.outputs.feito == '1'
+        working-directory: cf
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@3 pages deploy site --project-name electro-estado-carregadores --branch main --commit-dirty=true

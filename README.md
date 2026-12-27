@@ -24,6 +24,15 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 - Datas da última atualização: linha no mapa e quadro em Mais > Preços (função `datas()`), em hora de Portugal.
 - Para testar à mão: `NTFY_TOPIC=o-meu-topico python atualizar_pt_es.py --avisar --site cf/site/index.html` (só envia se houver mudanças com a data de hoje).
 
+- **Postos novos, todos os dias às 08:00 (hora de Portugal):** `postos_mobie.py --avisar` (workflow `novos.yml`) compara a lista da MOBI.E e a da Electroverse com os postos já conhecidos (`mobie_vistos.json`) e marca o resumo na ntfy para as 08:00. Corre mais cedo por causa dos atrasos do GitHub. Avisa também quando não há nenhum.
+
+## De onde vêm os postos (27/12)
+
+- A lista da **MOBI.E** (`data.mobie.pt`, publicada uma vez por dia, de manhã) é a referência. `postos_mobie.py` liga cada posto dela ao da Electroverse (nome, código, ou operador e distância); os que faltam entram na página a seguir ao `PTS`, entre `<!--xpp-->`, para a recolha de preços não os dar como novos ou saídos.
+- Um posto que está nas duas aparece uma vez, com o nome e a chave da Electroverse (favoritos, histórico e registos dependem deles). Os que só a Electroverse tem (Tesla, por exemplo) continuam no mapa.
+- Coordenadas: são iguais nas duas em quase todos. Só se corrigem as que a Electroverse põe a mais de 30 km do concelho; nas outras diferenças a MOBI.E também falha.
+- Os postos que só vêm da MOBI.E não têm estado ao vivo (índice 19 = `0,0`); só se marca «fora de serviço» se a MOBI.E o disser.
+
 ## Filtros, custo, favoritos e localização (21/12)
 
 - **Potência:** botões AC até 22 kW, DC rápido até 149 kW e DC ultra 150 kW+, vistos conector a conector (com preço máximo, só conta um conector desse tipo abaixo desse preço).

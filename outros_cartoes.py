@@ -15,7 +15,7 @@ Uso: python outros_cartoes.py --site cf/site/index.html
 """
 import argparse, csv, datetime, hashlib, io, json, math, os, re, sys, time, urllib.request
 from collections import Counter, defaultdict
-import tarifas_ceme
+import postos_mobie, tarifas_ceme
 
 MOBIE = "https://data.mobie.pt/data/"
 ENERGIA = ("https://dados.tiagofelicia.pt/data/", "https://raw.githubusercontent.com/tiagofelicia/dados-energia/main/data/")
@@ -132,28 +132,7 @@ def juntar_proprios(P, postos):
         if z: x.append(z)
 
 
-def novos_postos(P, S, raio=250):
-    """Postos do Continente e da Tesla que estao na MOBI.E e faltam no site, um por local, no formato da pagina."""
-    out = []
-    for nome, op in PROPRIOS.items():
-        ja, locais = [p for p in P if p[4] == nome], []
-        for s in S:
-            if s["partyId"] != op or s.get("lat") is None: continue
-            k = next((k for k in locais if metros(k[0]["lat"], k[0]["lng"], s["lat"], s["lng"]) < 60), None)
-            if k: k.append(s)
-            else: locais.append([s])
-        for k in locais:
-            if any(metros(p[12], p[13], s["lat"], s["lng"]) < raio for p in ja for s in k): continue
-            f = Counter((FICHA[x["connector"]], x["kw"]) for s in k for x in s.get("sockets") or [] if x.get("connector") in FICHA and x.get("kw"))
-            if not f: continue
-            s = k[0]
-            out.append([f"{nome} {s.get('municipality') or s['address']} ({s['code']})", s["address"], "", s.get("municipality") or "", nome, max(w for _, w in f), "",
-                        None, None, 0, 0, "s", s["lat"], s["lng"], None, None, "U",
-                        [[t, w, None, 0, 0, n] for (t, w), n in sorted(f.items(), key=lambda x: -x[0][1])], None])
-    return out
-
-
-REGRA = 2  # subir quando cruzar() mudar: a corrida seguinte volta a cruzar, mesmo que ja o tenha feito hoje
+REGRA = 3  # subir quando cruzar() ou postos_mobie.py mudarem: a corrida seguinte volta a cruzar, mesmo que ja o tenha feito hoje
 
 
 def cruzar(P, S, T):
@@ -486,16 +465,19 @@ Promise.all([fetch('outros.json',{cache:'no-cache'}),lerOmie()]).then(([x])=>x.o
 """
 
 
-def injetar(site, html, pasta, novos=()):
-    """Grava o outros.js e acrescenta-o a pagina (uma so vez), com os postos que a Electroverse nao tem logo a seguir aos dela."""
+def injetar(site, html, pasta, novos=(), corr=()):
+    """Grava o outros.js e acrescenta-o a pagina (uma so vez), com os postos que so a MOBI.E tem logo a seguir aos da
+    Electroverse e com as coordenadas corrigidas (corr)."""
     open(os.path.join(pasta, "outros.js"), "w", encoding="utf-8").write(JS)
     tag = f'<!--xoc--><script defer src="outros.js?v={hashlib.sha1(JS.encode()).hexdigest()[:8]}"></script><!--/xoc-->'
     s = re.sub(r"<!--xoc-->.*?<!--/xoc-->\n?", "", html, flags=re.S)
     s = re.sub(r"<!--xpp-->.*?<!--/xpp-->", "", s, flags=re.S)
     # a parte do PTS: a recolha de precos le so a lista dela e trataria estes postos como tendo saido
-    if novos:
+    if novos or corr:
         f = s.index("];</script>", s.index("const PTS=")) + len("];</script>")
-        s = s[:f] + "<!--xpp--><script>PTS.push(..." + json.dumps(novos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + ")</script><!--/xpp-->" + s[f:]
+        js = lambda v: json.dumps(v, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        mover = f"for(const [n,a,o,x,y] of {js(corr)}){{const r=PTS.find(r=>r[0]===n&&r[12]===a&&r[13]===o);if(r){{r[12]=x;r[13]=y;r[19]=a+','+o}}}}" if corr else ""
+        s = s[:f] + f"<!--xpp--><script>{mover}PTS.push(...{js(list(novos))})</script><!--/xpp-->" + s[f:]
     i = s.rfind("</body>"); i = len(s) if i < 0 else i
     s = s[:i] + tag + "\n" + s[i:]
     if s != html: open(site, "w", encoding="utf-8").write(s)
@@ -522,23 +504,32 @@ def main():
     cart = tarifas_ceme.cartoes(hoje); print(f"{len(cart)} tarifas da nossa tabela.")
     gravar = lambda j: open(fj, "w", encoding="utf-8").write(json.dumps(j, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
     try:
-        if velho and velho.get("dia") == hoje and velho.get("regra") == REGRA and velho.get("cartoes") == json.loads(json.dumps(cart)) and not a.recalcular:
+        J = json.loads(baixar(MOBIE + "stations.json")); S, lista = J["stations"], J.get("generatedAt")
+        # a MOBI.E publica a lista de manha: volta a cruzar quando sai uma nova, mesmo que ja o tenha feito hoje
+        if velho and velho.get("dia") == hoje and velho.get("regra") == REGRA and velho.get("lista") == lista \
+                and velho.get("cartoes") == json.loads(json.dumps(cart)) and not a.recalcular:
             print("Outros cartoes ja atualizados hoje.")
-            return injetar(a.site, html, pasta, velho.get("novos") or [])
-        T = json.loads(baixar(MOBIE + "tariffs.json")); S = json.loads(baixar(MOBIE + "stations.json"))["stations"]
-        novos = novos_postos(P, S); Q = P + novos
+            return injetar(a.site, html, pasta, velho.get("novos") or [], velho.get("corr") or [])
+        T = json.loads(baixar(MOBIE + "tariffs.json"))
+        faltam, mesmo, nomes_op, so_e = postos_mobie.ligar(P, S)
+        corr = postos_mobie.correcoes(P, S, mesmo); C = postos_mobie.corrigir(P, corr)
+        novos = postos_mobie.novos_postos(faltam, nomes_op, C)
+        if len(S) < .8 * len(P) or len(novos) > .25 * len(P):
+            raise RuntimeError(f"lista de postos estranha: {len(S)} postos, {len(novos)} que o site nao tem")
+        Q = C + novos
         sets, postos, cont = cruzar(Q, S, T)
         if cont["com tarifa"] < .5 * len(Q):
             raise RuntimeError(f"so {cont['com tarifa']} de {len(Q)} postos com tarifa")
         juntar_proprios(Q, postos)
-        velho = {"dia": hoje, "regra": REGRA, "cartoes": cart, "sets": sets, "postos": postos, "novos": novos}
-        print(f"{len(P)} postos e {len(novos)} que a Electroverse nao tem: " + ", ".join(f"{v} {k}" for k, v in cont.items()))
+        velho = {"dia": hoje, "regra": REGRA, "lista": lista, "cartoes": cart, "sets": sets, "postos": postos, "novos": novos, "corr": corr}
+        print(f"MOBI.E: {len(S)} postos. No site: {len(P)} da Electroverse ({len(so_e)} fora da MOBI.E, {len(corr)} com a posicao corrigida) "
+              f"e {len(novos)} so da MOBI.E. " + ", ".join(f"{v} {k}" for k, v in cont.items()))
     except Exception as e:
         print(f"::warning::MOBI.E nao atualizada: {e}. Ficam os postos anteriores, com a nossa tabela de hoje.")
         if not velho: return 0
         velho["cartoes"] = cart
     gravar(velho)
-    return injetar(a.site, html, pasta, velho.get("novos") or [])
+    return injetar(a.site, html, pasta, velho.get("novos") or [], velho.get("corr") or [])
 
 
 if __name__ == "__main__":

@@ -750,7 +750,22 @@ def garantir_estado_ui(html, quando):
     html = aplicar_navegar(html)
     html = aplicar_elink(html)
     html = aplicar_obd_ui(html)
+    html = aplicar_ponto_vivo(html)
     return html
+
+
+def aplicar_ponto_vivo(html):
+    """Estado ao vivo: pergunta pelas coordenadas da Electroverse. O indice 19 so existe nos postos que vem da MOBI.E
+    (postos_mobie.py): "0,0" se a Electroverse nao tem o posto (senao vinha o estado do posto ao lado) ou as coordenadas
+    que a Electroverse lhe da, se foram corrigidas."""
+    if "const evq=" not in html:
+        html = _rep(html, "<script>const PTS=", "<script>const evq=r=>r[19]||r[12]+','+r[13];</script><script>const PTS=")
+    html = html.replace("x=>x.r[12]+','+x.r[13]).join(';')", "x=>evq(x.r)).join(';')").replace("'/estado?p='+r[12]+','+r[13]", "'/estado?p='+evq(r)")
+    html = html.replace('<div class="lv" data-p="${la},${lo}">Estado ao vivo: a consultar…</div>',
+                        '<div class="lv" data-p="${evq(r)}"${r[19]===\'0,0\'?\' data-done="1">Este posto vem da lista da MOBI.E e não está na Electroverse: sem estado ao vivo.\':\'>Estado ao vivo: a consultar…\'}</div>')
+    html = html.replace('<a href="https://electroverse.com/map/${la},${lo},17" target="_blank" rel="noopener">Electroverse</a>',
+                        '${r[19]===\'0,0\'?\'\':`<a href="https://electroverse.com/map/${evq(r)},17" target="_blank" rel="noopener">Electroverse</a>`}')
+    return html.replace("Mostra todos os postos da Electroverse em Portugal;", "Mostra todos os postos da MOBI.E e da Electroverse em Portugal;")
 
 
 def aplicar_tomadas(html):
