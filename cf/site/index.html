@@ -1135,7 +1135,7 @@ html[data-nav] #xnvc:not([hidden]){display:block;position:absolute;z-index:1100;
 <div id="rst" class="rst" role="status" aria-live="polite"></div>
 </details>
 <!--mud--><details class="rt" id="mud"><summary>🔔 Mudanças de preço <small id="muds"></small></summary>
-<div class="mudb"><label>Dia <select id="mudd" aria-label="Dia das mudanças"></select></label> <small>Toca num posto para o ver no mapa.</small><div id="mudl"></div></div></details><!--/mud-->
+<div class="mudb"><details class="xsec" id="nov"><summary><span>Postos novos</span><em></em></summary><div class="xsb"></div></details><label>Dia <select id="mudd" aria-label="Dia das mudanças"></select></label> <small>Toca num posto para o ver no mapa.</small><div id="mudl"></div></div></details><!--/mud-->
 <!--xal--><details class="rt" id="xal"><summary>⭐ Alertas dos favoritos <small id="xals"></small></summary><div class="xalb">
 <h4>Os teus favoritos</h4><details class="xaj"><summary>Quando é que recebo um aviso?</summary><p>Avisos no telemóvel (app ntfy, o mesmo tópico das mudanças de preço) para os teus favoritos: sempre que o preço sobe (o preço mais baixo ou o de qualquer ficha: kWh, ativação ou minuto, comparado com a recolha anterior), quando desce abaixo do limite que escolheres e quando o posto fica fora de serviço (ou volta a funcionar), quando fica livre (se marcares «Quando ficar livre»; o estado é lido de 3 em 3 horas).</p></details>
 <div id="xall"></div>
@@ -1206,7 +1206,7 @@ const $=s=>document.getElementById(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur=(v,d=2)=>Number(v).toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d})+' €';
 const COL={p:'#1f6feb',a:'#e09400',g:'#d6336c',c:'#7a8494',s:'#b9c0ca'},LAB={p:'Pago, abaixo de 0,20',a:'0 €/kWh com ativação',g:'Gratuito',c:'0,20 €/kWh ou mais',s:'Sem preço na Electroverse'};
-const ESD='27/12 21:42',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
+const ESD='27/12 21:53',ESL={A:'livre',C:'a carregar',O:'fora de serviço',U:'sem estado'};
 const COR={g:'#22a06b',b:'#1d5fd1',m:'#eda320',c:'#c2372b',s:'#a9b2ba'},nivE=(e,z)=>e==null?'s':(z&&e<0.20)||e===0?'g':e<0.20?'b':e<0.45?'m':'c',NIV=r=>{const b=X.mb(r);return b?nivE(b.pe,b.zero):nivE(epE(r))},colorOf=r=>COR[NIV(r)];
 const MXA=0.8,ORD={s:0,c:1,p:2,a:3,g:4,x:5};
 const st={cat:{p:true,a:true,g:true,c:true,s:false},mx:MXA,op:'',loc:'',kw:0,na:false,ch:false,es:0,sub:{pd:false,io:false},shown:60};
@@ -1307,21 +1307,39 @@ function mudRender(){
     const nm='<b>'+esc(c[2])+'</b> · '+esc(c[6])+' · '+esc(c[5]);
     return `<li>${i!=null?`<button data-mi="${i}">${nm}</button>`:`<span>${nm}</span>`}<span class="mpr ${g==='b'?'mb':g==='c'?'mc':''}">${pr}</span></li>`};
   const gr=(g,t,ab)=>G[g].length?`<details class="xsec" ${ab?'open':''}><summary><span>${t}</span><em>${G[g].length}</em></summary><div class="xsb"><ul>${G[g].map(c=>item(c,g)).join('')}</ul></div></details>`:'';
-  $('mudl').innerHTML=rows.length?gr('b','Mais baratos')+gr('c','Mais caros')+gr('n','Novos')+gr('s','Saíram ou sem preço'):'<p>Sem mudanças neste dia.</p>';
+  $('mudl').innerHTML=rows.length?gr('b','Mais baratos')+gr('c','Mais caros')+gr('n','Novos com preço')+gr('s','Saíram ou sem preço'):'<p>Sem mudanças neste dia.</p>';
   return G;
 }
+// sem historico.csv fica só a lista dos postos novos
+function mudSem(){for(const e of [$('mudd').parentNode,$('mudl')])e.hidden=true}
 fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
   MUD.L=t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).filter(Boolean).map(mcsv);
   const D=[...new Set(MUD.L.map(c=>c[0]))].sort().reverse();
-  if(!D.length){$('mud').hidden=true;return}
+  if(!D.length){mudSem();return}
   MUD.d=D[0];
   $('mudd').innerHTML=D.map(d=>`<option value="${d}">${mfd(d)}</option>`).join('');
   $('mudd').addEventListener('change',e=>{MUD.d=e.target.value;mudRender()});
   const G=mudRender();
   $('muds').textContent=`· ${mfd(D[0])}: ${G.b.length} mais baratos, ${G.c.length} mais caros, ${G.n.length} novos`;
-  if(location.hash==='#mudancas'){$('mud').open=true;$('mud').scrollIntoView()}
-}).catch(()=>{$('mud').hidden=true});
+  if(/^#(mudancas|novos)$/.test(location.hash)){$('mud').open=true;$('mud').scrollIntoView()}
+}).catch(mudSem);
 $('mudl').addEventListener('click',e=>{const b=e.target.closest('button[data-mi]');if(!b)return;const mk=marks[+b.dataset.mi];if(!mk)return;if(!map.hasLayer(mk))mk.addTo(map);window.XMAPA&&XMAPA();map.setView(mk.getLatLng(),15);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
+// postos novos: o mesmo resumo que chega ao telemóvel às 08:00 (novos.json, de postos_mobie.py)
+let NOV=[];
+fetch('novos.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(j=>{
+  const el=$('nov'),D=j&&j.dias||[];if(!el)return;
+  const pn=n=>n?n+(n===1?' posto novo':' postos novos'):'nenhum';
+  const li=x=>{NOV.push(x);return `<li><button data-nv="${NOV.length-1}"><b>${esc(x[1])}</b> · ${esc(x[0])}${x[2]&&!x[1].includes(x[2])?' · '+esc(x[2]):''}</button><span class="mpr">${esc(x[3])}</span></li>`};
+  el.querySelector('em').textContent=D.length?`${mfd(D[0].dia)}: ${pn(D[0].novos.length)}`:'';
+  el.querySelector('.xsb').innerHTML=(D.length?D.map(d=>`<h4>${mfd(d.dia)}: ${pn(d.novos.length)}</h4>`+(d.novos.length?`<ul>${d.novos.map(li).join('')}</ul>`:'')+
+    (d.mais.length?`<p>Já existiam e ganharam tomadas:</p><ul>${d.mais.map(li).join('')}</ul>`:'')+(d.nota?`<p>${esc(d.nota)}</p>`:'')).join(''):'<p>O primeiro resumo ainda não saiu.</p>')+
+    '<p>Sai todos os dias às 08:00 e conta as 24 horas anteriores. Ficam aqui os últimos 30 dias.</p>';
+  if(location.hash==='#novos')el.open=true;
+}).catch(()=>{});
+$('nov').addEventListener('click',e=>{const b=e.target.closest('button[data-nv]');if(!b)return;const x=NOV[+b.dataset.nv];let bi=-1,bd=.003;
+  P.forEach((r,i)=>{const d=Math.abs(r[12]-x[4])+Math.abs(r[13]-x[5])+(r[0]===x[1]?0:.001);if(d<bd){bd=d;bi=i}});const mk=marks[bi];
+  window.XMAPA&&XMAPA();if(!mk){map.setView([x[4],x[5]],16);return}
+  if(!map.hasLayer(mk))mk.addTo(map);map.setView(mk.getLatLng(),16);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
 /*/mud*/
 /*xt*/
 const X=(()=>{
@@ -2322,7 +2340,7 @@ function instalar(){if(BIP){BIP.prompt();BIP.userChoice.finally(()=>{BIP=null;$(
   toast(/iphone|ipad/i.test(navigator.userAgent)?'No iPhone: Safari > Partilhar > Adicionar ao ecrã principal.':'Usa o menu do browser > Instalar app (ou Adicionar ao ecrã principal).')}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // aviso de versão nova: compara a versão desta página com a publicada (versao.txt), ao voltar à janela e de 10 em 10 minutos
-const VER='be409ec5da70';let VERT=0;
+const VER='dae542dfbc20';let VERT=0;
 async function verNova(){if(!/^https?:$/.test(location.protocol)||document.hidden||Date.now()-VERT<60000||$('xver'))return;VERT=Date.now();
   try{const r=await fetch('versao.txt',{cache:'no-store',redirect:'manual'});if(r.type==='opaqueredirect'){if($('xver'))return;const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>A tua sessão terminou.</span> <button type="button">Entrar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d);return}if(!r.ok)return;const e=(await r.text()).trim();if(!/^[0-9a-f]{12}$/.test(e)||e===VER)return;
     const d=document.createElement('div');d.id='xver';d.setAttribute('role','status');d.innerHTML='<span>🔄 Há uma versão nova do site.</span> <button type="button">Atualizar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}catch(e){}}
@@ -2611,7 +2629,7 @@ function layout(){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xnav button,#xn2 button,.xfb1');if(!b)return;const k=b.dataset.m;show(b.dataset.v==='mapa'?null:b.dataset.v==='mais'?ultMais:k==='f'&&b.getAttribute('aria-expanded')==='true'?null:k)});
   // pedidos para abrir um painel (ex.: link #mudancas ou o 📍 da rota)
   const ini=M.find(([,,el])=>el.tagName==='DETAILS'&&el.open);let k0=ini?ini[0]:null;
-  if(location.hash==='#mudancas')k0='mud';else if(!k0){try{k0=sessionStorage.getItem('ev-menu')||null}catch(e){}if(k0==='f')k0=null}
+  if(/^#(mudancas|novos)$/.test(location.hash))k0='mud';else if(!k0){try{k0=sessionStorage.getItem('ev-menu')||null}catch(e){}if(k0==='f')k0=null}
   M.forEach(([k,,el])=>{if(el.tagName==='DETAILS')el.addEventListener('toggle',()=>{if(el.open&&el.hidden)show(k)})});
   show(k0&&M.some(m=>m[0]===k0)?k0:null);
   painelIni();atuIni(pC);
