@@ -2,9 +2,8 @@
 """Compara o preco da Electroverse com o de outros cartoes, posto a posto.
 
 Fontes (lidas uma vez por dia):
-  - tarifas de cada cartao: tabela da Plan2Charge (tarifarios CEME de OCarroEletrico.com);
+  - tarifas de cada cartao: tabela propria (tarifas_ceme.py), com a fonte e a data de cada preco;
   - tarifa do operador em cada posto: MOBI.E (data.mobie.pt).
-As opcoes Electroverse da Plan2Charge ficam sempre de fora.
 
 Cartoes indexados ao OMIE (Ynerluz, LUZiGAS e MEO Energia): conta feita na pagina com a tarifa do operador (MOBI.E)
 e o preco OMIE de 15 em 15 minutos (omie.json, lido em cada corrida de dados.tiagofelicia.pt, CC BY 4.0).
@@ -15,17 +14,11 @@ Nao altera mais nada. Se uma fonte falhar, fica tudo como estava.
 Uso: python outros_cartoes.py --site cf/site/index.html
 """
 import argparse, csv, datetime, hashlib, io, json, math, os, re, sys, time, urllib.request
-import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
+import tarifas_ceme
 
-P2C = "https://energy.plan2charge.app/"
 MOBIE = "https://data.mobie.pt/data/"
 ENERGIA = ("https://dados.tiagofelicia.pt/data/", "https://raw.githubusercontent.com/tiagofelicia/dados-energia/main/data/")
-FORA = re.compile(r"electroverse|octopus", re.I)   # nunca entram na comparacao
-# marcas de carros: so para quem tem esse carro ou contrato
-MARCA = re.compile(r"porsche|audi|bmw|mini|mercedes|elli|hyundai", re.I)
-RESERVADO = re.compile(r"frota|fleet|business|colaborador|associad|s[oó]cio acp|clientes?\b", re.I)
-ABERTO = re.compile(r"n[aã]o (s[oó]cio|clientes?)|cliente ceme", re.I)
 
 
 def baixar(url, tenta=3):
@@ -108,115 +101,6 @@ def gravar_omie(pasta):
     print(f"OMIE: precos publicados ate {datetime.datetime.fromtimestamp((fim + 1) * 900, lx):%d/%m %H:%M}.")
 
 
-def euros(t):
-    m = re.search(r"-?\d+(?:[.,]\d+)?", t or "")
-    return float(m.group(0).replace(",", ".")) if m else None
-
-
-def raiz(xml):
-    """Le o XML; se vier outra coisa (pagina de erro ou de bloqueio), diz o que veio."""
-    try:
-        return ET.fromstring(xml)
-    except ET.ParseError as e:
-        t = xml.decode("utf-8", "replace")
-        titulo = re.search(r"<title[^>]*>([^<]*)", t, re.I)
-        txt = re.sub(r"\s+", " ", re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", t, flags=re.S | re.I)).strip()
-        raise RuntimeError(f"a Plan2Charge nao devolveu a tabela ({e}; {len(xml)} bytes; titulo: {titulo.group(1).strip() if titulo else '-'}; texto: {txt[:200]})")
-
-
-def ler_ceme(xml):
-    """Tarifas CEME, sem IVA: energia (com acesso as redes), IEC e ativacao. Junta BT e MT do mesmo cartao."""
-    grupos = {}
-    for e in raiz(xml).iter("Entry"):
-        g = lambda k: (e.findtext(k) or "").strip()
-        nome, plano, ciclo = g("CEME"), g("Tarifario"), g("Ciclo")
-        if not nome or FORA.search(nome + " " + plano):
-            continue
-        ch, va, at, iec = (euros(g(k)) for k in ("Cheias", "Vazio", "TarifadeActivacao", "IEC"))
-        if ch is None or va is None or not 0 < ch < 2 or not 0 < va < 2:
-            continue
-        x = grupos.setdefault((nome, plano, ciclo), {"n": nome, "p": plano, "c": {"Diário": "d", "Semanal": "s"}.get(ciclo, ""),
-            "at": at or 0, "iec": iec or 0, "idx": int(g("Tipo") == "Indexado"), "bundle": g("Bundle").upper() == "TRUE", "e": {}})
-        for nv in (g("NiveldeTensao") or "BT").split("/"):   # tarifa repetida: fica a mais cara
-            x["e"][nv] = max(x["e"].get(nv, [0, 0]), [ch, va])
-        x["at"] = max(x["at"], at or 0)
-    out = []
-    varios = Counter((n, p) for n, p, _ in grupos)
-    for (n, p, ciclo), x in grupos.items():
-        e = x["e"]
-        # A MOBI.E ja nao publica o nivel de tensao do posto: usa-se o preco mais alto dos dois (nunca promete poupanca a mais)
-        x["e"] = max(e.values())
-        if varios[(n, p)] > 1 and ciclo:
-            x["p"] = f"{p} (ciclo {ciclo.lower()})"
-        x["ac"] = int("(AC)" in p)
-        t = f"{n} {p}"
-        x["r"] = int(x.pop("bundle") or bool(MARCA.search(t)) or bool(RESERVADO.search(t) and not ABERTO.search(t)))
-        out.append(x)
-    return out
-
-
-def ler_fixos(txt):
-    """Cartoes de preco fixo (roaming), com IVA, no formato OCPI."""
-    out = []
-    for x in json.loads(txt):
-        nome, plano = str(x.get("ceme") or "").strip(), str(x.get("tarifario") or "").strip()
-        if x.get("country") != "PT" or not nome or FORA.search(nome + " " + plano):
-            continue
-        comps, ok = [], True
-        for el in x.get("ocpi") or []:
-            r = el.get("restrictions") or {}
-            if set(r) - {"party_id", "power_type", "min_power", "max_power", "min_duration", "max_duration", "start_time", "end_time"}:
-                ok = False   # restricao desconhecida: melhor nao mostrar do que mostrar errado
-            for c in el.get("price_components") or []:
-                if c.get("type") not in ("FLAT", "ENERGY", "TIME"):
-                    ok = False
-                    continue
-                d = {"t": c["type"][0], "v": float(c["price"])}
-                if r.get("party_id"): d["op"] = str(r["party_id"]).split("-")
-                elif nome == "Atlante": d["op"] = ["ATL"]
-                elif nome == "EDP Charge": d["op"] = ["EDP"]
-                if r.get("power_type"): d["pt"] = r["power_type"][:2]
-                for a, b in (("min_power", "k0"), ("max_power", "k1"), ("min_duration", "d0"), ("max_duration", "d1")):
-                    if r.get(a) is not None: d[b] = float(r[a])
-                if r.get("start_time") and r.get("end_time"): d["h"] = [r["start_time"], r["end_time"]]
-                comps.append(d)
-        if not ok or not any(c["t"] == "E" for c in comps):
-            continue
-        en = [c for c in comps if c["t"] == "E"]
-        geral = any("op" not in c for c in en)
-        sub, t = euros(str(x.get("subscricao") or "")) or 0, f"{nome} {plano}"
-        out.append({"n": nome, "p": plano, "f": comps, "sub": sub,
-                    "q": int(geral and nome != "GoldEnergy"),  # sem lista de operadores: confirmar se o posto aceita
-                    "r": int(bool(sub or (geral and nome != "GoldEnergy") or MARCA.search(t) or (RESERVADO.search(t) and not ABERTO.search(t))))})
-    # quem tem preco fixo em DC usa a tarifa CEME so em AC
-    return out
-
-
-def cartoes():
-    c = ler_ceme(baixar(P2C + "ceme.php"))
-    try:
-        c += ler_ceme(baixar(P2C + "missing_ceme.php"))
-    except Exception as e:
-        print(f"  aviso: tarifas complementares nao lidas ({e})")
-    f = ler_fixos(baixar(P2C + "flat_ceme.php").decode("utf-8", "replace"))
-    if len(c) < 30 or len(f) < 5:
-        raise RuntimeError(f"tabela da Plan2Charge com formato inesperado ({len(c)} CEME, {len(f)} fixos)")
-    dc = {x["n"] for x in f if any(k["t"] == "E" and k.get("pt") == "DC" for k in x["f"])}
-    for x in c:
-        if x["n"] in dc: x["ac"] = 1
-    vistos, out = {}, []
-    for x in c + f:
-        k = x["n"] + "|" + x["p"]
-        if k in vistos:   # duas versoes da mesma tarifa: fica a mais cara
-            if "e" in x and "e" in vistos[k] and x["e"] > vistos[k]["e"]:
-                vistos[k].update(x)
-            continue
-        vistos[k] = x
-        out.append(x)
-    assert not any(FORA.search(x["n"] + x["p"]) for x in out)
-    return out
-
-
 def metros(a, b, c, d):
     return math.hypot((a - c) * 111200, (b - d) * 111200 * math.cos(math.radians(a)))
 
@@ -233,6 +117,40 @@ def chave(p):
 
 
 FICHA = {"Mennekes": "T2", "CCS": "CCS", "CHAdeMO": "CHAdeMO"}
+
+
+PROPRIOS = {"Continente": "CNT", "Tesla": "TSL"}   # redes com preco proprio, fora da MOBI.E
+
+
+def juntar_proprios(P, postos):
+    """Postos do Continente e da Tesla sem par na MOBI.E: o preco e da propria rede, basta saber de quem sao."""
+    for p in P:
+        if p[4] not in PROPRIOS: continue
+        reg = 1 if p[12] < 34 else 2 if p[13] < -20 else 0
+        x = postos.setdefault(chave(p), [PROPRIOS[p[4]], 0, reg, {}])
+        z = p[4] == "Tesla" and any(c[1] >= 100 for c in p[17] or []) and tarifas_ceme.tesla(p[12], p[13], p[0])
+        if z: x.append(z)
+
+
+def novos_postos(P, S, raio=250):
+    """Postos do Continente e da Tesla que estao na MOBI.E e faltam no site, um por local, no formato da pagina."""
+    out = []
+    for nome, op in PROPRIOS.items():
+        ja, locais = [p for p in P if p[4] == nome], []
+        for s in S:
+            if s["partyId"] != op or s.get("lat") is None: continue
+            k = next((k for k in locais if metros(k[0]["lat"], k[0]["lng"], s["lat"], s["lng"]) < 60), None)
+            if k: k.append(s)
+            else: locais.append([s])
+        for k in locais:
+            if any(metros(p[12], p[13], s["lat"], s["lng"]) < raio for p in ja for s in k): continue
+            f = Counter((FICHA[x["connector"]], x["kw"]) for s in k for x in s.get("sockets") or [] if x.get("connector") in FICHA and x.get("kw"))
+            if not f: continue
+            s = k[0]; livre = any(x.get("status") == "available" for q in k for x in q["sockets"])
+            out.append([f"{nome} {s.get('municipality') or s['address']} ({s['code']})", s["address"], "", s.get("municipality") or "", nome, max(w for _, w in f), "",
+                        None, None, 0, 0, "c" if livre else "s", s["lat"], s["lng"], None, None, "U",
+                        [[t, w, None, 0, 0, n] for (t, w), n in sorted(f.items(), key=lambda x: -x[0][1])], None])
+    return out
 
 
 def cruzar(P, S, T):
@@ -307,7 +225,7 @@ let D=null,R=new Map(),CC=new Map(),CT='';
 const chave=r=>r[0]+'|'+(+r[12]).toFixed(5)+'|'+(+r[13]).toFixed(5);
 const id=c=>c.n+'|'+c.p,AH={n:'Sem cartão',p:'pagamento no posto',ah:1,r:0};
 const lzi=c=>c.idx&&/^(luzig|ynerluz|meo)/i.test(c.n); // os indexados têm a sua comparação (Indexados)
-// tarifas da própria IONITY em Portugal (app IONITY, com IVA; ionity.eu, dez/2026). A Plan2Charge só as tem para Espanha.
+// tarifas da própria IONITY em Portugal (app IONITY, com IVA; ionity.eu, dez/2026).
 // São preços «a partir de»: nos postos em que a tarifa da IONITY na MOBI.E é a mais alta somam-se 0,05 €/kWh (app: 0,59 em Albergaria, 0,64 em Leiria)
 const IOT=[{t:'T',v:.1,op:['IOY'],d0:3600,h:['06:00','22:00']}],IOA=[['App, sem subscrição',.59,0],['Motion',.44,5.99],['Power',.37,11.99],['Motion 365 (59,99 €/ano)',.46,5],['Power 365 (119,99 €/ano)',.38,10]]
   .map(([p,v,sub])=>({n:'IONITY',p,f:[{t:'E',v,op:['IOY'],pt:'DC'},...IOT],sub,q:0,r:+!!sub,io:1}));
@@ -371,9 +289,11 @@ function fixo(c,op,dc,kw,E,m,ti=Date.now()){const L=c.f.filter(k=>(!k.op||k.op.i
 function opc(fs,c,pl,E,m){const nomes=c.f==='DC'?['CCS','CHAdeMO']:c.f==='AC'?['T2']:[c.f==='CCS1'?'CCS':c.f],tf=nomes.map(n=>fs[n]).find(v=>v&&v.length)||[];
   let w=null;for(const i of tf){const o=operador(D.sets[i],pl,E,m);if(!o)return null;if(w==null||o.t>w)w=o.t}return w}
 // custo de E kWh em m minutos com o cartão k; a parte em vazio é a da carga de h horas que começa em ti
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function custoK(x,c,k,E,m,h,ti,reg_,ah){const [op,rede,reg]=x,dc=eDC(c),iv=IVA[reg];
   if(k.ah)return ah==null?null:ah*iv;
-  if(k.f){const t=k.n==='GoldEnergy'&&!rede?null:fixo(k,op,dc,c.kw,E,m,ti);return t!=null&&k.io&&ioCara(x)?t+.05*E:t}
+  if(k.ts){const z=x[4]&&x[4][k.ts],[a,b]=x[4]?x[4].h:[];return !z||!dc?null:E*(z[1]-(z[1]-z[0])*hora([hhmm(a),hhmm((b+1439)%1440)],0,m,ti))} // Tesla: preço por posto e por hora
+  if(k.f){const t=!rede&&!k.f.some(z=>z.op)?null:fixo(k,op,dc,c.kw,E,m,ti);return t!=null&&k.io&&ioCara(x)?t+.05*E:t}
   if(!rede||reg_==null||(k.ac&&dc))return null;
   const v=fracVazio(k.c,h,ti);return (reg_+E*(k.e[0]*(1-v)+k.e[1]*v+k.iec)+k.at)*iv}
 function precos(r,c,ti=Date.now()){ // [{c,t}] por ordem de preço, para a ficha c
@@ -485,7 +405,7 @@ function corpo(r,sel){if(assina()!==CT)ganho(r);const L=fichas(r,subs()),j=sel??
   const p=ps[0],df=te==null?null:te-p.t;
   let h=nome+(df==null?'':df>=MIN?`<div class="oc-m oc-v">Mais barato com ${esc(p.c.n)}: poupas ${eur(df)} face à Electroverse${p.c.q?' (se o posto aceitar este cartão)':''}</div>`:df<=-MIN?`<div class="oc-m">✅ A Electroverse é a mais barata: ${eur(-df)} menos do que a melhor alternativa</div>`:`<div class="oc-m">Custa praticamente o mesmo que a Electroverse</div>`);
   h+='<ol>'+ps.slice(0,3).map(k=>{const d=te==null?null:te-k.t;return `<li><span>${esc(k.c.n)} <small>${esc(k.c.p)}${k.c.sub?', '+eur(k.c.sub)+'/mês não incluídos':''}${k.c.q?' · ⚠️ confirma na app se aceita este posto':''}</small></span><b>${eur(k.t)}${d==null||Math.abs(d)<.005?'':`<small class="${d>0?'oc-b':'oc-c'}">${d>0?'−':'+'}${eur(Math.abs(d))}</small>`}</b></li>`}).join('')+'</ol>';
-  h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. ${x&&x[1]&&!Object.keys(x[3]).length?porque(r)+' Só entram os cartões de preço fixo. ':''}Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="https://plan2charge.app/" target="_blank" rel="noopener">Plan2Charge</a>, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
+  h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. ${x&&x[1]&&!Object.keys(x[3]).length?porque(r)+' Só entram os cartões de preço fixo. ':''}Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="${esc(p.c.url||'https://www.mobie.pt/')}" target="_blank" rel="noopener">${esc(p.c.n)}</a>${p.c.visto?' (visto a '+p.c.visto.split('-').reverse().join('/')+')':''}, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
   return h}
 // ---- escolha da ficha, no topo do posto: vale para as três comparações
 const nomeF=c=>`${c.f==='T2'?'Tipo 2':c.f}${c.kw?' '+String(c.kw).replace('.',',')+' kW':''}`;
@@ -494,9 +414,9 @@ const melhorDe=(r,c)=>tudo(r,c,ini())[0]||null;
 const ASS=[['pd','Powerdot',.25,1.99],['io','IONITY',.38,11.99]],MARCAS=/bmw|mini|mercedes|porsche|audi|elli|hyundai/i;
 function sugere(r,c){const o=tudo(r,c,ini())[0],x=R.get(chave(r)),L=[];if(!o)return '';const {E,h}=cargaC(eDC(c),c.kw),SB=subs();
   const te=ev(r,c);if(te!=null)for(const [k,op,d,sub] of ASS)if(r[4]===op&&!SB[k])L.push({n:'assinatura '+op+' da Electroverse',sub,t:te-E*c.p*d,b:'e:'+k});
-  if(x)for(const k of todos())if(k.sub>0&&!usa(k)&&!k.q&&!MARCAS.test(k.n)&&!/365/.test(k.p)){const t=custoK(x,c,k,E,h*60,h,ini(),opc(x[3],c,'r',E,h*60),null);if(t!=null&&isFinite(t))L.push({n:k.n+' '+k.p,sub:k.sub,t,b:'c:'+id(k)})}
+  if(x)for(const k of todos())if((k.sub>0||k.cond)&&!usa(k)&&!k.q&&!MARCAS.test(k.n)&&!/365/.test(k.p)){const t=custoK(x,c,k,E,h*60,h,ini(),opc(x[3],c,'r',E,h*60),null);if(t!=null&&isFinite(t))L.push({n:k.n+' '+k.p,cond:k.cond,sub:k.sub||0,t,b:'c:'+id(k)})}
   const B=L.filter(k=>o.t-k.t>=MIN).sort((a,b)=>a.t+a.sub-b.t-b.sub).slice(0,3);if(!B.length)return '';
-  return `<div class="as"><b>Mais barato com assinatura</b>${B.map(k=>{const g=o.t-k.t,n=Math.ceil(k.sub/g-1e-9);return `<div><span>${esc(k.n)} <small>${eur(k.sub)}/mês · ${n<=1?'compensa logo nesta carga':`compensa a partir de ${n} cargas destas por mês`}</small></span><b>${eur(k.t)}<small>menos ${eur(g)}</small></b><button type="button" data-as="${esc(k.b)}">Já tenho</button></div>`}).join('')}</div>`}
+  return `<div class="as"><b>Mais barato com assinatura ou desconto</b>${B.map(k=>{const g=o.t-k.t,n=Math.ceil(k.sub/g-1e-9);return `<div><span>${esc(k.n)} <small>${k.cond?esc(k.cond):`${eur(k.sub)}/mês · ${n<=1?'compensa logo nesta carga':`compensa a partir de ${n} cargas destas por mês`}`}</small></span><b>${eur(k.t)}<small>menos ${eur(g)}</small></b><button type="button" data-as="${esc(k.b)}">Já tenho</button></div>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-as]');if(!b)return;const p=b.closest('.xp'),[t,v]=[b.dataset.as[0],b.dataset.as.slice(2)];
   if(t==='e'){const c=$('sub'+v);if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}}
   else{S.oc=[...todos().filter(usa).map(id),v];sv();if($('oc-l'))lista();refaz()}
@@ -541,7 +461,7 @@ function paineis(){
   if(pf&&!$('oc-f')){const l=document.createElement('label');l.className='oc-f';l.innerHTML='<input type="checkbox" id="oc-f"> Só postos mais baratos com outro cartão';($('xfm')?$('xfm').lastElementChild:pf).append(grupo('Outros cartões',l));
     const c=$('oc-f');c.checked=!!S.ocf;c.addEventListener('change',()=>{S.ocf=c.checked;sv();refaz()})}
   if(pc&&!$('oc-l')){const d=document.createElement('div');d.className='oc-p';
-    d.innerHTML=`<div>Escolhe os cartões que tens ou podes pedir. O preço principal de cada posto é o mais baixo entre estes e a Electroverse.</div><input type="search" id="oc-q" placeholder="Procurar cartão" aria-label="Procurar cartão"><div class="oc-bt"><button type="button" data-a="p">Repor os recomendados</button><button type="button" data-a="n">Desmarcar todos</button></div><div class="oc-l" id="oc-l"></div><small>Marcados de início: os que qualquer pessoa pode pedir, sem mensalidade. Os outros pedem contrato, ser sócio, mensalidade ou ter um carro da marca. Tarifas da Plan2Charge de ${data()}; as da IONITY são as da app dela («a partir de», ionity.eu, dezembro de 2026). Quando o preço depende da tensão do posto, conto o mais alto.</small>`;
+    d.innerHTML=`<div>Escolhe os cartões que tens ou podes pedir. O preço principal de cada posto é o mais baixo entre estes e a Electroverse.</div><input type="search" id="oc-q" placeholder="Procurar cartão" aria-label="Procurar cartão"><div class="oc-bt"><button type="button" data-a="p">Repor os recomendados</button><button type="button" data-a="n">Desmarcar todos</button></div><div class="oc-l" id="oc-l"></div><small>Marcados de início: os que qualquer pessoa pode pedir, sem mensalidade. Os outros pedem contrato, ser sócio, mensalidade ou ter um carro da marca. Tarifas da nossa tabela de ${data()}, lidas nas páginas de cada empresa ou em comparadores públicos; as da IONITY são as da app dela («a partir de», ionity.eu, dezembro de 2026). Quando o preço depende da tensão do posto, conto o mais alto.</small>`;
     const g=document.createElement('details');g.className='xsec';g.innerHTML='<summary><span>Os meus cartões</span><em></em></summary><div class="xsb"></div>';g.lastChild.append(d);pc.append(g);lista();
     $('oc-l').addEventListener('change',()=>{const vis=[...$('oc-l').querySelectorAll('input:checked')].map(i=>i.value);S.oc=vis.filter(v=>!v.startsWith('ix:'));S.ixc=vis.filter(v=>v.startsWith('ix:')).map(v=>v.slice(3));sv();conta();refaz()});
     $('oc-q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('oc-l').querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))});
@@ -587,14 +507,12 @@ def main():
         if feito and not a.recalcular:
             print("Outros cartoes ja atualizados hoje.")
             return injetar(a.site, html, pasta)
-        if feito:
-            cart = velho["cartoes"]; print("Tabela da Plan2Charge ja lida hoje.")
-        else:
-            cart = cartoes(); print(f"{len(cart)} tarifas de outros cartoes (sem Electroverse).")
+        cart = tarifas_ceme.cartoes(hoje); print(f"{len(cart)} tarifas da nossa tabela.")
         T = json.loads(baixar(MOBIE + "tariffs.json")); S = json.loads(baixar(MOBIE + "stations.json"))["stations"]
         sets, postos, cont = cruzar(P, S, T)
         if cont["com tarifa"] < .5 * len(P):
             raise RuntimeError(f"so {cont['com tarifa']} de {len(P)} postos com tarifa")
+        juntar_proprios(P, postos)
         novo = {"dia": hoje, "cartoes": cart, "sets": sets, "postos": postos}
         open(fj, "w", encoding="utf-8").write(json.dumps(novo, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
         print(f"{len(P)} postos: " + ", ".join(f"{v} {k}" for k, v in cont.items()))
