@@ -78,7 +78,8 @@ CEME = [
     t("Iberdrola", "Cliente Eletricidade Iberdrola", [("2025-01-01", .1989, .1989)], "", True, "comparador", "2024-12-30", r=1, url=SITE["iber"]),
     # Atlante: em AC conta como CEME (energia + tarifa do posto) em todas as redes, com ou sem assinatura; so nos rapidos, a partir
     # de 50 kW, ha preco unico, na rede dela e nas outras (fatura de um posto Iberdrola | bp pulse em plugnow.pt/preco-unico-atlante-vs-cartao-ceme)
-    t("Atlante", "myAtlante Go (AC)", [("2026-10-01", .10, .10), ("2027-01-01", .14, .14)], "s", fonte="imprensa", visto="2026-12-01", ac=1, r=1, sub=7.99, nota="em AC não fixa o preço, só baixa o da energia; a tarifa do posto paga-se à parte", url=SITE["atl"]),
+    # a Go em AC so conta nos postos da Atlante (pedido do Joao, 27/12): nao ha confirmacao de que o desconto valha noutras redes
+    t("Atlante", "myAtlante Go (AC)", [("2026-10-01", .10, .10), ("2027-01-01", .14, .14)], "s", fonte="imprensa", visto="2026-12-01", ac=1, op=["ATL"], r=1, sub=7.99, nota="em AC não fixa o preço, só baixa o da energia; a tarifa do posto paga-se à parte", url=SITE["atl"]),
     t("Atlante", "myAtlante (AC)", [("2026-10-01", .12, .12), ("2027-01-01", .15, .15)], "s", fonte="imprensa", visto="2026-12-01", ac=1, nota="em AC sem preço fixo: energia + tarifa do posto", url=SITE["atl"]),
     # so na Plan2Charge
     t("Enercom", "Tarifa CEME", [(A, .22, .17)], "d", True, "plan2charge", at=.1572, url=SITE["p2c"]),
@@ -186,7 +187,7 @@ def cartoes(dia=None):
         for ci in c["ciclo"] or " ":
             p = c["p"] + (f" (ciclo {'diário' if ci == 'd' else 'semanal'})" if len(c["ciclo"]) > 1 else "")
             out.append(dict(base, p=p, c=ci.strip(), e=[round(f, 4), round(v, 4)], iec=.001, at=c.get("at", egme), idx=0,
-                            ac=c.get("ac", 0), sub=c.get("sub", 0), **({"nota": c["nota"]} if "nota" in c else {})))
+                            ac=c.get("ac", 0), sub=c.get("sub", 0), **{k: c[k] for k in ("nota", "op") if k in c}))
     out += _fixos(dia, E)
     for c in out: c["visto"] = max(c["visto"], visto.get(c["url"], "")) if c["auto"] else c["visto"]
     return out
