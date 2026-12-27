@@ -1,13 +1,15 @@
-import sys,re;sys.path.insert(0,'.')
-import tarifas_ceme as t,verificar_ceme as v
-U=sorted({x['url'] for x in t.CEME}|{x['url'] for x in t._fixos('2026-12-27') if x['url']})+["https://factorenergia.pt/servicos/cartao-mobilidade-eletrica/","https://www.dgeg.gov.pt/pt/areas-setoriais/energia/energia-eletrica/mobilidade-eletrica/operacao-e-comercializacao/regime-transitorio/ceme-registados/","https://www.factorenergia.pt/wp-content/uploads/2026/12/Tabela_precos_VECard_2027.pdf","https://www.galp.com/pt/pt/particulares/estrada/cartao-galpelectric-info","https://pt.moeveglobal.com/pt/utilizacao/produtos-servicos/carregamento-eletrico"]
-with open('sonda/res.txt','w') as f:
-  for u in U:
-    try: x=v.ler(u)
-    except Exception as e: f.write(f'=== {u}\nERRO {type(e).__name__} {e}\n');continue
-    f.write(f'=== {u}\nok {len(x)}\n')
-    if 'dgeg' in u: f.write(x[:9000]+'\n');continue
-    fim=0
-    for m in re.finditer(r'\b[01][.,]\s?\d{2,4}\b',x):
-      if m.start()<fim:continue
-      f.write('  > '+x[max(0,m.start()-110):m.end()+110]+'\n');fim=m.end()+110
+import sys,re,ssl,subprocess,urllib.request;sys.path.insert(0,'.')
+import verificar_ceme as v
+f=open('sonda/res.txt','w')
+def ctx(h):
+    pem=ssl.get_server_certificate((h,443));x=subprocess.run(['openssl','x509','-noout','-text'],input=pem,capture_output=True,text=True).stdout
+    u=re.search(r'CA Issuers - URI:(\S+)',x).group(1);c=ssl.create_default_context();c.verify_flags&=~0x80000
+    b=urllib.request.urlopen(u,timeout=20).read();c.load_verify_locations(cadata=ssl.DER_cert_to_PEM_cert(b) if b[:1]==b'\x30' else b.decode());return c
+try:
+    import html as H
+    for u in('https://www.enable-mobility.com/robots.txt','https://www.enable-mobility.com/precos-de-carregamento'):
+        b=urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':v.UA}),timeout=40,context=ctx('www.enable-mobility.com')).read().decode()
+        t=re.sub(r'\s+',' ',H.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'<(script|style)\b.*?</\1>',' ',b,flags=re.S))));f.write('ENABLE '+t[:6500]+'\n')
+except Exception as e:f.write('ENABLE ERRO '+repr(e)+'\n')
+for u,a in(('https://www.edp.pt/particulares/servicos/mobilidade-eletrica/carregar-fora-de-casa/','kWh'),('https://www.meoenergia.pt/mobilidade-eletrica','kWh')):
+    t=v.ler(u);f.write('=== '+u+'\n'+'\n'.join('> '+t[max(0,m.start()-400):m.end()+400] for m in list(re.finditer(a,t))[:4])+'\n')
