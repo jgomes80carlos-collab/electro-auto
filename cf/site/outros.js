@@ -84,7 +84,7 @@ function custoK(x,c,k,E,m,h,ti,reg_,ah){const [op,rede,reg]=x,dc=eDC(c),iv=IVA[r
   if(k.ah)return ah==null?null:ah*iv;
   if(k.ts){const z=x[4]&&x[4][k.ts],[a,b]=x[4]?x[4].h:[];return !z||!dc?null:E*(z[1]-(z[1]-z[0])*hora([hhmm(a),hhmm((b+1439)%1440)],0,m,ti))} // Tesla: preço por posto e por hora
   if(k.f){const t=!rede&&!k.f.some(z=>z.op)?null:fixo(k,op,dc,c.kw,E,m,ti);return t!=null&&k.io&&ioCara(x)?t+.05*E:t}
-  if(!rede||reg_==null||(k.ac&&dc))return null;
+  if(!rede||reg_==null||(k.ac&&dc)||(k.op&&!k.op.includes(op)))return null;
   const v=fracVazio(k.c,h,ti);return (reg_+E*(k.e[0]*(1-v)+k.e[1]*v+k.iec)+k.at)*iv}
 function precos(r,c,ti=Date.now()){ // [{c,t}] por ordem de preço, para a ficha c
   const x=R.get(chave(r));if(!x)return [];const {E,h}=cargaC(eDC(c),c.kw),m=h*60,reg_=opc(x[3],c,'r',E,m,ti),ah=opc(x[3],c,'a',E,m,ti),out=[];
