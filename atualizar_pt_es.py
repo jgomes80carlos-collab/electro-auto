@@ -756,15 +756,20 @@ def garantir_estado_ui(html, quando):
 
 def aplicar_ponto_vivo(html):
     """Estado ao vivo: pergunta pelas coordenadas da Electroverse. O indice 19 so existe nos postos que vem da MOBI.E
-    (postos_mobie.py): "0,0" se a Electroverse nao tem o posto (senao vinha o estado do posto ao lado) ou as coordenadas
-    que a Electroverse lhe da, se foram corrigidas."""
-    if "const evq=" not in html:
-        html = _rep(html, "<script>const PTS=", "<script>const evq=r=>r[19]||r[12]+','+r[13];</script><script>const PTS=")
+    (postos_mobie.py): "lat,lon,m" se a Electroverse nao tem o posto (functions/estado.js da entao o estado da MOBI.E, com a
+    hora da leitura em asof) ou as coordenadas que a Electroverse lhe da, se foram corrigidas."""
+    import re
+    html = re.sub(r"<script>const evq=.*?</script>", "", html)
+    html = _rep(html, "<script>const PTS=", "<script>const evq=r=>r[19]||r[12]+','+r[13],evm=r=>/,m$/.test(r[19]||''),"
+                "evh=j=>j&&j.asof?new Date(j.asof).toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}):'';</script><script>const PTS=")
     html = html.replace("x=>x.r[12]+','+x.r[13]).join(';')", "x=>evq(x.r)).join(';')").replace("'/estado?p='+r[12]+','+r[13]", "'/estado?p='+evq(r)")
-    html = html.replace('<div class="lv" data-p="${la},${lo}">Estado ao vivo: a consultar…</div>',
-                        '<div class="lv" data-p="${evq(r)}"${r[19]===\'0,0\'?\' data-done="1">Este posto vem da lista da MOBI.E e não está na Electroverse: sem estado ao vivo.\':\'>Estado ao vivo: a consultar…\'}</div>')
-    html = html.replace('<a href="https://electroverse.com/map/${la},${lo},17" target="_blank" rel="noopener">Electroverse</a>',
-                        '${r[19]===\'0,0\'?\'\':`<a href="https://electroverse.com/map/${evq(r)},17" target="_blank" rel="noopener">Electroverse</a>`}')
+    html = re.sub(r'<div class="lv" data-p="\$\{(?:la\},\$\{lo|evq\(r\))\}".*?</div>(?=<div class="lk">)',
+                  lambda m: '<div class="lv" data-p="${evq(r)}">Estado ao vivo: a consultar…</div>', html)
+    html = re.sub(r'<div class="lk">.{0,40}<a href="https://electroverse\.com/map/.*?>Electroverse</a>(?:`\})?',
+                  lambda m: '<div class="lk">${evm(r)?\'\':`<a href="https://electroverse.com/map/${evq(r)},17" target="_blank" rel="noopener">Electroverse</a>`}', html)
+    html = html.replace("j&&j.evses?'Agora: <b>'+", "j&&j.evses?(j.asof?'Estado das '+evh(j)+', da MOBI.E (este posto não está na Electroverse): <b>':'Agora: <b>')+")
+    html = html.replace("(n>1?n+' livres':EST[k][0])+'<small>agora</small>'", "(n>1?n+' livres':EST[k][0])+'<small>'+(evh(j)||'agora')+'</small>'")
+    html = html.replace("'pontos livres'} agora.`", "'pontos livres'} ${j[0].asof?'às '+evh(j[0]):'agora'}.`")
     return html.replace("Mostra todos os postos da Electroverse em Portugal;", "Mostra todos os postos da MOBI.E e da Electroverse em Portugal;")
 
 

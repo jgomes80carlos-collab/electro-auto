@@ -31,7 +31,7 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 - A lista da **MOBI.E** (`data.mobie.pt`, publicada uma vez por dia, de manhã) é a referência. `postos_mobie.py` liga cada posto dela ao da Electroverse (nome, código, ou operador e distância); os que faltam entram na página a seguir ao `PTS`, entre `<!--xpp-->`, para a recolha de preços não os dar como novos ou saídos.
 - Um posto que está nas duas aparece uma vez, com o nome e a chave da Electroverse (favoritos, histórico e registos dependem deles). Os que só a Electroverse tem (Tesla, por exemplo) continuam no mapa.
 - Coordenadas: são iguais nas duas em quase todos. Só se corrigem as que a Electroverse põe a mais de 30 km do concelho; nas outras diferenças a MOBI.E também falha.
-- Os postos que só vêm da MOBI.E não têm estado ao vivo (índice 19 = `0,0`); só se marca «fora de serviço» se a MOBI.E o disser.
+- **Estado dos postos que só a MOBI.E tem:** vem do ficheiro oficial da MOBI.E para o Ponto de Acesso Nacional (`pgm.mobie.pt/integration/nap/evActualStatus`, acesso livre). O workflow `estado-mobie.yml` lê-o de 30 em 30 minutos e grava só esses postos em `estado.json`, no ramo `estado-mobie` (um único commit, sempre substituído). `/estado` lê-o daí e a ficha mostra a hora da leitura. Nos outros postos o estado continua a ser o da Electroverse, ao vivo.
 
 ## Filtros, custo, favoritos e localização (21/12)
 

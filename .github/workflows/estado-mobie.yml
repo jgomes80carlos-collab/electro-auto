@@ -1,0 +1,36 @@
+name: Estado da MOBI.E
+
+# Estado das tomadas dos postos que a Electroverse nao tem, lido no ficheiro oficial da MOBI.E (Ponto de Acesso Nacional).
+# Fica no ramo estado-mobie, num so commit que se substitui: o site le-o daqui, sem publicar nada.
+on:
+  schedule:
+    - cron: "8,38 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: estado-mobie
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # para gravar no ramo estado-mobie
+
+jobs:
+  estado:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Ler o estado
+        run: python3 postos_mobie.py --estado "$RUNNER_TEMP/estado.json"
+      - name: Gravar no ramo estado-mobie
+        run: |
+          git config user.name "atualizacao-automatica"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan estado-mobie
+          git rm -rfq --cached .
+          cp "$RUNNER_TEMP/estado.json" estado.json
+          git add -f estado.json
+          git commit -qm "Estado da MOBI.E $(date -u +%Y-%m-%d_%H:%M)"
+          git push -f origin estado-mobie

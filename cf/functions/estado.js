@@ -2,6 +2,8 @@
 // Uso: /.netlify/functions/estado?p=lat,lon;lat,lon  (até 12 postos)
 // Para cada ponto procura o posto mais próximo (até 60 m) no mapa da Electroverse
 // e devolve {lat,lon,pk,ext,estado,evses:{AVAILABLE:2,...},fichas:[{f:'CCS',kw:120,st:'AVAILABLE'}]} ou {lat,lon,erro}.
+// Um ponto "lat,lon,m" é de um posto que a Electroverse não tem: o estado vem da MOBI.E (workflow estado-mobie.yml),
+// com a hora da leitura em asof. Com mais de 3 horas não serve.
 const BASE = 'https://electroverse.com';
 const H = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -82,12 +84,24 @@ export async function lookup(pts, fx = fetch) {
   }
   return found;
 }
+const MOBIE = 'https://raw.githubusercontent.com/jgomes80carlos-collab/electro-auto/estado-mobie/estado.json';
+export async function mobie(pts, fx = fetch) {
+  let J = null;
+  try { const r = await fx(MOBIE, { cf: { cacheTtl: 120 } }); if (r.ok) J = await r.json(); } catch (e) { /* sem estado */ }
+  const velho = !J || Date.now() - Date.parse(J.asof) > 3 * 36e5;
+  return pts.map(([lat, lon]) => {
+    const p = velho ? null : J.postos[lat.toFixed(5) + ',' + lon.toFixed(5)];
+    return p ? { lat, lon, asof: J.asof, ...p } : { lat, lon, erro: 'sem estado da MOBI.E' };
+  });
+}
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' };
 export async function onRequest(context) {
   const req = context.request;
   if (req.method === 'OPTIONS') return new Response('', { headers: CORS });
   const p = new URL(req.url).searchParams.get('p') || '';
-  const pts = p.split(';').map(s => s.split(',').map(Number)).filter(a => a.length === 2 && a.every(Number.isFinite) && Math.abs(a[0]) <= 90 && Math.abs(a[1]) <= 180).slice(0, 12);
+  const pts = p.split(';').map(s => { const [a, b, m] = s.split(','); return [Number(a || NaN), Number(b || NaN), m === 'm']; }).filter(a => Number.isFinite(a[0]) && Number.isFinite(a[1]) && Math.abs(a[0]) <= 90 && Math.abs(a[1]) <= 180).slice(0, 12);
   if (!pts.length) return new Response(JSON.stringify({ erro: 'use ?p=lat,lon;lat,lon' }), { status: 400, headers: CORS });
-  return new Response(JSON.stringify(await lookup(pts)), { headers: CORS });
+  const E = pts.filter(a => !a[2]), M = pts.filter(a => a[2]);
+  const [e, m] = await Promise.all([E.length ? lookup(E) : [], M.length ? mobie(M) : []]);
+  return new Response(JSON.stringify(pts.map(a => (a[2] ? m : e).shift())), { headers: CORS });
 }

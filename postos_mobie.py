@@ -14,7 +14,11 @@ from zoneinfo import ZoneInfo
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FICHA = {"Mennekes": "T2", "CCS": "CCS", "CHAdeMO": "CHAdeMO"}
-SEM_VIVO = "0,0"   # indice 19 dos postos que a Electroverse nao tem: nao ha onde perguntar o estado ao vivo
+# estado das tomadas: ficheiro DATEX II da MOBI.E para o Ponto de Acesso Nacional (acesso livre, sai de 5 em 5 minutos, ~38 MB)
+ESTADO = "https://pgm.mobie.pt/integration/nap/evActualStatus"
+ESTADO_JSON = "https://raw.githubusercontent.com/jgomes80carlos-collab/electro-auto/estado-mobie/estado.json"
+EST_NAP = {"available": "AVAILABLE", "charging": "CHARGING", "blocked": "CHARGING", "reserved": "CHARGING",
+           "outOfOrder": "OUTOFORDER", "inoperative": "OUTOFORDER", "faulted": "OUTOFORDER"}
 
 
 def metros(a, b, c, d):
@@ -121,8 +125,9 @@ def fichas(k):
 
 
 def novos_postos(faltam, nomes_op, P=()):
-    """Os postos da MOBI.E que faltam no site, um por local e operador, no formato da pagina."""
-    out, pinos = [], Grelha([p[12:14] for p in P], lambda x: x)
+    """Os postos da MOBI.E que faltam no site, um por local e operador, no formato da pagina, e as tomadas de cada um
+    ({"lat,lon": [[ficha, kW, tomada], ...]}), para lhes ler o estado."""
+    out, evses, pinos = [], {}, Grelha([p[12:14] for p in P], lambda x: x)
     for k in juntar(faltam):
         f, s = fichas(k), k[0]
         if not f:
@@ -132,11 +137,52 @@ def novos_postos(faltam, nomes_op, P=()):
         while pinos.perto(la, lo, 8):   # ja ha um posto neste ponto: 12 m ao lado, para se poder tocar nos dois
             lo = round(lo + 12 / (111200 * math.cos(math.radians(la))), 6)
         pinos.g[pinos._k(la, lo)].append((la, lo))
-        # o estado da MOBI.E e o da madrugada: so serve para dizer que esta avariado
-        est = "O" if all(t.get("status") == "outOfService" for x in k for t in tomadas(x)) else "U"
         out.append([nome_posto(k, op), s.get("address") or "", "", s.get("municipality") or "", op, max(w for (_, w), _ in f), "",
-                    None, None, 0, 0, "s", la, lo, 0, None, est, [[t, w, None, 0, 0, n] for (t, w), n in f], None, SEM_VIVO])
-    return out
+                    None, None, 0, 0, "s", la, lo, 0, None, "U", [[t, w, None, 0, 0, n] for (t, w), n in f], None, f"{la},{lo},m"])
+        evses[f"{la:.5f},{lo:.5f}"] = [[FICHA[t["connector"]], t["kw"], t.get("evse") or ""] for x in k for t in tomadas(x)]
+    return out, evses
+
+
+def ler_estado(fich, outros):
+    """Le o ficheiro da MOBI.E (fich, aberto em modo binario) e devolve o estado das tomadas dos postos que so ela tem,
+    com a forma da resposta de /estado."""
+    import xml.etree.ElementTree as ET
+    J = json.load(open(outros, encoding="utf-8"))["evses"]
+    est, hora, nome = {}, None, lambda e: e.tag.rsplit("}", 1)[-1]
+    for _, e in ET.iterparse(fich):
+        n = nome(e)
+        if n == "publicationTime":
+            hora = e.text
+        elif n == "refillPointStatus":
+            c = {nome(x): x for x in e}
+            if "reference" in c and "status" in c:
+                est[c["reference"].get("id")] = c["status"].text
+        elif n == "energyInfrastructureSiteStatus":
+            e.clear()
+    if not hora or len(est) < 5000:
+        raise RuntimeError(f"ficheiro de estado estranho: {len(est)} tomadas")
+    postos = {}
+    for k, L in J.items():
+        if not any(ev in est for *_, ev in L):
+            continue
+        F = [{"f": f, "kw": kw, "st": EST_NAP.get(est.get(ev), "UNKNOWN")} for f, kw, ev in L]
+        postos[k] = {"evses": dict(Counter(x["st"] for x in F)), "fichas": F}
+    return {"asof": hora, "postos": postos}
+
+
+def letra(evses):
+    """Estado do posto no mapa, como o da Electroverse: livre, a carregar, fora de servico ou sem estado."""
+    return "A" if evses.get("AVAILABLE") else "C" if evses.get("CHARGING") else "O" if evses.get("OUTOFORDER") else "U"
+
+
+def por_estado(novos, J):
+    """Poe em cada posto que so a MOBI.E tem o ultimo estado lido (ate 3 horas)."""
+    hora = datetime.datetime.fromisoformat(J["asof"].replace("Z", "+00:00"))
+    velho = (datetime.datetime.now(datetime.timezone.utc) - hora).total_seconds() > 3 * 3600
+    for r in novos:
+        p = J["postos"].get(f"{r[12]:.5f},{r[13]:.5f}")
+        r[16] = letra(p["evses"]) if p and not velho else "U"
+    return sum(r[16] != "U" for r in novos)
 
 
 def correcoes(P, S, mesmo, longe=30000):
@@ -256,8 +302,16 @@ def main():
     ap.add_argument("--vistos", default=os.path.join(AQUI, "mobie_vistos.json"))
     ap.add_argument("--avisar", action="store_true", help="marca o resumo para as 08:00 de Portugal e guarda os postos vistos")
     ap.add_argument("--ultima", action="store_true", help="ultima tentativa do dia: avisa mesmo sem dados novos da MOBI.E")
+    ap.add_argument("--estado", metavar="FICHEIRO", help="le o estado das tomadas na MOBI.E e grava-o neste ficheiro JSON")
     ap.add_argument("--teste", action="store_true", help="so confirma que a ntfy aceita mensagens com hora marcada")
     a = ap.parse_args()
+    if a.estado:
+        q = urllib.request.Request(ESTADO, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(q, timeout=120) as r:
+            J = ler_estado(r, os.path.join(os.path.dirname(a.site), "outros.json"))
+        json.dump(J, open(a.estado, "w", encoding="utf-8"), separators=(",", ":"))
+        print(f"Estado das {J['asof']}: {len(J['postos'])} postos.", dict(Counter(letra(p["evses"]) for p in J["postos"].values())))
+        return 0
     if a.teste:
         return testar()
     lx = datetime.datetime.now(ZoneInfo("Europe/Lisbon"))

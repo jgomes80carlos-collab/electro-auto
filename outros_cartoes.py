@@ -132,7 +132,7 @@ def juntar_proprios(P, postos):
         if z: x.append(z)
 
 
-REGRA = 3  # subir quando cruzar() ou postos_mobie.py mudarem: a corrida seguinte volta a cruzar, mesmo que ja o tenha feito hoje
+REGRA = 4  # subir quando cruzar() ou postos_mobie.py mudarem: a corrida seguinte volta a cruzar, mesmo que ja o tenha feito hoje
 
 
 def cruzar(P, S, T):
@@ -484,6 +484,17 @@ def injetar(site, html, pasta, novos=(), corr=()):
     return 0
 
 
+def com_estado(novos):
+    """Estado dos postos que so a MOBI.E tem, lido pelo workflow estado-mobie.yml; sem ele ficam sem estado."""
+    try:
+        n = postos_mobie.por_estado(novos, json.loads(baixar(postos_mobie.ESTADO_JSON, 1)))
+        print(f"{n} de {len(novos)} postos da MOBI.E com estado.")
+    except Exception as e:
+        for r in novos: r[16] = "U"
+        print(f"::warning::Estado da MOBI.E nao lido: {e}")
+    return novos
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--site", default=os.path.join("cf", "site", "index.html"))
@@ -509,11 +520,11 @@ def main():
         if velho and velho.get("dia") == hoje and velho.get("regra") == REGRA and velho.get("lista") == lista \
                 and velho.get("cartoes") == json.loads(json.dumps(cart)) and not a.recalcular:
             print("Outros cartoes ja atualizados hoje.")
-            return injetar(a.site, html, pasta, velho.get("novos") or [], velho.get("corr") or [])
+            return injetar(a.site, html, pasta, com_estado(velho.get("novos") or []), velho.get("corr") or [])
         T = json.loads(baixar(MOBIE + "tariffs.json"))
         faltam, mesmo, nomes_op, so_e = postos_mobie.ligar(P, S)
         corr = postos_mobie.correcoes(P, S, mesmo); C = postos_mobie.corrigir(P, corr)
-        novos = postos_mobie.novos_postos(faltam, nomes_op, C)
+        novos, evses = postos_mobie.novos_postos(faltam, nomes_op, C)
         if len(S) < .8 * len(P) or len(novos) > .25 * len(P):
             raise RuntimeError(f"lista de postos estranha: {len(S)} postos, {len(novos)} que o site nao tem")
         Q = C + novos
@@ -521,7 +532,7 @@ def main():
         if cont["com tarifa"] < .5 * len(Q):
             raise RuntimeError(f"so {cont['com tarifa']} de {len(Q)} postos com tarifa")
         juntar_proprios(Q, postos)
-        velho = {"dia": hoje, "regra": REGRA, "lista": lista, "cartoes": cart, "sets": sets, "postos": postos, "novos": novos, "corr": corr}
+        velho = {"dia": hoje, "regra": REGRA, "lista": lista, "cartoes": cart, "sets": sets, "postos": postos, "novos": novos, "corr": corr, "evses": evses}
         print(f"MOBI.E: {len(S)} postos. No site: {len(P)} da Electroverse ({len(so_e)} fora da MOBI.E, {len(corr)} com a posicao corrigida) "
               f"e {len(novos)} so da MOBI.E. " + ", ".join(f"{v} {k}" for k, v in cont.items()))
     except Exception as e:
@@ -529,7 +540,7 @@ def main():
         if not velho: return 0
         velho["cartoes"] = cart
     gravar(velho)
-    return injetar(a.site, html, pasta, velho.get("novos") or [], velho.get("corr") or [])
+    return injetar(a.site, html, pasta, com_estado(velho.get("novos") or []), velho.get("corr") or [])
 
 
 if __name__ == "__main__":
