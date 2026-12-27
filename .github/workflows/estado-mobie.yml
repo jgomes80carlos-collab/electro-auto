@@ -26,6 +26,7 @@ jobs:
         run: python3 postos_mobie.py --estado "$RUNNER_TEMP/estado.json"
       - name: Gravar no ramo estado-mobie
         run: |
+          [ -s "$RUNNER_TEMP/estado.json" ] || { echo "Sem leitura nova: fica a anterior."; exit 0; }
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
           git checkout --orphan estado-mobie

@@ -306,7 +306,14 @@ def main():
     ap.add_argument("--teste", action="store_true", help="so confirma que a ntfy aceita mensagens com hora marcada")
     a = ap.parse_args()
     if a.estado:
-        J = ler_estado(io.BytesIO(oc.baixar(ESTADO, 4)), os.path.join(os.path.dirname(a.site), "outros.json"))   # a ligacao cai as vezes a meio: baixar() repete
+        try:   # a ligacao cai as vezes a meio: baixar() repete
+            J = ler_estado(io.BytesIO(oc.baixar(ESTADO, 4)), os.path.join(os.path.dirname(a.site), "outros.json"))
+        except Exception as e:   # uma leitura falhada nao faz mal: fica a anterior. So e erro se essa ja tiver mais de 3 horas
+            hora = datetime.datetime.fromisoformat(json.loads(oc.baixar(ESTADO_JSON))["asof"].replace("Z", "+00:00"))
+            if datetime.datetime.now(datetime.timezone.utc) - hora > datetime.timedelta(hours=3):
+                raise
+            print(f"::warning::Estado nao lido ({e}); fica o de {hora:%H:%M} UTC.")
+            return 0
         json.dump(J, open(a.estado, "w", encoding="utf-8"), separators=(",", ":"))
         print(f"Estado das {J['asof']}: {len(J['postos'])} postos.", dict(Counter(letra(p["evses"]) for p in J["postos"].values())))
         return 0
