@@ -9,7 +9,7 @@ let D=null,R=new Map(),CC=new Map(),CT='';
 const chave=r=>r[0]+'|'+(+r[12]).toFixed(5)+'|'+(+r[13]).toFixed(5);
 const id=c=>c.n+'|'+c.p,AH={n:'Sem cartão',p:'pagamento no posto',ah:1,r:0};
 const lzi=c=>c.idx&&/^(luzig|ynerluz|meo)/i.test(c.n); // os indexados têm a sua comparação (Indexados)
-// tarifas da própria IONITY em Portugal (app IONITY, com IVA; ionity.eu, dez/2026). A Plan2Charge só as tem para Espanha.
+// tarifas da própria IONITY em Portugal (app IONITY, com IVA; ionity.eu, dez/2026).
 // São preços «a partir de»: nos postos em que a tarifa da IONITY na MOBI.E é a mais alta somam-se 0,05 €/kWh (app: 0,59 em Albergaria, 0,64 em Leiria)
 const IOT=[{t:'T',v:.1,op:['IOY'],d0:3600,h:['06:00','22:00']}],IOA=[['App, sem subscrição',.59,0],['Motion',.44,5.99],['Power',.37,11.99],['Motion 365 (59,99 €/ano)',.46,5],['Power 365 (119,99 €/ano)',.38,10]]
   .map(([p,v,sub])=>({n:'IONITY',p,f:[{t:'E',v,op:['IOY'],pt:'DC'},...IOT],sub,q:0,r:+!!sub,io:1}));
@@ -73,9 +73,11 @@ function fixo(c,op,dc,kw,E,m,ti=Date.now()){const L=c.f.filter(k=>(!k.op||k.op.i
 function opc(fs,c,pl,E,m){const nomes=c.f==='DC'?['CCS','CHAdeMO']:c.f==='AC'?['T2']:[c.f==='CCS1'?'CCS':c.f],tf=nomes.map(n=>fs[n]).find(v=>v&&v.length)||[];
   let w=null;for(const i of tf){const o=operador(D.sets[i],pl,E,m);if(!o)return null;if(w==null||o.t>w)w=o.t}return w}
 // custo de E kWh em m minutos com o cartão k; a parte em vazio é a da carga de h horas que começa em ti
+const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function custoK(x,c,k,E,m,h,ti,reg_,ah){const [op,rede,reg]=x,dc=eDC(c),iv=IVA[reg];
   if(k.ah)return ah==null?null:ah*iv;
-  if(k.f){const t=k.n==='GoldEnergy'&&!rede?null:fixo(k,op,dc,c.kw,E,m,ti);return t!=null&&k.io&&ioCara(x)?t+.05*E:t}
+  if(k.ts){const z=x[4]&&x[4][k.ts],[a,b]=x[4]?x[4].h:[];return !z||!dc?null:E*(z[1]-(z[1]-z[0])*hora([hhmm(a),hhmm((b+1439)%1440)],0,m,ti))} // Tesla: preço por posto e por hora
+  if(k.f){const t=!rede&&!k.f.some(z=>z.op)?null:fixo(k,op,dc,c.kw,E,m,ti);return t!=null&&k.io&&ioCara(x)?t+.05*E:t}
   if(!rede||reg_==null||(k.ac&&dc))return null;
   const v=fracVazio(k.c,h,ti);return (reg_+E*(k.e[0]*(1-v)+k.e[1]*v+k.iec)+k.at)*iv}
 function precos(r,c,ti=Date.now()){ // [{c,t}] por ordem de preço, para a ficha c
@@ -187,18 +189,18 @@ function corpo(r,sel){if(assina()!==CT)ganho(r);const L=fichas(r,subs()),j=sel??
   const p=ps[0],df=te==null?null:te-p.t;
   let h=nome+(df==null?'':df>=MIN?`<div class="oc-m oc-v">Mais barato com ${esc(p.c.n)}: poupas ${eur(df)} face à Electroverse${p.c.q?' (se o posto aceitar este cartão)':''}</div>`:df<=-MIN?`<div class="oc-m">✅ A Electroverse é a mais barata: ${eur(-df)} menos do que a melhor alternativa</div>`:`<div class="oc-m">Custa praticamente o mesmo que a Electroverse</div>`);
   h+='<ol>'+ps.slice(0,3).map(k=>{const d=te==null?null:te-k.t;return `<li><span>${esc(k.c.n)} <small>${esc(k.c.p)}${k.c.sub?', '+eur(k.c.sub)+'/mês não incluídos':''}${k.c.q?' · ⚠️ confirma na app se aceita este posto':''}</small></span><b>${eur(k.t)}${d==null||Math.abs(d)<.005?'':`<small class="${d>0?'oc-b':'oc-c'}">${d>0?'−':'+'}${eur(Math.abs(d))}</small>`}</b></li>`}).join('')+'</ol>';
-  h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. ${x&&x[1]&&!Object.keys(x[3]).length?porque(r)+' Só entram os cartões de preço fixo. ':''}Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="https://plan2charge.app/" target="_blank" rel="noopener">Plan2Charge</a>, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
+  h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. ${x&&x[1]&&!Object.keys(x[3]).length?porque(r)+' Só entram os cartões de preço fixo. ':''}Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="${esc(p.c.url||'https://www.mobie.pt/')}" target="_blank" rel="noopener">${esc(p.c.n)}</a>${p.c.visto?' (visto a '+p.c.visto.split('-').reverse().join('/')+')':''}, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
   return h}
 // ---- escolha da ficha, no topo do posto: vale para as três comparações
 const nomeF=c=>`${c.f==='T2'?'Tipo 2':c.f}${c.kw?' '+String(c.kw).replace('.',',')+' kW':''}`;
 const melhorDe=(r,c)=>tudo(r,c,ini())[0]||null;
 // ---- sugestão: assinaturas que baixam o preço nesta ficha e que ainda não estão escolhidas
-const ASS=[['pd','Powerdot',.25,1.99],['io','IONITY',.38,11.99]],MARCAS=/bmw|mini|mercedes|porsche|audi|elli|hyundai/i;
+const ASS=[['pd','Powerdot',.25,1.99],['io','IONITY',.38,11.99]],MARCAS=/miio|bmw|mini|mercedes|porsche|audi|elli|hyundai/i;
 function sugere(r,c){const o=tudo(r,c,ini())[0],x=R.get(chave(r)),L=[];if(!o)return '';const {E,h}=cargaC(eDC(c),c.kw),SB=subs();
   const te=ev(r,c);if(te!=null)for(const [k,op,d,sub] of ASS)if(r[4]===op&&!SB[k])L.push({n:'assinatura '+op+' da Electroverse',sub,t:te-E*c.p*d,b:'e:'+k});
-  if(x)for(const k of todos())if(k.sub>0&&!usa(k)&&!k.q&&!MARCAS.test(k.n)&&!/365/.test(k.p)){const t=custoK(x,c,k,E,h*60,h,ini(),opc(x[3],c,'r',E,h*60),null);if(t!=null&&isFinite(t))L.push({n:k.n+' '+k.p,sub:k.sub,t,b:'c:'+id(k)})}
+  if(x)for(const k of todos())if((k.sub>0||k.cond)&&!usa(k)&&!k.q&&!MARCAS.test(k.n)&&!/365/.test(k.p)){const t=custoK(x,c,k,E,h*60,h,ini(),opc(x[3],c,'r',E,h*60),null);if(t!=null&&isFinite(t))L.push({n:k.n+' '+k.p,cond:k.cond,sub:k.sub||0,t,b:'c:'+id(k)})}
   const B=L.filter(k=>o.t-k.t>=MIN).sort((a,b)=>a.t+a.sub-b.t-b.sub).slice(0,3);if(!B.length)return '';
-  return `<div class="as"><b>Mais barato com assinatura</b>${B.map(k=>{const g=o.t-k.t,n=Math.ceil(k.sub/g-1e-9);return `<div><span>${esc(k.n)} <small>${eur(k.sub)}/mês · ${n<=1?'compensa logo nesta carga':`compensa a partir de ${n} cargas destas por mês`}</small></span><b>${eur(k.t)}<small>menos ${eur(g)}</small></b><button type="button" data-as="${esc(k.b)}">Já tenho</button></div>`}).join('')}</div>`}
+  return `<div class="as"><b>Mais barato com assinatura ou desconto</b>${B.map(k=>{const g=o.t-k.t,n=Math.ceil(k.sub/g-1e-9);return `<div><span>${esc(k.n)} <small>${k.cond?esc(k.cond):`${eur(k.sub)}/mês · ${n<=1?'compensa logo nesta carga':`compensa a partir de ${n} cargas destas por mês`}`}</small></span><b>${eur(k.t)}<small>menos ${eur(g)}</small></b><button type="button" data-as="${esc(k.b)}">Já tenho</button></div>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-as]');if(!b)return;const p=b.closest('.xp'),[t,v]=[b.dataset.as[0],b.dataset.as.slice(2)];
   if(t==='e'){const c=$('sub'+v);if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}}
   else{S.oc=[...todos().filter(usa).map(id),v];sv();if($('oc-l'))lista();refaz()}
@@ -243,7 +245,7 @@ function paineis(){
   if(pf&&!$('oc-f')){const l=document.createElement('label');l.className='oc-f';l.innerHTML='<input type="checkbox" id="oc-f"> Só postos mais baratos com outro cartão';($('xfm')?$('xfm').lastElementChild:pf).append(grupo('Outros cartões',l));
     const c=$('oc-f');c.checked=!!S.ocf;c.addEventListener('change',()=>{S.ocf=c.checked;sv();refaz()})}
   if(pc&&!$('oc-l')){const d=document.createElement('div');d.className='oc-p';
-    d.innerHTML=`<div>Escolhe os cartões que tens ou podes pedir. O preço principal de cada posto é o mais baixo entre estes e a Electroverse.</div><input type="search" id="oc-q" placeholder="Procurar cartão" aria-label="Procurar cartão"><div class="oc-bt"><button type="button" data-a="p">Repor os recomendados</button><button type="button" data-a="n">Desmarcar todos</button></div><div class="oc-l" id="oc-l"></div><small>Marcados de início: os que qualquer pessoa pode pedir, sem mensalidade. Os outros pedem contrato, ser sócio, mensalidade ou ter um carro da marca. Tarifas da Plan2Charge de ${data()}; as da IONITY são as da app dela («a partir de», ionity.eu, dezembro de 2026). Quando o preço depende da tensão do posto, conto o mais alto.</small>`;
+    d.innerHTML=`<div>Escolhe os cartões que tens ou podes pedir. O preço principal de cada posto é o mais baixo entre estes e a Electroverse.</div><input type="search" id="oc-q" placeholder="Procurar cartão" aria-label="Procurar cartão"><div class="oc-bt"><button type="button" data-a="p">Repor os recomendados</button><button type="button" data-a="n">Desmarcar todos</button></div><div class="oc-l" id="oc-l"></div><small>Marcados de início: os que qualquer pessoa pode pedir, sem mensalidade. Os outros pedem contrato, ser sócio, mensalidade ou ter um carro da marca. Tarifas da nossa tabela de ${data()}, lidas nas páginas de cada empresa ou em comparadores públicos; as da IONITY são as da app dela («a partir de», ionity.eu, dezembro de 2026). Quando o preço depende da tensão do posto, conto o mais alto.</small>`;
     const g=document.createElement('details');g.className='xsec';g.innerHTML='<summary><span>Os meus cartões</span><em></em></summary><div class="xsb"></div>';g.lastChild.append(d);pc.append(g);lista();
     $('oc-l').addEventListener('change',()=>{const vis=[...$('oc-l').querySelectorAll('input:checked')].map(i=>i.value);S.oc=vis.filter(v=>!v.startsWith('ix:'));S.ixc=vis.filter(v=>v.startsWith('ix:')).map(v=>v.slice(3));sv();conta();refaz()});
     $('oc-q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('oc-l').querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))});
