@@ -627,6 +627,8 @@ def atualizar_pagina(html, P, paises, prev, hoje, nmud):
 def aplicar_assinaturas(html):
     """Acrescenta as assinaturas PowerDot (-25%) e IONITY (-40%) no preco do kWh, com caixas de seleção. Idempotente."""
     if 'id="subpd"' in html:
+        # desconto da IONITY em Portugal: 38 % (electroverse.com, dez/2026)
+        html = html.replace("Assinatura IONITY (−40% kWh)", "Assinatura IONITY (−38% kWh)").replace("io:{op:'IONITY',d:0.40}", "io:{op:'IONITY',d:0.38}").replace("desce 25% ou 40%", "desce 25% ou 38%")
         t = "try{const sv=JSON.parse(localStorage.getItem('ev-f2')||'{}');sv.cat=Object.assign({},st.cat,sv.cat);Object.assign(st,sv,{shown:60})}catch(e){}"
         if "typeof st.sub" not in html and html.count(t) == 1:  # versoes anteriores: normalizar o valor guardado
             html = html.replace(t, t + "\nif(!st.sub||typeof st.sub!=='object')st.sub={pd:false,io:false};")
@@ -1417,7 +1419,7 @@ details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6
 .xp details.xsec>summary{min-height:46px;font-size:14.5px}.xp details.xsec>summary>em{font-size:13.5px}.pp .xsb table{margin-bottom:10px}
 /* ficha do posto: preço em grande com a cor do mapa, estado ao lado, dois botões */
 .xph{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;padding-right:14px}.xph>div{flex:1;min-width:0}.xph h3{overflow-wrap:anywhere}.xph .ad{margin:0;font-size:13px}.pp .xph .xfb{all:unset;flex:none;box-sizing:border-box;width:44px;height:44px;margin:-6px -6px 0 0;display:grid;place-items:center;font-size:25px;line-height:1;cursor:pointer;color:var(--mute);border-radius:12px}.pp .xph .xfb[aria-pressed=true]{color:#e09400}.pp .xph .xfb:focus-visible{outline:3px solid var(--casa)}
-.xpg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xpg b{padding:6px 12px 7px;border-radius:12px;background:var(--pc);color:var(--pt)}.xpg>small{flex:1 0 100%}.xpg strong{color:var(--ink)}.xsec.xev{border-left:4px solid var(--bt)!important;padding-left:10px!important}.xevn{margin:0!important}
+.xpg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xpg b{padding:6px 12px 7px;border-radius:12px;background:var(--pc);color:var(--pt)}.xpg>small{flex:1 0 100%}.xpg strong{color:var(--ink)}.xsec.xev{border-left:4px solid var(--bt)!important;padding-left:10px!important}.xevn{margin:0!important}.pp .lv{margin:12px 0 4px}.xpmo{all:unset;box-sizing:border-box;position:sticky;bottom:0;display:block;width:100%;min-height:40px;line-height:40px;margin-top:-40px;text-align:center;font-size:14px;font-weight:600;color:var(--bt);background:linear-gradient(transparent,var(--bg) 45%);cursor:pointer}.xpmo[hidden]{display:none}.xpmo:focus-visible{outline:3px solid var(--casa)}
 .xpe{display:inline-flex;flex-direction:column;padding-left:18px;position:relative;font-weight:600;font-size:15px;line-height:1.2}.xpe[hidden]{display:none}.xpe small{font-weight:400;font-size:12px!important}.xpe::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%;background:#8b97a0}.xpe[data-e=A]::before{background:#22a06b}.xpe[data-e=C]::before{background:#eda320}.xpe[data-e=O]::before{background:#c2372b}
 .xpa{grid-template-columns:1.25fr 1fr}.pp .xpa .xnv{display:grid;grid-template-columns:1.2fr 1fr;gap:1px;padding:0;border-radius:12px;overflow:hidden;align-items:stretch}.pp .xpa .xnv a{display:grid;place-items:center;border-radius:0;font-size:14px}
 /* símbolo do operador */
@@ -1625,17 +1627,24 @@ function popF(html){const w=document.createElement('div');w.innerHTML=html;const
     const t=q('.tag'),h=q('h3'),ad=q('.ad'),hd=document.createElement('div');if(t)t.remove();hd.className='xph';hd.innerHTML=opB(val('Operador'))+'<div></div>';h.before(hd);hd.lastChild.append(h,ad);if(r)g.firstChild.insertAdjacentHTML('afterend',estE(r))}
   const ac=document.createElement('div');ac.className='xpa';const fb=q('.xfb'),cb=q('.xlgb');if(lk){const nv=document.createElement('span'),a=lk.lastElementChild,m=/destination=([-\d.]+),([-\d.]+)/.exec(a.href);nv.className='xnv';nv.append(a);if(m)nv.insertAdjacentHTML('beforeend',wzA(m[1],m[2]));ac.append(nv)}if(cb){cb.textContent='Carreguei aqui';ac.append(cb)}if(fb){fb.textContent=fb.getAttribute('aria-pressed')==='true'?'★':'☆';fb.setAttribute('aria-label','Favorito');fb.title='Favorito';q('.xph').append(fb)}
   const cus=()=>{const c=x.querySelector('.xc input:checked');return c?c.closest('label').querySelector('b').textContent:''},oc=q('.oc:not(.ix)'),ix=q('.ix'),av=[...x.children].find(e=>e.classList.contains('xav')),rf=q('.xlg'),xd=q('.xd');
-  x.prepend(...[g,q('.xld'),av,ac,lv,rf,q('.fi')].filter(Boolean));
+  const ld=q('.xld');x.prepend(...[g,ld&&ld.classList.contains('xldv')?ld:null,av,ac,rf,q('.fi')].filter(Boolean));
   if(rr&&mb(rr))mbO().cab(w,rr,mb(rr).j);
   const ne=document.createElement('p');ne.className='xevn';ne.textContent=rr&&!rr[14]?'Este posto não funciona com a Electroverse.':'Sem preço na Electroverse.';
   const dc=T('Electroverse',xc?cus():'sem preço',[xc||ne]);dc.classList.add('xev');dc.addEventListener('change',()=>setTimeout(()=>dc.querySelector('em').textContent=cus(),0));
-  T('Outros cartões',oc?oc.dataset.r:'',[oc]);
-  T('Indexados',ix?ix.dataset.r:'',[ix]);
+  T('Outros cartões',oc?oc.dataset.r||'sem preço':'',[oc]);
+  T('Indexados',ix?ix.dataset.r||'sem preço':'',[ix]);
+  x.append(...[lv,ld&&!ld.classList.contains('xldv')?ld:null].filter(Boolean));
   {const xh=q('.xh'),r=xh&&KM.get(xh.dataset.k),d=xh&&xh.firstChild&&T('Histórico na Electroverse',r?histR(r):'',[xh]);if(d){d.classList.add('xhd2');d.open=!!d.querySelector('svg')}}
   T('Horas mais livres','',[q('.xocw')]);
   if(lk&&KM.has((q('.xh')||{dataset:{}}).dataset.k)){const b=document.createElement('button');b.type='button';b.textContent='Navegar aqui';b.dataset.navI=P.indexOf(KM.get(q('.xh').dataset.k));lk.prepend(b)}
   T('Todos os dados','',[xd,tb,q('.xwat'),q('.xshb'),lk]);
+  const mais=document.createElement('button');mais.type='button';mais.className='xpmo';mais.hidden=true;mais.textContent='Ver mais ↓';w.append(mais);
   return w}
+// a ficha é mais alta do que a janela: enquanto houver mais para ver, fica um botão no fundo
+map.on('popupopen',e=>{const el=e.popup.getElement(),c=el&&el.querySelector('.leaflet-popup-content'),b=c&&c.querySelector('.xpmo'),p=c&&c.querySelector('.pp');if(!b||!p||c._mais)return;c._mais=1;
+  const v=()=>{const b=c.querySelector('.xpmo');if(b)b.hidden=c.scrollHeight-c.scrollTop-c.clientHeight<24};
+  c.addEventListener('scroll',v,{passive:true});c.addEventListener('click',e=>{if(e.target.closest('.xpmo'))c.scrollBy({top:c.clientHeight*.75,behavior:'smooth'})});
+  if(window.ResizeObserver)new ResizeObserver(v).observe(p);v()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('xsec')&&d.closest('.leaflet-popup')&&map._popup)try{map._popup._updateLayout();map._popup._updatePosition();map._popup._adjustPan()}catch(_){}},true);
 // datas da última atualização: recolha completa (dia no cabeçalho; hora pelos postos caros), leitura rápida dos baratos e estado (ESD, hora de Portugal)
 const PRD=(m=>m&&new Date(+m[3],m[2]-1,+m[1]))(/preços recolhidos a (\d\d)\/(\d\d)\/(\d{4})/.exec((document.querySelector('.sub')||document.body).textContent));
