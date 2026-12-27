@@ -1417,7 +1417,7 @@ details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6
 .xp details.xsec>summary{min-height:46px;font-size:14.5px}.xp details.xsec>summary>em{font-size:13.5px}.pp .xsb table{margin-bottom:10px}
 /* ficha do posto: preço em grande com a cor do mapa, estado ao lado, dois botões */
 .xph{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;padding-right:14px}.xph>div{flex:1;min-width:0}.xph h3{overflow-wrap:anywhere}.xph .ad{margin:0;font-size:13px}.pp .xph .xfb{all:unset;flex:none;box-sizing:border-box;width:44px;height:44px;margin:-6px -6px 0 0;display:grid;place-items:center;font-size:25px;line-height:1;cursor:pointer;color:var(--mute);border-radius:12px}.pp .xph .xfb[aria-pressed=true]{color:#e09400}.pp .xph .xfb:focus-visible{outline:3px solid var(--casa)}
-.xpg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xpg b{padding:6px 12px 7px;border-radius:12px;background:var(--pc);color:var(--pt)}.xpg>small{flex:1 0 100%}
+.xpg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xpg b{padding:6px 12px 7px;border-radius:12px;background:var(--pc);color:var(--pt)}.xpg>small{flex:1 0 100%}.xpg strong{color:var(--ink)}.xsec.xev{border-left:4px solid var(--bt)!important;padding-left:10px!important}.xevn{margin:0!important}
 .xpe{display:inline-flex;flex-direction:column;padding-left:18px;position:relative;font-weight:600;font-size:15px;line-height:1.2}.xpe[hidden]{display:none}.xpe small{font-weight:400;font-size:12px!important}.xpe::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%;background:#8b97a0}.xpe[data-e=A]::before{background:#22a06b}.xpe[data-e=C]::before{background:#eda320}.xpe[data-e=O]::before{background:#c2372b}
 .xpa{grid-template-columns:1.25fr 1fr}.pp .xpa .xnv{display:grid;grid-template-columns:1.2fr 1fr;gap:1px;padding:0;border-radius:12px;overflow:hidden;align-items:stretch}.pp .xpa .xnv a{display:grid;place-items:center;border-radius:0;font-size:14px}
 /* símbolo do operador */
@@ -1515,10 +1515,10 @@ function conns(r){
   if(Array.isArray(r[17])&&r[17].length)return r[17].map(c=>({f:c[0]||'?',kw:+c[1]||0,p:c[2]==null?null:c[2]*d,fee:+c[3]||0,mn:+c[4]||0,n:c[5]||1}));
   // sem dados por conector: um conector por cada potência conhecida (as baratas ao preço mais baixo; a máxima, se não for barata, ao preço mais alto)
   const pc=[...new Set(String(r[6]||'').split(';').map(Number).filter(v=>v>0))],mx=+r[5]||0,L_=[];
-  pc.sort((a,b)=>b-a).forEach(kw=>L_.push({f:kw>22?'DC':'AC',kw,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1}));
-  if(mx&&!pc.includes(mx))L_.unshift({f:mx>22?'DC':'AC',kw:mx,p:pc.length&&r[8]!=null?r[8]*d:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
-  if(!L_.length)L_.push({f:'AC',kw:0,p:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
-  if(mx>22&&!L_.some(c=>c.f==='AC'))L_.push({f:'AC',kw:22,p:r[8]!=null?r[8]*d:ep(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1,su:1});
+  pc.sort((a,b)=>b-a).forEach(kw=>L_.push({f:kw>22?'DC':'AC',kw,p:epE(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1}));
+  if(mx&&!pc.includes(mx))L_.unshift({f:mx>22?'DC':'AC',kw:mx,p:pc.length&&r[8]!=null?r[8]*d:epE(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
+  if(!L_.length)L_.push({f:'AC',kw:0,p:epE(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1});
+  if(mx>22&&!L_.some(c=>c.f==='AC'))L_.push({f:'AC',kw:22,p:r[8]!=null?r[8]*d:epE(r),fee:+r[9]||0,mn:+r[10]||0,n:1,ap:1,su:1});
   return L_;
 }
 const isDC=c=>DCS.has(c.f)||c.f==='DC'||(c.f!=='T2'&&c.f!=='AC'&&c.kw>22);
@@ -1539,11 +1539,21 @@ function sim(c,V,a,b,ck){
 const casa=(ck,a,b)=>{const {E,h}=carga(ck,false,hkOf(ck),a,b);return {kwh:E,h,tot:E*hpOf(ck)}};
 function melhor(r){const V=XV[carK()];let best=null;
   conns(r).forEach((c,j)=>{if(!serve(c,V))return;const s=sim(c,V);if(s&&(!best||s.tot<best.s.tot-1e-9||(Math.abs(s.tot-best.s.tot)<1e-9&&s.h<best.s.h)))best={c,s,j}});return best}
+// ---- o mais barato de todos os cartões (contas em outros_cartoes.py); enquanto esses dados não chegam, vale a Electroverse
+const mbO=()=>window.EVOC&&EVOC.best?EVOC:null,mb=(r,ck)=>{const o=mbO();return o?o.best(r,ck):null},uso=r=>!!(r[14]||mb(r));
+// conectores com a melhor opção de cada ficha; pe = €/kWh com tudo incluído, cd = cartão
+function connsB(r,ck){const o=mbO(),L=conns(r);if(!o)return L;const B=o.porFicha(r,ck);return L.map((c,j)=>{const b=B[j];return b?{...c,...o.linha(r,b,ck),pe:b.pe,zero:b.zero,cd:b.n}:{...c,p:null}})}
+const peC=c=>c.pe??c.p,cdT=c=>c&&c.cd?' com '+esc(c.cd):'';
+function melhorT(r,ck){const o=mbO(),b=o&&o.best(r,ck);if(!o)return melhor(r);if(!b||!serve(b.c,XV[ck||carK()]))return null;return {c:{...conns(r)[b.j],pe:b.pe,cd:b.n},j:b.j,s:{kwh:b.E,h:b.h,tot:b.t,kw:b.E/b.h}}}
+const cart=r=>{const b=mb(r);return b?'com '+esc(b.n)+(b.k&&b.k.q?' (confirma se aceita)':''):r[7]==null?'':'Electroverse'+(r[9]?' · + '+eur(r[9])+' ativ.':'')},semAt=r=>{const o=mbO(),b=mb(r);return b?!o.linha(r,b).fee:!r[9]};
+// preço principal da ficha do posto
+function cab(g,r,o,q){if(!o)return;const n=nivE(o.pe,o.zero);g.style.setProperty('--pc',COR[n]);g.style.setProperty('--pt',n==='m'?'#1d1500':'#fff');g.querySelector('b').textContent=eur(o.pe)+'/kWh';
+  g.lastElementChild.innerHTML=`com <strong>${esc(o.n)}</strong>${o.k&&o.k.p?' ('+esc(o.k.p)+')':''} · ≈ ${eur(o.t)} de ${S.sa} a ${S.sb} %, tudo incluído${q?', '+esc(q):''}${o.ix&&o.ix.e?' · estimativa':''}${o.k&&o.k.q?' · confirma na app se aceita este posto':''}${o.k&&o.k.sub?' · + '+eur(o.k.sub)+'/mês':''}`}
 let CT='',CC=[];
-function custo(r,i){const t=carK()+'|'+S.sa+'|'+S.sb+'|'+st.sub.pd+st.sub.io;if(t!==CT){CT=t;CC=[]}if(i==null)return melhor(r);return CC[i]!==undefined?CC[i]:(CC[i]=melhor(r))}
+function custo(r,i){if(mbO())return melhorT(r);const t=carK()+'|'+S.sa+'|'+S.sb+'|'+st.sub.pd+st.sub.io;if(t!==CT){CT=t;CC=[]}if(i==null)return melhor(r);return CC[i]!==undefined?CC[i]:(CC[i]=melhor(r))}
 // ---- filtros
 const allK=()=>S.kc.ac&&S.kc.dc&&S.kc.hp;
-const kwOk=r=>{if(allK())return true;const lim=st.mx<MXA?st.mx+1e-9:Infinity;return conns(r).some(c=>{const k=cls(c);return k&&S.kc[k]&&(lim===Infinity||(c.p!=null&&c.p<=lim))})};
+const kwOk=r=>{if(allK())return true;const lim=st.mx<MXA?st.mx+1e-9:Infinity;const o=mbO(),B=o&&o.porFicha(r);return conns(r).some((c,j)=>{const k=cls(c),p=B?B[j]&&B[j].pe:c.p;return k&&S.kc[k]&&(lim===Infinity||(p!=null&&p<=lim))})};
 const opOk=r=>!OPS||OPS.has(r[4]);
 const favOk=r=>!S.fo||FAV.has(key(r));
 const hav=(a,b,c,d)=>{const t=Math.PI/180,x=Math.sin((c-a)*t/2),y=Math.sin((d-b)*t/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a*t)*Math.cos(c*t)*y*y))};
@@ -1551,7 +1561,7 @@ const dist=r=>ME?hav(ME.lat,ME.lon,r[12],r[13]):null;
 const cmp=(x,y)=>{if(S.ord==='d'&&ME)return dist(x[0])-dist(y[0]);if(S.ord==='c'){const a=custo(x[0],x[1]),b=custo(y[0],y[1]);return (a?a.s.tot:1e9)-(b?b.s.tot:1e9)}return 0};
 const fk=v=>v<1?Math.round(v*1000)+' m':v.toLocaleString('pt-PT',{maximumFractionDigits:v<10?1:0})+' km';
 const fmin=h=>{const m=Math.round(h*60);return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')};
-const li=(r,i)=>{const o=[];if(S.ord==='c'){const b=custo(r,i);o.push(b?'≈ '+eur(b.s.tot):'sem custo')}if(ME)o.push('📍 '+fk(dist(r)));if(RT.tk&&RT.si&&RT.si[i]&&RT.tk[i])o.unshift(tomN(RT.tk[i])+': '+eur(RT.tk[i].p));return o.length?'<small class="xli">'+o.join(' · ')+'</small>':''};
+const li=(r,i)=>{const o=[];if(S.ord==='c'){const b=custo(r,i);o.push(b?'≈ '+eur(b.s.tot):'sem custo')}if(ME)o.push('📍 '+fk(dist(r)));if(RT.tk&&RT.si&&RT.si[i]&&RT.tk[i])o.unshift(tomN(RT.tk[i])+': '+eur(peC(RT.tk[i])));return o.length?'<small class="xli">'+o.join(' · ')+'</small>':''};
 const star=r=>(FAV.has(key(r))?'<span class="xst" title="Favorito">★</span>':'')+(r[16]==='O'||(r[15]!=null&&anom(r))?'<span class="xwr" title="Fora de serviço ou preço fora do normal">⚠️</span>':'');
 // ---- histórico de preço (historico.csv): degraus com o preço mais baixo de tabela
 const pf=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.'));
@@ -1581,7 +1591,7 @@ function hist(r){
   const dots=pts.slice(0,-1).filter(p=>p[1]!=null).map(p=>`<circle cx="${X_(p[0]).toFixed(1)}" cy="${Y_(p[1]).toFixed(1)}" r="2.6"/>`).join('');
   const e2=v=>v==null?'sem preço':v.toFixed(2).replace('.',',');
   const ult=ev.slice(-3).reverse().map(e=>`${dd(e[0])}: ${e[1]==='novo'?'novo, ':e[1]==='saiu'?'saiu do mapa':e2(e[2])+' → '}${e[1]==='saiu'?'':e2(e[3])}`).join(' · ');
-  return `<div class="xhs"><b>Histórico do preço mais baixo</b> <small>(tabela, €/kWh)</small>
+  return `<div class="xhs"><b>Histórico do preço mais baixo na Electroverse</b> <small>(tabela, €/kWh)</small>
 <svg viewBox="0 0 ${W} ${Hh}" width="100%" role="img" aria-label="Gráfico do histórico de preço"><g class="xga"><line x1="${l}" x2="${W-rt}" y1="${Y_(hi)}" y2="${Y_(hi)}"/><line x1="${l}" x2="${W-rt}" y1="${Y_(lo)}" y2="${Y_(lo)}"/></g>
 <text x="${l-4}" y="${Y_(hi)+4}" text-anchor="end">${e2(hi)}</text><text x="${l-4}" y="${Y_(lo)+4}" text-anchor="end">${e2(lo)}</text>
 <text x="${l}" y="${Hh-4}">${new Date(x0).toISOString().slice(8,10)}/${new Date(x0).toISOString().slice(5,7)}</text><text x="${W-rt}" y="${Hh-4}" text-anchor="end">hoje</text>
@@ -1608,18 +1618,20 @@ function custoHtml(r,sel){
   return h+'</div>';
 }
 function popF(html){const w=document.createElement('div');w.innerHTML=html;const p=w.querySelector('.pp'),x=w.querySelector('.xp');if(!p||!x)return w;
-  const q=s=>w.querySelector(s),tb=p.querySelector(':scope>table'),lk=q('.lk'),lv=q('.lv'),xc=q('.xc'),T=(t,v,els)=>{els=els.filter(Boolean);if(!els.length)return;const d=document.createElement('details');d.className='xsec';d.innerHTML=`<summary><span>${t}</span><em></em></summary><div class="xsb"></div>`;d.querySelector('em').textContent=v||'';d.lastChild.append(...els);x.append(d);return d};
+  const q=s=>w.querySelector(s),tb=p.querySelector(':scope>table'),lk=q('.lk'),lv=q('.lv'),xc=q('.xc'),T=(t,v,els)=>{els=els.filter(Boolean);if(!els.length)return null;const d=document.createElement('details');d.className='xsec';d.innerHTML=`<summary><span>${t}</span><em></em></summary><div class="xsb"></div>`;d.querySelector('em').textContent=v||'';d.lastChild.append(...els);x.append(d);return d};
   const val=t=>{const l=tb&&[...tb.rows].find(l=>l.cells[0].textContent.startsWith(t));return l?l.cells[1].firstChild.textContent.trim():''};
-  const g=document.createElement('div');g.className='xpg';const at=val('Taxa'),mi=val('Por minuto');g.innerHTML='<b></b><small></small>';g.firstChild.textContent=val('Preço mais baixo');g.lastChild.textContent=[at&&at!=='nenhuma'?'+ '+at+' de ativação':'',mi&&mi!=='nada'?'+ '+mi:'',val('Operador')].filter(Boolean).join(' · ');
+  const g=document.createElement('div');g.className='xpg';const at=val('Taxa'),mi=val('Por minuto');g.innerHTML='<b></b><small></small>';g.firstChild.textContent=val('Preço mais baixo');const rr=KM.get((q('.xh')||{dataset:{}}).dataset.k);g.lastChild.textContent=[at&&at!=='nenhuma'?'+ '+at+' de ativação':'',mi&&mi!=='nada'?'+ '+mi:'',val('Operador')].filter(Boolean).join(' · ');
   {const e=parseFloat(g.firstChild.textContent.replace(',','.')),n=isNaN(e)?'s':e===0?'g':e<0.20?'b':e<0.45?'m':'c',r=KM.get((q('.xh')||{dataset:{}}).dataset.k);g.style.setProperty('--pc',COR[n]);g.style.setProperty('--pt',n==='m'||n==='s'?'#1d1500':'#fff');if(isNaN(e))g.firstChild.textContent='Sem preço';
     const t=q('.tag'),h=q('h3'),ad=q('.ad'),hd=document.createElement('div');if(t)t.remove();hd.className='xph';hd.innerHTML=opB(val('Operador'))+'<div></div>';h.before(hd);hd.lastChild.append(h,ad);if(r)g.firstChild.insertAdjacentHTML('afterend',estE(r))}
   const ac=document.createElement('div');ac.className='xpa';const fb=q('.xfb'),cb=q('.xlgb');if(lk){const nv=document.createElement('span'),a=lk.lastElementChild,m=/destination=([-\d.]+),([-\d.]+)/.exec(a.href);nv.className='xnv';nv.append(a);if(m)nv.insertAdjacentHTML('beforeend',wzA(m[1],m[2]));ac.append(nv)}if(cb){cb.textContent='Carreguei aqui';ac.append(cb)}if(fb){fb.textContent=fb.getAttribute('aria-pressed')==='true'?'★':'☆';fb.setAttribute('aria-label','Favorito');fb.title='Favorito';q('.xph').append(fb)}
   const cus=()=>{const c=x.querySelector('.xc input:checked');return c?c.closest('label').querySelector('b').textContent:''},oc=q('.oc:not(.ix)'),ix=q('.ix'),av=[...x.children].find(e=>e.classList.contains('xav')),rf=q('.xlg'),xd=q('.xd');
   x.prepend(...[g,q('.xld'),av,ac,lv,rf,q('.fi')].filter(Boolean));
-  const dc=T('Custo do carregamento',cus(),[xc]);if(dc)dc.addEventListener('change',()=>setTimeout(()=>dc.querySelector('em').textContent=cus(),0));
+  if(rr&&mb(rr))mbO().cab(w,rr,mb(rr).j);
+  const ne=document.createElement('p');ne.className='xevn';ne.textContent=rr&&!rr[14]?'Este posto não funciona com a Electroverse.':'Sem preço na Electroverse.';
+  const dc=T('Electroverse',xc?cus():'sem preço',[xc||ne]);dc.classList.add('xev');dc.addEventListener('change',()=>setTimeout(()=>dc.querySelector('em').textContent=cus(),0));
   T('Outros cartões',oc?oc.dataset.r:'',[oc]);
   T('Indexados',ix?ix.dataset.r:'',[ix]);
-  {const xh=q('.xh'),r=xh&&KM.get(xh.dataset.k),d=xh&&xh.firstChild&&T('Histórico do preço',r?histR(r):'',[xh]);if(d){d.classList.add('xhd2');d.open=!!d.querySelector('svg');if(d.open&&dc)dc.before(d)}}
+  {const xh=q('.xh'),r=xh&&KM.get(xh.dataset.k),d=xh&&xh.firstChild&&T('Histórico na Electroverse',r?histR(r):'',[xh]);if(d){d.classList.add('xhd2');d.open=!!d.querySelector('svg')}}
   T('Horas mais livres','',[q('.xocw')]);
   if(lk&&KM.has((q('.xh')||{dataset:{}}).dataset.k)){const b=document.createElement('button');b.type='button';b.textContent='Navegar aqui';b.dataset.navI=P.indexOf(KM.get(q('.xh').dataset.k));lk.prepend(b)}
   T('Todos os dados','',[xd,tb,q('.xwat'),q('.xshb'),lk]);
@@ -1643,20 +1655,20 @@ function lidoTxt(r){const hm=d=>d.toLocaleTimeString('pt-PT',{hour:'2-digit',min
   return `<small class="xld${n>2?' xldv':''}">Preço lido ${t}${n>2?': confirma antes de ires':''}</small>`}
 function pop(r){
   const f=FAV.has(key(r)),d=dist(r);
-  return `<div class="xp">${lidoTxt(r)}${aviso(r)}${custoHtml(r)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xocw" data-k="${esc(key(r))}">${ocHtml(r)}</div><div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
+  return `<div class="xp">${lidoTxt(r)}${aviso(r)}${custoHtml(r,(mb(r)||{}).j)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xocw" data-k="${esc(key(r))}">${ocHtml(r)}</div><div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
     `<button type="button" class="xfb" data-k="${esc(key(r))}" aria-pressed="${f}">${f?'★ Favorito':'☆ Favorito'}</button><button type="button" class="xlgb">⚡ Carreguei aqui</button><button type="button" class="xwat" data-k="${esc(key(r))}">${WAT.has(key(r))?'🔔 À espera que fique livre… (tocar para parar)':'🔔 Avisar quando ficar livre'}</button><button type="button" class="xshb" data-k="${esc(key(r))}">📤 Partilhar este posto</button>${regForm(r)}</div>`;
 }
 // ---- perto de ti: os 3 postos que mais compensam (custo da carga + energia e tempo da ida e volta), com os filtros ativos
 const MEK='ev-me';let MEV=false;
 const meGuarda=()=>{MEV=false;try{localStorage.setItem(MEK,JSON.stringify([+ME.lat.toFixed(3),+ME.lon.toFixed(3),Date.now()]))}catch(e){}};
 const vistaPt=()=>map.fitBounds(CONT,{animate:false});
-function perto(){const B=cur.filter(([r])=>ep(r)!=null&&r[14]&&r[16]!=='O').map(([r,i])=>({r,i,d:dist(r)})),ck=carK(),kk=2*1.3*(consUse(ck)/100*hpOf(ck)+(+S.tv||0)/50);
+function perto(){const B=cur.filter(([r])=>ep(r)!=null&&uso(r)&&r[16]!=='O').map(([r,i])=>({r,i,d:dist(r)})),ck=carK(),kk=2*1.3*(consUse(ck)/100*hpOf(ck)+(+S.tv||0)/50);
   for(const R of [25,50]){const L_=B.filter(x=>x.d<=R).map(x=>{const b=custo(x.r,x.i);return b?{...x,c:b.c,t:b.s.tot,v:b.s.tot+x.d*kk}:null}).filter(Boolean);if(L_.length>=3||R===50)return L_.sort((a,b)=>a.v-b.v).slice(0,3)}}
 function ptFill(){const b=$('xpt');if(!b)return;
   if(RT.off){b.hidden=true;return}b.hidden=false;
   if(!ME){b.innerHTML='<button type="button" class="xptg" data-loc="1">📍 Mostrar os 3 postos que mais compensam perto de ti</button>';return}
   const L_=perto();b.innerHTML=`<p>${MEV?'Perto da tua última localização':'O que mais compensa perto de ti'} <small>${esc(XV[carK()].n.replace(/ \(.*/,''))}, ${S.sa}→${S.sb} %</small>${MEV?' <button type="button" class="xptl" data-loc="1">Atualizar</button>':''}</p>`+
-    (L_.length?`<div class="xptr">${L_.map(x=>`<button type="button" data-pt="${x.i}"><i style="background:${colorOf(x.r)}"></i><span><b>${esc(x.r[0])}</b><small>a ${fk(x.d)} · ${tomN(x.c)}, ${eur(x.c.p)}/kWh</small></span><em>${eur(x.t)}</em></button>`).join('')}</div>`:'<p class="xptn">Nenhum posto a menos de 50 km com estes filtros.</p>')}
+    (L_.length?`<div class="xptr">${L_.map(x=>`<button type="button" data-pt="${x.i}"><i style="background:${colorOf(x.r)}"></i><span><b>${esc(x.r[0])}</b><small>a ${fk(x.d)} · ${tomN(x.c)}, ${eur(peC(x.c))}/kWh${cdT(x.c)}</small></span><em>${eur(x.t)}</em></button>`).join('')}</div>`:'<p class="xptn">Nenhum posto a menos de 50 km com estes filtros.</p>')}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#xpt button');if(!t)return;if(t.dataset.loc){locate(true);return}
   const mk=marks[+t.dataset.pt];if(!mk)return;if(!map.hasLayer(mk))mk.addTo(map);map.setView(mk.getLatLng(),15);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
 // ao abrir: se a localização já está autorizada usa-a sem perguntar; senão, a última conhecida; senão, Portugal
@@ -1807,28 +1819,28 @@ function medianas(){MED=new Map();const g=new Map();P.forEach(r=>{if(r[7]!=null&
 function anom(r){if(!MED)medianas();const p=r[7];if(p==null)return '';
   const a=r[15];if(typeof a==='number'&&a>0&&p>=a*1.25&&p-a>=0.05)return `subiu ${Math.round((p/a-1)*100)} % desde a recolha anterior (era ${eur(a)})`;
   const m=MED.get(r[4]);if(m&&p>=m*1.5&&p-m>=0.15)return `${Math.round((p/m-1)*100)} % acima do habitual da ${r[4]} (${eur(m)}/kWh)`;return ''}
-const aviso=r=>{const o=[],x=anom(r);if(r[16]==='O')o.push('⚠️ Posto fora de serviço na última leitura');if(x)o.push('⚠️ Preço fora do normal: '+x);return o.length?`<div class="xav">${o.map(esc).join('<br>')}</div>`:''};
+const aviso=r=>{const o=[],x=anom(r);if(r[16]==='O')o.push('⚠️ Posto fora de serviço na última leitura');if(x)o.push('⚠️ Preço da Electroverse fora do normal: '+x);return o.length?`<div class="xav">${o.map(esc).join('<br>')}</div>`:''};
 // ---- planeador: conta com todos os postos do caminho (os filtros do mapa só com S.rf) e carrega só o necessário;
 // ganha o menor total de carga + valor do tempo + desvio, por isso, com custos parecidos, fica o mais perto do caminho
 const VL=()=>!!(S.vl&&S.vl.on),VLD=3;
 // tomadas que contam numa rota: servem no carro, têm preço, cumprem os filtros (se S.rf) e a viagem longa, e não estão avariadas
-const catC=c=>c.p===0?(c.fee?'a':'g'):c.p<0.20?'p':'c';
-const tomOk=c=>c.p!=null&&(!VL()||c.kw>=S.vl.kw)&&(!S.rf||((st.mx>=MXA||c.p<=st.mx+1e-9)&&st.cat[catC(c)]&&(!st.na||!c.fee)&&(allK()||S.kc[cls(c)])));
+const catC=c=>(c.cd?c.zero:c.p===0)?(c.fee?'a':'g'):peC(c)<0.20?'p':'c';
+const tomOk=c=>c.p!=null&&(!VL()||c.kw>=S.vl.kw)&&(!S.rf||((st.mx>=MXA||peC(c)<=st.mx+1e-9)&&st.cat[catC(c)]&&(!st.na||!c.fee)&&(allK()||S.kc[cls(c)])));
 function morta(i,c){const F=RT.fs&&RT.fs.get(i);if(!F)return false;const m=F.filter(f=>c.ap?f.kw===c.kw:f.f===c.f&&(!f.kw||!c.kw||Math.abs(f.kw-c.kw)<1));
   return m.length>0&&m.every(f=>f.st!=='AVAILABLE'&&f.st!=='CHARGING')&&(st.es==2||m.some(f=>f.st==='OUTOFORDER'))}
-const tomadas=(r,i)=>{const V=XV[$('rcar').value];return V?conns(r).filter(c=>serve(c,V)&&tomOk(c)&&!morta(i,c)):[]};
+const tomadas=(r,i)=>{const V=XV[$('rcar').value];return V?connsB(r,$('rcar').value).filter(c=>serve(c,V)&&tomOk(c)&&!morta(i,c)):[]};
 const igual=(a,b)=>a.f===b.f&&a.kw===b.kw&&a.p===b.p&&a.fee===b.fee&&a.mn===b.mn;
 const tomN=c=>esc(c.f)+(c.kw?' '+c.kw.toLocaleString('pt-PT')+' kW':'');
 // postos a mostrar com uma rota: as paragens e as alternativas ou, a pedido (RT.todos), todos os do caminho
 function rotaF(){if(!RT.off)return null;if(RT.mos&&!RT.todos)return RT.mos.map(i=>[P[i],i]);if(S.rf)return null;const car=XV[$('rcar').value];
-  return P.map((r,i)=>[r,i]).filter(([r,i])=>RT.off[i]<=RT.dv&&ep(r)!=null&&r[14]&&!(RT.bad&&RT.bad.has(i))&&(!car||tomadas(r,i).length)).sort((x,y)=>RT.at[x[1]]-RT.at[y[1]])}
+  return P.map((r,i)=>[r,i]).filter(([r,i])=>RT.off[i]<=RT.dv&&ep(r)!=null&&uso(r)&&!(RT.bad&&RT.bad.has(i))&&(!car||tomadas(r,i).length)).sort((x,y)=>RT.at[x[1]]-RT.at[y[1]])}
 // carga de a% a L% numa paragem, com a melhor tomada por custo e tempo; x.alt = tomadas do mesmo posto mais baratas ou mais rápidas
 function tomar(stops){const ck=$('rcar').value,V=XV[ck],tv=Math.max(0,S.tv||0);RT.tk={};if(!V)return;
-  stops.forEach(x=>{const T=conns(x.r).filter(c=>serve(c,V)&&c.p!=null&&!morta(x.i,c)).map(c=>({c,s:sim(c,V,x.ch,x.L,ck)})),v=q=>q.s.tot+tv*q.s.h;
+  stops.forEach(x=>{const T=connsB(x.r,ck).filter(c=>serve(c,V)&&c.p!=null&&!morta(x.i,c)).map(c=>({c,s:sim(c,V,x.ch,x.L,ck)})),v=q=>q.s.tot+tv*q.s.h;
     x.tk=T.filter(q=>tomOk(q.c)).sort((p,q)=>v(p)-v(q))[0]||null;
     x.alt=x.tk?T.filter(q=>q!==x.tk&&!q.c.su&&(q.s.tot<x.tk.s.tot-.005||q.s.h<x.tk.s.h-1/60)).sort((p,q)=>p.s.tot-q.s.tot):[];if(x.tk)RT.tk[x.i]=x.tk.c})}
 // texto de uma paragem: preço, bateria, tempo e custo são sempre os da mesma tomada
-function parTxt(x){const t=x.tk;if(!t)return '';const pr=c=>`${eur(c.p)}/kWh`+(c.mn?` + ${eur(c.mn)}/min`:'')+(c.fee?` + ${eur(c.fee)} ativação`:'');
+function parTxt(x){const t=x.tk;if(!t)return '';const pr=c=>`${eur(c.p)}/kWh`+(c.mn?` + ${eur(c.mn)}/min`:'')+(c.fee?` + ${eur(c.fee)} ativação`:'')+cdT(c);
   return ` · <b>${tomN(t.c)}: ${pr(t.c)}</b> · carregas de ${Math.round(x.ch)} a ${Math.round(x.L)} %, ~${fmin(t.s.h)}, <b>≈ ${eur(t.s.tot)}</b>`+
     x.alt.map(q=>{const d=q.s.tot-t.s.tot;return `<small class="xalt">No mesmo posto, ${tomN(q.c)} a ${pr(q.c)}: ≈ ${eur(q.s.tot)} (${d<0?'menos '+eur(-d):'mais '+eur(d)}), ~${fmin(q.s.h)}${tomOk(q.c)?'':VL()&&q.c.kw<S.vl.kw?' · abaixo da potência pedida':' · fora dos teus filtros'}</small>`}).join('')}
 const DVK=1.3,CMIN=5;// estrada por km em linha reta; carga mínima de uma paragem, em pontos de bateria
@@ -1843,7 +1855,7 @@ function pick(total,first,au){
   // desvio (ida e volta): tempo a 40 km/h, energia e 0,15 €/km; em «mais perto da rota» pesa muito mais
   const kd=2*DVK*(tv/40+V.kwh/kp/100*.4+.15)+(S.pm==='p'?5:0),par=.5+tv/6;
   const custoEm=(x,a,L)=>{let b=Infinity;for(const q of x.cs){const h=at(q.H,L)-at(q.H,a),v=q.c.p*(at(q.E,L)-at(q.E,a))+q.c.fee+(q.c.mn*60+tv)*h;if(v<b)b=v}return b+x.off*kd+par};
-  let C=cur.filter(([r,i])=>ep(r)!=null&&r[14]&&RT.off[i]<=(VL()?Math.min(RT.dv,VLD):RT.dv)).map(([r,i])=>({r,i,km:RT.at[i],off:RT.off[i],cs:tomadas(r,i).map(c=>({c,...tab(c)}))})).filter(x=>x.cs.length);
+  let C=cur.filter(([r,i])=>ep(r)!=null&&uso(r)&&RT.off[i]<=(VL()?Math.min(RT.dv,VLD):RT.dv)).map(([r,i])=>({r,i,km:RT.at[i],off:RT.off[i],cs:tomadas(r,i).map(c=>({c,...tab(c)}))})).filter(x=>x.cs.length);
   // por troço do caminho ficam só os melhores: chega para escolher e mantém a conta rápida
   if(C.length>400){const G=new Map(),pt=Math.max(5,total/40);C.forEach(x=>{x.v0=custoEm(x,30,45);x.v1=custoEm(x,30,70);const k=Math.floor(x.km/pt);if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
     const F=new Set();for(const g of G.values())['v0','v1','off'].forEach((k,n)=>g.sort((a,b)=>a[k]-b[k]).slice(0,n===2?2:6).forEach(x=>F.add(x)));C=[...F]}
@@ -1880,10 +1892,10 @@ function rotaCard(h,o){const er=(h.match(/<div class="err">.*?<\/div>/g)||[]).jo
   h=h.replace(/<div class="err">.*?<\/div>/g,'').replace(/<div><a href="https:\/\/www\.google[^>]*>[^<]*<\/a><\/div>/,'');
   if(!o.car||o.gap)return er+h+`<div class="xrc"><a class="xrn xrg" style="margin-top:16px" href="${o.gm}" target="_blank" rel="noopener">Navegar</a></div>`;
   return er+`<div class="xrc"><p class="xrct">${q(o.km,'distância')}${q(fmin(o.seg/3600+hh),ps.length?`com ${fmin(hh)} a carregar`:'de viagem')}${ps.length?q('≈ '+eur(eu),ps.length>1?`em ${ps.length} paragens`:'1 paragem'):q('Sem paragens','a bateria chega')}${q(Math.round(o.fim)+' %','à chegada')}</p>`+
-    ps.map((x,k)=>`<div class="xrcp"><b class="xrln">${k+1}</b><div><button type="button" data-s="${x.i}">${esc(x.r[0])}</button><small>${esc(x.r[3])} · km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</small><em>${fmin(x.tk.s.h)} · ≈ ${eur(x.tk.s.tot)}</em><small>${tomN(x.tk.c)}, de ${Math.round(x.ch)} a ${Math.round(x.L)} %</small></div><span class="xrnv"><a class="xrn" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${x.r[12]},${x.r[13]}" target="_blank" rel="noopener" aria-label="Navegar até ${esc(x.r[0])} no Google Maps">Navegar</a>${wzA(x.r[12],x.r[13],'xrn')}</span></div>`).join('')+
+    ps.map((x,k)=>`<div class="xrcp"><b class="xrln">${k+1}</b><div><button type="button" data-s="${x.i}">${esc(x.r[0])}</button><small>${esc(x.r[3])} · km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</small><em>${fmin(x.tk.s.h)} · ≈ ${eur(x.tk.s.tot)}</em><small>${tomN(x.tk.c)}${cdT(x.tk.c)}, de ${Math.round(x.ch)} a ${Math.round(x.L)} %</small></div><span class="xrnv"><a class="xrn" href="https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${x.r[12]},${x.r[13]}" target="_blank" rel="noopener" aria-label="Navegar até ${esc(x.r[0])} no Google Maps">Navegar</a>${wzA(x.r[12],x.r[13],'xrn')}</span></div>`).join('')+
     `<button type="button" class="xrna" data-nav-r="1">Navegar aqui</button><a class="xrn xrg" href="${o.gm}" target="_blank" rel="noopener">${ps.length?'Viagem toda no Google Maps':'Google Maps'}</a>${o.prox?wzA(o.prox.lat,o.prox.lon,'xrn xrwz',o.para?'Waze até à primeira paragem':'Waze'):''}${ps.length?'<p class="xrwn">«Navegar aqui» não tem trânsito nem radares, mas avisa em viagem se uma paragem ficar ocupada ou avariar. O Waze só leva um destino de cada vez.</p>':''}</div><details class="xsec xrd"><summary><span>Pormenores da rota</span><em></em></summary><div class="xsb">${h}</div></details>`}
 function rotaLs(){if(!RT.off||!RT.mos)return null;if(RT.todos)return `<li class="xrlh"><button type="button" class="more" data-rtd="0">Mostrar só as paragens e alternativas</button></li>`;
-  const li=(x,n,s)=>{const d=s&&s.tk?x.tk.s.tot-s.tk.s.tot:0;return `<li class="${n?'xrlp':''}"><button data-i="${x.i}">${opP(x.r)}<span class="nm">${n?`<b class="xrln">${n}</b>`:''}${star(x.r)}${esc(x.r[0])}</span><span class="pr">${eur(x.tk.s.tot)}<small class="xli">${n?'~'+fmin(x.tk.s.h):Math.abs(d)<.005?'o mesmo':(d>0?'mais ':'menos ')+eur(Math.abs(d))}</small></span><span class="mt"><span><span class="rk">km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</span> · ${esc(x.r[3])}<br>${tomN(x.tk.c)}, ${eur(x.tk.c.p)}/kWh · ${n?'':'~'+fmin(x.tk.s.h)+', '}de ${Math.round(x.ch)} a ${Math.round(x.L)} %</span></span></button></li>`};
+  const li=(x,n,s)=>{const d=s&&s.tk?x.tk.s.tot-s.tk.s.tot:0;return `<li class="${n?'xrlp':''}"><button data-i="${x.i}">${opP(x.r)}<span class="nm">${n?`<b class="xrln">${n}</b>`:''}${star(x.r)}${esc(x.r[0])}</span><span class="pr">${eur(x.tk.s.tot)}<small class="xli">${n?'~'+fmin(x.tk.s.h):Math.abs(d)<.005?'o mesmo':(d>0?'mais ':'menos ')+eur(Math.abs(d))}</small></span><span class="mt"><span><span class="rk">km ${Math.round(x.km)}, a ${fk(x.off)} do caminho</span> · ${esc(x.r[3])}<br>${tomN(x.tk.c)}, ${eur(x.tk.s.tot/x.tk.s.kwh)}/kWh${cdT(x.tk.c)} · ${n?'':'~'+fmin(x.tk.s.h)+', '}de ${Math.round(x.ch)} a ${Math.round(x.L)} %</span></span></button></li>`};
   return RT.par.map((s,k)=>s.tk?`<li class="xrlh">${RT.par.length>1?`Paragem ${k+1}`:'Paragem'}</li>`+li(s,k+1)+(RT.alts[k]&&RT.alts[k].length?`<li class="xrlh">Alternativas${RT.par.length>1?' à paragem '+(k+1):''} <small>se preferires parar noutro sítio</small></li>`+RT.alts[k].map(x=>li(x,0,s)).join(''):''):'').join('')+
     (RT.nt>RT.mos.length?`<li><button type="button" class="more" data-rtd="1">Ver os ${RT.nt.toLocaleString('pt-PT')} postos do caminho</button></li>`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rtd]');if(!b)return;RT.todos=b.dataset.rtd==='1';st.shown=60;render()});
@@ -1897,7 +1909,7 @@ function rsum(stops){
 }
 // ---- alertas dos favoritos (ficheiro alertas.csv no GitHub; o aviso vai pela ntfy)
 function alFill(){const ks=[...FAV].filter(k=>KM.has(k));$('xals').textContent=ks.length?`· ${ks.length} favoritos`:'· sem favoritos';
-  $('xall').innerHTML=ks.length?'<table><thead><tr><th>Posto</th><th>Agora</th><th>Avisar abaixo de (€/kWh)</th><th>Se avariar</th><th>Quando ficar livre</th></tr></thead><tbody>'+ks.map(k=>{const r=KM.get(k),a=S.al[k]||{};
+  $('xall').innerHTML=ks.length?'<table><thead><tr><th>Posto</th><th>Electroverse agora</th><th>Avisar abaixo de (€/kWh)</th><th>Se avariar</th><th>Quando ficar livre</th></tr></thead><tbody>'+ks.map(k=>{const r=KM.get(k),a=S.al[k]||{};
     return `<tr><td><b>${esc(r[0])}</b><br><small>${esc(r[3])} · ${esc(r[4])}</small></td><td>${r[7]==null?'—':eur(r[7])}${r[16]==='O'?' ⚠️':''}</td><td><input type="number" min="0" max="1" step="0.01" inputmode="decimal" data-ak="${esc(k)}" data-f="l" value="${a.l??''}" placeholder="—"></td><td><input type="checkbox" data-ak="${esc(k)}" data-f="o" ${a.o===false?'':'checked'}></td><td><input type="checkbox" data-ak="${esc(k)}" data-f="lv" ${a.lv?'checked':''}></td></tr>`}).join('')+'</tbody></table>'
     :'<p>Ainda não tens favoritos. Abre um posto no mapa e toca em ☆ Favorito.</p>'}
 function alCsv(){const q=v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
@@ -1908,7 +1920,7 @@ const nrm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLow
 function abrirPosto(i){const mk=marks[i];if(!mk)return;if(!map.hasLayer(mk))mk.addTo(map);window.XMAPA&&XMAPA();map.setView(mk.getLatLng(),16);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})}
 function srch(){const q=nrm($('xsq').value).trim(),box=$('xsr');if(q.length<2){box.hidden=true;return}
   const w=q.split(/\s+/),R=[];for(let i=0;i<P.length&&R.length<8;i++){const r=P[i],t=nrm(r[0]+' '+r[1]+' '+r[2]+' '+r[3]+' '+r[4]);if(w.every(x=>t.includes(x)))R.push(i)}
-  box.innerHTML=R.length?R.map(i=>{const r=P[i];return `<button type="button" role="option" data-pi="${i}"><b>${esc(r[0])}</b> <small>${esc(r[1])}, ${esc(r[3])} · ${r[7]==null?'sem preço':eur(r[7])+'/kWh'}</small></button>`}).join(''):'<p>Nenhum posto encontrado.</p>';box.hidden=false}
+  box.innerHTML=R.length?R.map(i=>{const r=P[i];return `<button type="button" role="option" data-pi="${i}"><b>${esc(r[0])}</b> <small>${esc(r[1])}, ${esc(r[3])} · ${ep(r)==null?'sem preço':eur(ep(r))+'/kWh '+cart(r)}</small></button>`}).join(''):'<p>Nenhum posto encontrado.</p>';box.hidden=false}
 document.addEventListener('input',e=>{if(e.target.id==='xsq')srch()});
 document.addEventListener('keydown',e=>{if(e.target.id==='xsq'&&e.key==='Enter'){const b=document.querySelector('#xsr button');if(b){e.preventDefault();b.click()}}if(e.target.id==='xsq'&&e.key==='Escape')$('xsr').hidden=true});
 document.addEventListener('click',e=>{const b=e.target.closest('#xsr button[data-pi]');if(b){$('xsr').hidden=true;$('xsq').value=P[+b.dataset.pi][0];abrirPosto(+b.dataset.pi);return}if($('xsr')&&!e.target.closest('.xsrch'))$('xsr').hidden=true});
@@ -1919,7 +1931,7 @@ function partilhar(titulo,texto,el){
   if(el)el.insertAdjacentHTML('afterend',`<div class="xshw"><a href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar por WhatsApp</a> <small class="xshc"></small></div><textarea class="xsht" rows="6" readonly aria-label="Texto para partilhar">${esc(texto)}</textarea>`);
   try{navigator.clipboard.writeText(texto).then(()=>{const c=el&&el.parentNode.querySelector('.xshc');if(c)c.textContent='· texto copiado'},()=>{})}catch(_){}}
 document.addEventListener('click',e=>{const b=e.target.closest('.xshb');if(!b)return;const r=KM.get(b.dataset.k);if(!r)return;b.parentNode.querySelectorAll('.xshw,.xsht').forEach(x=>x.remove());
-  const c=melhor(r),t=`⚡ ${r[0]} (${r[3]})\n${r[1]}\nPreço: ${r[7]==null?'sem preço':eur(r[7])+'/kWh'}${r[9]?' + ativação '+eur(+r[9]):''} · ${r[4]}${c?`\nCarregar ${S.sa}→${S.sb} % (${XV[carK()].n.replace(/ \(.*/,'')}): ≈ ${eur(c.s.tot)}`:''}\nNavegar: https://www.google.com/maps/dir/?api=1&destination=${r[12]},${r[13]}\nNo mapa: ${base()}#p=${(+r[12]).toFixed(5)},${(+r[13]).toFixed(5)}`;
+  const c=custo(r),bb=mb(r),t=`⚡ ${r[0]} (${r[3]})\n${r[1]}\nPreço: ${bb?eur(bb.pe)+'/kWh com '+bb.n+', tudo incluído':(r[7]==null?'sem preço':eur(r[7])+'/kWh')+(r[9]?' + ativação '+eur(+r[9]):'')} · ${r[4]}${c?`\nCarregar ${S.sa}→${S.sb} % (${XV[carK()].n.replace(/ \(.*/,'')}): ≈ ${eur(c.s.tot)}`:''}\nNavegar: https://www.google.com/maps/dir/?api=1&destination=${r[12]},${r[13]}\nNo mapa: ${base()}#p=${(+r[12]).toFixed(5)},${(+r[13]).toFixed(5)}`;
   partilhar(r[0],t,b)});
 document.addEventListener('click',e=>{const b=e.target.closest('#xrsh');if(!b)return;const ro=$('ro').value.trim(),rd=$('rd').value.trim();if(!ro||!rd){toast('Traça uma rota primeiro.');return}
   b.parentNode.querySelectorAll('.xshw,.xsht').forEach(x=>x.remove());
@@ -2139,11 +2151,11 @@ function ondeHtml(){const ck='kia',V=XV[ck],a=Math.max(0,Math.min(99,S.sa)),b=Ma
   const c0=ME?{lat:ME.lat,lon:ME.lon,t:'de ti'}:S.nb&&S.nb.lat!=null?{lat:S.nb.lat,lon:S.nb.lon,t:'do local dos alertas'}:null;
   const T='Onde carregar o Kia hoje';let h=`<p>🏠 Em casa (${eur(hpOf(ck),3)}/kWh, ${String(Math.min(hkOf(ck),V.ac)).replace('.',',')} kW), de ${a} % a ${b} %: <b>${eur(cs.tot)}</b>, ~${fmin(cs.h)}.</p>`;
   if(!c0)return sec('onde',T,`em casa: ${eur(cs.tot)}`,h+'<p><small>Para comparar com os postos à tua volta, toca em ◎ no mapa (ou guarda um local em Mais › Avisos › Preço baixo perto de mim).</small></p>');
-  let best=null;P.forEach(r=>{if(!r[14]||r[16]==='O'||ep(r)==null)return;const d=hav(c0.lat,c0.lon,r[12],r[13]);if(d>15)return;
-    conns(r).forEach(c=>{if(!serve(c,V))return;const x=sim(c,V,a,b,ck);if(x&&(!best||x.tot<best.x.tot))best={r,c,x,d}})});
+  let best=null;P.forEach(r=>{if(r[16]==='O')return;const d=hav(c0.lat,c0.lon,r[12],r[13]);if(d>15||!uso(r))return;
+    connsB(r,ck).forEach(c=>{if(!serve(c,V))return;const x=sim(c,V,a,b,ck);if(x&&(!best||x.tot<best.x.tot))best={r,c,x,d}})});
   if(!best)return sec('onde',T,'em casa',h+`<p><small>Nenhum posto com preço a menos de 15 km ${c0.t}.</small></p>`);
   const df=best.x.tot-cs.tot;
-  return sec('onde',T,df>0.05?'em casa':df<-0.05?esc(best.r[0]):'tanto faz',h+`<p>⚡ Posto mais barato a menos de 15 km ${c0.t}: <b>${esc(best.r[0])}</b> (${esc(best.r[3])}, ${fk(best.d)}), ${esc(best.c.f)} ${best.c.kw||''} kW: <b>${eur(best.x.tot)}</b>, ~${fmin(best.x.h)}.</p><p class="xrp">${df>0.05?`👉 Melhor em casa: poupas ${eur(df)}.`:df<-0.05?`👉 Melhor no posto: poupas ${eur(-df)} (conta com a deslocação).`:'👉 Fica praticamente igual.'}</p>`)}
+  return sec('onde',T,df>0.05?'em casa':df<-0.05?esc(best.r[0]):'tanto faz',h+`<p>⚡ Posto mais barato a menos de 15 km ${c0.t}: <b>${esc(best.r[0])}</b> (${esc(best.r[3])}, ${fk(best.d)}), ${esc(best.c.f)} ${best.c.kw||''} kW${cdT(best.c)}: <b>${eur(best.x.tot)}</b>, ~${fmin(best.x.h)}.</p><p class="xrp">${df>0.05?`👉 Melhor em casa: poupas ${eur(df)}.`:df<-0.05?`👉 Melhor no posto: poupas ${eur(-df)} (conta com a deslocação).`:'👉 Fica praticamente igual.'}</p>`)}
 // ---- horário de vazio: a que horas ligar o Kia em casa (bi-horário, ciclo diário) e quanto poupa
 const BH0={v:0.11,f:0.19,i:'22:00',e:'08:00',s0:null,s1:null,ok:false},WF=0.19; // WF: preço fora de vazio posto na app Wiser
 S.bh=Object.assign({},BH0,S.bh&&typeof S.bh==='object'?S.bh:{});
@@ -2539,10 +2551,11 @@ const carSel=(cls,v)=>`<select class="${cls}">${Object.keys(XV).map(k=>`<option 
 function regCusto(c,kwh,ck,min){if(!c||c.p==null||!kwh)return null;const V=XV[ck]||XV[carK()];
   const kw=Math.max(1,Math.min(c.kw||(isDC(c)?50:11),isDC(c)?Math.max(...V.dc.map(x=>x[1]))*0.75:V.ac));
   const m=min!=null?min:c.mn?kwh/kw*60:0;return {tot:kwh*c.p+(c.fee||0)+(c.mn||0)*m,m,en:kwh*c.p}}
-function regForm(r){const b=melhor(r),cs=conns(r),j=b?b.j:0,ck=carK();
+function regForm(r){const b=custo(r),cs=conns(r),j=b?b.j:0,ck=carK();
   return `<div class="xlg" hidden data-k="${esc(key(r))}"><b>⚡ Carreguei aqui</b>
 <label>Carro ${carSel('xlgcar',ck)}</label>
-<label>Ficha <select class="xlgf">${cs.map((c,k)=>`<option value="${k}" ${k===j?'selected':''}>${esc(c.f)} ${c.kw?c.kw+' kW':''}${c.p!=null?' · '+eur(c.p)+'/kWh':''}</option>`).join('')}</select></label>
+<label>Ficha <select class="xlgf">${cs.map((c,k)=>`<option value="${k}" ${k===j?'selected':''}>${esc(c.f)} ${c.kw?c.kw+' kW':''}</option>`).join('')}</select></label>
+<label>Cartão <select class="xlgcd"></select></label>
 <label><b>kWh carregados</b> <input type="number" class="xlgk" min="0" step="0.01" inputmode="decimal" placeholder="o que a app mostra no fim"></label>
 <div class="xlgv"></div>
 <details class="xlgx"><summary>Mais (data, quilómetros, custo, minutos)</summary>
@@ -2550,11 +2563,15 @@ function regForm(r){const b=melhor(r),cs=conns(r),j=b?b.j:0,ck=carK();
 <label>Conta-quilómetros (km) <input type="number" class="xlgkm" min="0" step="1" inputmode="numeric" placeholder="opcional"></label>
 <label>Minutos ligado <input type="number" class="xlgmn" min="0" step="1" inputmode="numeric" placeholder="só conta se o posto cobrar ao minuto"></label>
 <label>Custo total (€) <input type="number" class="xlgc" min="0" step="0.01" inputmode="decimal" placeholder="calculado"></label>
-<small>O custo é calculado com o preço da ficha. Escreve aqui o valor da app só se for diferente. Com os quilómetros, o site calcula o consumo real do carro.</small></details>
+<small>O custo é calculado com o preço da ficha e do cartão escolhidos. Escreve aqui o valor da app só se for diferente. Com os quilómetros, o site calcula o consumo real do carro.</small></details>
 <button type="button" class="xlgs go">Guardar</button></div>`}
-function regCalc(box){const r=KM.get(box.dataset.k);if(!r)return null;const c=conns(r)[+box.querySelector('.xlgf').value],ck=box.querySelector('.xlgcar').value,kwh=nf(box.querySelector('.xlgk').value),mn=nf(box.querySelector('.xlgmn').value);
+// cartões possíveis na ficha escolhida, do mais barato para o mais caro
+function regCart(box,r,j,ck){const l=box.querySelector('.xlgcd'),k=j+'|'+ck+'|'+!!mbO();if(l._k!==k){l._k=k;const o=mbO();l._L=o?o.cartoesDe(r,j,ck):[];if(!l._L.length){const c=conns(r)[j];l._L=[{n:'Electroverse',p:r[14]?c.p:null,fee:c.fee,mn:c.mn}]}
+    l.innerHTML=l._L.map((x,i)=>`<option value="${i}">${esc(x.n)}${x.p!=null?' · '+eur(x.p)+'/kWh':''}</option>`).join('')}
+  const x=l._L[+l.value]||l._L[0];return {...conns(r)[j],p:x.p,fee:x.fee,mn:x.mn}}
+function regCalc(box){const r=KM.get(box.dataset.k);if(!r)return null;const ck=box.querySelector('.xlgcar').value,c=regCart(box,r,+box.querySelector('.xlgf').value,ck),kwh=nf(box.querySelector('.xlgk').value),mn=nf(box.querySelector('.xlgmn').value);
   const x=regCusto(c,kwh,ck,mn),v=box.querySelector('.xlgv');
-  v.innerHTML=!kwh?'<small>Escreve os kWh: o custo aparece aqui.</small>':x?`Custo: <b>${eur(x.tot)}</b> <small>(${kwh.toLocaleString('pt-PT')} kWh × ${eur(c.p,3)}${c.fee?' + ativação '+eur(c.fee):''}${c.mn?' + ~'+Math.round(x.m)+' min × '+eur(c.mn,3):''})</small>`:'<small>Sem preço nesta ficha: escreve o custo em «Mais».</small>';
+  v.innerHTML=!kwh?'<small>Escreve os kWh: o custo aparece aqui.</small>':x?`Custo: <b>${eur(x.tot)}</b> <small>(${kwh.toLocaleString('pt-PT')} kWh × ${eur(c.p,3)}${c.fee?' + ativação '+eur(c.fee):''}${c.mn?' + ~'+Math.round(x.m)+' min × '+eur(c.mn,3):''})</small>`:'<small>Sem preço para esta ficha: escreve o custo em «Mais».</small>';
   return {r,c,ck,kwh,x}}
 function regSave(box){const q=regCalc(box);if(!q)return;const {r,c,ck,kwh,x}=q,cm=nf(box.querySelector('.xlgc').value),km=nf(box.querySelector('.xlgkm').value);
   const cu=cm!=null?cm:x?x.tot:null;if(!kwh||kwh<=0||cu==null){toast(!kwh?'Escreve os kWh carregados.':'Escreve o custo em «Mais».');return}
@@ -2620,13 +2637,13 @@ function logImport(t){const ls=t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).f
 const MC={on:false,w:null,lk:null,t:0,last:null,o:'p',R:25,n:10,ab:new Set()};
 try{const m=JSON.parse(localStorage.getItem('ev-mc')||'{}');if(m.o==='d')MC.o='d';if([10,25,50].includes(m.R))MC.R=m.R}catch(e){}
 function mcPick(){if(!ME)return [];
-  const L=[];P.forEach((r,i)=>{if(ep(r)==null||!r[14]||r[16]==='O')return;const d=dist(r);if(d>MC.R)return;const b=custo(r,i);if(b)L.push({r,i,d,b})});
+  const L=[];P.forEach((r,i)=>{if(r[16]==='O')return;const d=dist(r);if(d>MC.R||ep(r)==null||!uso(r))return;const b=custo(r,i);if(b)L.push({r,i,d,b})});
   return L.sort((a,b)=>MC.o==='d'?a.d-b.d:a.b.s.tot-b.b.s.tot||a.d-b.d)}
 const mcPr=x=>{const n=NIV(x.r);return `<b style="background:${COR[n]};color:${n==='m'||n==='s'?'#1d1500':'#fff'}">${eur(ep(x.r))}<small>/kWh</small></b>`};
 function mcCard(x){return `<div class="xmcc" data-k="${x.i}"><div class="xmcn">${opB(x.r[4])}<div><b>${esc(x.r[0])}</b><small>${fk(x.d)} · ${esc(x.r[3])} · ${esc(x.r[4])}</small></div></div>
-<div class="xmci">${mcPr(x)}${estE(x.r)}<span class="xmct"><b>≈ ${eur(x.b.s.tot)}</b><small>a carga</small></span></div>
+<div class="xmci">${mcPr(x)}${estE(x.r)}<span class="xmct"><b>≈ ${eur(x.b.s.tot)}</b><small>a carga${cdT(x.b.c)}</small></span></div>
 <div class="xmcg"><button type="button" class="xmna" data-nav-i="${x.i}">Navegar aqui</button><a href="https://www.google.com/maps/dir/?api=1&destination=${x.r[12]},${x.r[13]}" target="_blank" rel="noopener">Google Maps</a>${wzA(x.r[12],x.r[13])}</div></div>`}
-function mcLin(x){return `<button type="button" class="xmcr" data-k="${x.i}" data-mc-a="${x.i}">${opB(x.r[4])}<span class="xmcq"><b>${esc(x.r[0])}</b><small>${fk(x.d)} · ${esc(x.r[3])}</small>${estE(x.r)}</span><span class="xmct">${mcPr(x)}<small>≈ ${eur(x.b.s.tot)} a carga</small></span></button>`}
+function mcLin(x){return `<button type="button" class="xmcr" data-k="${x.i}" data-mc-a="${x.i}">${opB(x.r[4])}<span class="xmcq"><b>${esc(x.r[0])}</b><small>${fk(x.d)} · ${esc(x.r[3])}</small>${estE(x.r)}</span><span class="xmct">${mcPr(x)}<small>≈ ${eur(x.b.s.tot)}${cdT(x.b.c)}</small></span></button>`}
 function mcDraw(){if(!MC.on)return;const box=$('xmcl');
   const bt=(k,v,t,on)=>`<button type="button" data-mc-${k}="${v}" aria-pressed="${on}">${t}</button>`;
   const op=`<div class="xmcf"><div role="group" aria-label="Ordenar">${bt('o','p','Mais baratos',MC.o==='p')}${bt('o','d','Mais perto',MC.o==='d')}</div><div role="group" aria-label="Distância máxima">${[10,25,50].map(k=>bt('r',k,k+' km',MC.R===k)).join('')}</div></div>`;
@@ -2647,7 +2664,7 @@ function mcOpen(){MC.on=true;$('xmc').hidden=false;document.body.classList.add('
 function mcClose(){MC.on=false;$('xmc').hidden=true;document.body.classList.remove('xmcon');if(MC.w!=null)navigator.geolocation.clearWatch(MC.w);MC.w=null;if(MC.lk){MC.lk.release().catch(()=>{});MC.lk=null}st.shown=60;render()}
 document.addEventListener('visibilitychange',()=>{if(MC.on&&document.visibilityState==='visible'&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>MC.lk=l).catch(()=>{})});
 // ---- guardar no site (Cloudflare KV, função /dados) com um código pessoal: o mesmo em todos os aparelhos
-const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','reccar','hpc','hkc','sol','kmm','soh','cah','cel','celv','dia','dt','mt','mf','desde','lmax','vl','bh'];
+const SYF=['fav','al','log','rts','hp','hk','loss','car','sa','sb','pm','tv','ref','fuel','die','aq','cons','nb','wb','schm','schcar','reccar','hpc','hkc','sol','kmm','soh','cah','cel','celv','dia','dt','mt','mf','desde','lmax','vl','bh','oc','ixc','lzg'];
 const SY={c:'',t:null};
 try{SY.c=localStorage.getItem('ev-sync')||''}catch(e){}
 const syMsg=t=>{const e=$('xsys');if(e)e.textContent=t};
@@ -2941,12 +2958,15 @@ function navSegue(ja){const p=NAV.pos;if(!p)return;const l=NAV.l,na=l&&l.d<30,q=
 // destinos da rota traçada: intermédias e paragens por ordem, e o destino
 function navRotaIni(){const o=RT.nv;if(!o)return;const D=o.todas.map(x=>{const s=(RT.par||[]).find(y=>y.r[12]===x.lat&&y.r[13]===x.lon);return {lat:x.lat,lon:x.lon,n:s?s.r[0]:'',i:s?s.i:null}});navIni([...D,{lat:o.d.lat,lon:o.d.lon,n:''}],{rota:true,sp:!!($('rtol')&&$('rtol').checked)})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-nav-i],[data-nav-r]');if(!b)return;if(b.dataset.navR){navRotaIni();return}const r=P[+b.dataset.navI];if(r)navIni([{lat:r[12],lon:r[13],n:r[0],i:+b.dataset.navI}])});
-return {obd:{S,sv,XV,curva},evL,agrupa,ruas,op:opP,fixa,pbInicia,pbPara,opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,rotaF,rotaFim,rotaLs,rotaCard,filtrada:()=>!!S.rf,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
+return {mb,cart,semAt,cab,obd:{S,sv,XV,curva},evL,agrupa,ruas,op:opP,fixa,pbInicia,pbPara,opOk,kwOk,favOk,cmp,li,star,pop,pf:popF,apos:aposRender,init,pick,rsum,rotaF,rotaFim,rotaLs,rotaCard,filtrada:()=>!!S.rf,tomar,tomadas,morta,tomN,parTxt,vivo,fit:()=>{const f=fitNx;fitNx=false;return f}};
 })();
 window.EVX=X;
 /*/xt*/
 """
-X_COR = "const COR={g:'#22a06b',b:'#1d5fd1',m:'#eda320',c:'#c2372b',s:'#a9b2ba'},NIV=r=>{const e=ep(r);return e==null?'s':e===0?'g':e<0.20?'b':e<0.45?'m':'c'},colorOf=r=>COR[NIV(r)];"
+X_COR = "const COR={g:'#22a06b',b:'#1d5fd1',m:'#eda320',c:'#c2372b',s:'#a9b2ba'},nivE=(e,z)=>e==null?'s':(z&&e<0.20)||e===0?'g':e<0.20?'b':e<0.45?'m':'c',NIV=r=>{const b=X.mb(r);return b?nivE(b.pe,b.zero):nivE(epE(r))},colorOf=r=>COR[NIV(r)];"
+# epE = Electroverse; ep = o mais barato de todos os cartoes, com tudo incluido (X.mb)
+X_EP = "const epE=r=>r[7]==null?null:r[7]*(1-disc(r)),ep=r=>{const b=X.mb(r);return b?b.pe:epE(r)};"
+X_CAT = "const catOf=r=>{const b=X.mb(r);return b?(b.zero&&b.pe<0.20?(b.c.fee||b.c.mn?'a':'g'):b.pe<0.20?'p':'c'):(r[7]==null||r[7]===0)?r[11]:(epE(r)<0.20?'p':'c')};"
 X_HOOKS = [
     (".bindPopup(()=>pop(r),", ".bindPopup(()=>X.pf(pop(r)),"),
     (".bindPopup(()=>pop(x.r),", ".bindPopup(()=>X.pf(pop(x.r)),"),
@@ -2958,6 +2978,10 @@ X_HOOKS = [
     ('<div class="lv" data-p=', '${X.pop(r)}<div class="lv" data-p='),
     ("(st.loc||st.op)", "(st.loc||st.op||X.fit())"),
     ("  list();\n  if(fit&&cur.length", "  list();X.apos();\n  if(fit&&cur.length"),
+    ("<tr><td>Preço mais baixo</td><td>${k(ep(r))}", "<tr><td>Preço mais baixo na Electroverse</td><td>${k(epE(r))}"),
+    ("&&(!st.na||!r[9])", "&&(!st.na||X.semAt(r))"),
+    ("<span>${r[9]?'+ '+eur(r[9])+' ativ.':'sem ativação'}</span>", "<span>${X.cart(r)}</span>"),
+    ("marks[i].setStyle({fillColor:colorOf(r)})", "marks[i].setStyle({fillColor:colorOf(r),radius:ep(r)!=null&&ep(r)<.2?7:4.5})"),
     ("  sync();render();\n  const dk=", "  X.init();/*xh*/sync();render();\n  const dk="),
     ("function pickStops(total,first,au){", "function pickStops(total,first,au){const xp=X.pick(total,first,au);if(xp)return xp;"),
     ("    if(fail)h+='<div class=\"err\">", "    h+=X.rsum(stops);\n    if(fail)h+='<div class=\"err\">"),
@@ -3073,6 +3097,9 @@ def aplicar_extras_ui(html):
         return html
     # quatro cores por preco do kWh (e cinzento sem preco); o tamanho destaca os baratos
     s = re.sub(r"^const (?:colorOf|COR)=.*$", lambda _: X_COR, s, flags=re.M)
+    s = re.sub(r"^const (?:ep|epE)=r=>.*$", lambda _: X_EP, s, flags=re.M)
+    s = re.sub(r"^const catOf=.*$", lambda _: X_CAT, s, flags=re.M)
+    s = s.replace("O preço mostrado é o mais baixo do posto; a taxa de ativação e o custo por minuto somam-se ao kWh.", "O preço mostrado é o mais baixo entre a Electroverse e os teus cartões (Mais › Preços), já com ativação e minutos, para uma carga com o teu carro à hora atual.")
     s = re.sub(r"radius:(?:r\[15\]|ep\(r\))!=null[^}]*?,fillColor:colorOf\(r\),fillOpacity:[^}]*?\}", "radius:ep(r)!=null&&ep(r)<.2?7:4.5,weight:1,color:'#fff',fillColor:colorOf(r),fillOpacity:.9}", s)
     s = s.replace("Cores: azul até 0,20 €/kWh, amarelo", "Cores: verde a 0 €/kWh (pode haver ativação), azul até 0,20 €/kWh, amarelo")
     s = re.sub(r"Azul, âmbar e magenta têm.*?abaixo de 0,36 €/kWh;", "Cores: verde a 0 €/kWh (pode haver ativação), azul até 0,20 €/kWh, amarelo de 0,20 a 0,45 €/kWh e vermelho a partir de 0,45 €/kWh; os pontos maiores são os baratos;", s, count=1, flags=re.S)
