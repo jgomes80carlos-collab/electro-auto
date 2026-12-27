@@ -64,8 +64,10 @@ function fracVazio(c,h,ti=Date.now()){if(!c)return 0;const n=Math.max(1,Math.min
 
 // ---- custo com cada cartão
 const parte=(a,b,m)=>Math.max(0,Math.min(m,b==null?Infinity:b)-a); // minutos do escalão que a carga apanha
-function operador(comps,pl,E,m){let t=0,ha=false,en=false;for(const [p,u,v,a,b] of comps){if(p!==pl)continue;ha=true;
-  if(u==='c')t+=v;else if(u==='m')t+=v*parte(a,b,m);else{en=true;t+=v*E*parte(a,b,m)/m}}return ha?{t,en}:null}
+function operador(comps,pl,E,m,ti){let t=0,ha=false,en=false;for(const [p,u,v,a,b,hr] of comps){if(p!==pl)continue;ha=true;
+  // com horário: a ativação é a da hora em que se liga; energia e minutos, só a parte da carga que cai nesse horário
+  if(u==='c'){t+=v*(hr?hora(hr,0,.02,ti):1);continue}
+  const d=parte(a,b,m),q=d>0?d*hora(hr,a,d,ti):0;if(u==='m')t+=v*q;else{en=true;t+=v*E*q/m}}return ha?{t,en}:null}
 function hora(h,ini,dur,ti){ // fração do tempo [ini, ini+dur] (min) dentro do horário
   if(!h)return 1;const q=s=>+s.slice(0,2)*60+ +s.slice(3,5),a=q(h[0]),b=q(h[1]),p={};lx.formatToParts(new Date(ti)).forEach(x=>p[x.type]=x.value);
   const t0=+p.hour*60+ +p.minute+ini;let n=0;for(let i=0;i<20;i++){const t=(t0+(i+.5)*dur/20)%1440;if(a<=b?t>=a&&t<=b:t>=a||t<=b)n++}return n/20}
@@ -74,8 +76,8 @@ function fixo(c,op,dc,kw,E,m,ti=Date.now()){const L=c.f.filter(k=>(!k.op||k.op.i
   const en=so('E');if(!en.length)return null;let t=en[0].v*E;const f=so('F');if(f.length)t+=f[0].v;
   so('T').forEach(k=>{const a=(k.d0||0)/60,d=parte(a,k.d1!=null?k.d1/60:null,m);if(d>0)t+=k.v*d*hora(k.h,a,d,ti)});return t}
 // tarifa do operador (OPC) nesta ficha, sem IVA; várias tomadas do mesmo tipo com tarifas diferentes: conta a mais cara
-function opc(fs,c,pl,E,m){const nomes=c.f==='DC'?['CCS','CHAdeMO']:c.f==='AC'?['T2']:[c.f==='CCS1'?'CCS':c.f],tf=nomes.map(n=>fs[n]).find(v=>v&&v.length)||[];
-  let w=null;for(const i of tf){const o=operador(D.sets[i],pl,E,m);if(!o)return null;if(w==null||o.t>w)w=o.t}return w}
+function opc(fs,c,pl,E,m,ti){const nomes=c.f==='DC'?['CCS','CHAdeMO']:c.f==='AC'?['T2']:[c.f==='CCS1'?'CCS':c.f],tf=nomes.map(n=>fs[n]).find(v=>v&&v.length)||[];
+  let w=null;for(const i of tf){const o=operador(D.sets[i],pl,E,m,ti);if(!o)return null;if(w==null||o.t>w)w=o.t}return w}
 // custo de E kWh em m minutos com o cartão k; a parte em vazio é a da carga de h horas que começa em ti
 const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function custoK(x,c,k,E,m,h,ti,reg_,ah){const [op,rede,reg]=x,dc=eDC(c),iv=IVA[reg];
@@ -85,7 +87,7 @@ function custoK(x,c,k,E,m,h,ti,reg_,ah){const [op,rede,reg]=x,dc=eDC(c),iv=IVA[r
   if(!rede||reg_==null||(k.ac&&dc))return null;
   const v=fracVazio(k.c,h,ti);return (reg_+E*(k.e[0]*(1-v)+k.e[1]*v+k.iec)+k.at)*iv}
 function precos(r,c,ti=Date.now()){ // [{c,t}] por ordem de preço, para a ficha c
-  const x=R.get(chave(r));if(!x)return [];const {E,h}=cargaC(eDC(c),c.kw),m=h*60,reg_=opc(x[3],c,'r',E,m),ah=opc(x[3],c,'a',E,m),out=[];
+  const x=R.get(chave(r));if(!x)return [];const {E,h}=cargaC(eDC(c),c.kw),m=h*60,reg_=opc(x[3],c,'r',E,m,ti),ah=opc(x[3],c,'a',E,m,ti),out=[];
   for(const k of usados()){const t=custoK(x,c,k,E,m,h,ti,reg_,ah);if(t!=null&&isFinite(t))out.push({c:k,t})}
   return out.sort((a,b)=>a.t-b.t)}
 const ev=(r,c)=>{if(c.p==null||r[14]===0)return null;const {E,h}=cargaC(eDC(c),c.kw);return E*c.p+c.fee+c.mn*h*60};
@@ -119,7 +121,7 @@ function fatias(dc,kw){const ck=carro(),k=[ck,dc,kw,S.sa,S.sb,JSON.stringify(S.l
     for(let j=0;j<n;j++)L.push([h+(j+.5)*d/n,i/n]);h+=d}
   if(FT.size>300)FT.clear();FT.set(k,L);return L}
 function indexados(r,c,ti){ // [{n,t,mt,op,en,at,e}] com IVA: t = baixa tensão, mt = média tensão
-  const x=R.get(chave(r));if(!O||!x||!x[1])return null;const dc=eDC(c),{E,h}=cargaC(dc,c.kw),iv=IVA[x[2]],op=opc(x[3],c,'r',E,h*60);if(op==null)return null;
+  const x=R.get(chave(r));if(!O||!x||!x[1])return null;const dc=eDC(c),{E,h}=cargaC(dc,c.kw),iv=IVA[x[2]],op=opc(x[3],c,'r',E,h*60,ti);if(op==null)return null;
   const F=fatias(dc,c.kw).map(([a,e])=>[Math.floor((ti+a*36e5)/Q),e]),mg=(LZ[S.lzg]||LZ.f)[1],eg=tar(ld.format(new Date(ti))).eg;
   const conta=n=>{const mk=[n,carro(),dc,c.kw,ti,S.sa,S.sb,mg,JSON.stringify(S.loss)].join('|');if(IM.has(mk))return IM.get(mk);if(IM.size>900)IM.clear();const v=contaIx(n);IM.set(mk,v);return v};
   const contaIx=n=>{let y=0,ye=false,w=0,we=false,o=0,p=0,k=0,l=0,le=false;
@@ -175,7 +177,7 @@ const jBest=r=>{const b=best(r)||melhorFicha(r,subs());return b?b.j:-1};
 // a mesma opção em €/kWh, ativação e €/min, para cargas com outra energia (rotas e registos)
 function linha(r,o,ck,ti=BT){if(o.ln)return o.ln;const c=o.c,k0=CKO;if(o.ev)return o.ln={p:c.p,fee:c.fee,mn:c.mn};
   CKO=ck||carro();try{const x=R.get(chave(r)),{E,h}=o,m=h*60,iv=IVA[x[2]],
-    f=(e,n)=>o.ix?opc(x[3],c,'r',e,n)*iv+o.ix.at+o.ix.kw*e:custoK(x,c,o.k,e,n,h,ti,opc(x[3],c,'r',e,n),opc(x[3],c,'a',e,n)),
+    f=(e,n)=>o.ix?opc(x[3],c,'r',e,n,ti)*iv+o.ix.at+o.ix.kw*e:custoK(x,c,o.k,e,n,h,ti,opc(x[3],c,'r',e,n,ti),opc(x[3],c,'a',e,n,ti)),
     t=f(E,m),p=f(E+1,m)-t,mn=f(E,m+1)-t,fee=t-p*E-mn*m,z=v=>Math.abs(v)<5e-4?0:v;
     return o.ln=fee<-5e-4||mn<-1e-6||p<0?{p:t/E,fee:0,mn:0}:{p,fee:z(fee),mn:Math.max(0,Math.abs(mn)<1e-5?0:mn)}}finally{CKO=k0}}
 // cartões para registar um carregamento na ficha j: os mais baratos e, sempre, a Electroverse
@@ -192,7 +194,7 @@ function corpo(r,sel){if(assina()!==CT)ganho(r);const L=fichas(r,subs()),j=sel??
   if(!ps.length)return nome+`<div class="oc-n">${porque(r)||'Sem preços de outros cartões para esta ficha.'}</div>`;
   const p=ps[0],df=te==null?null:te-p.t;
   let h=nome+(df==null?'':df>=MIN?`<div class="oc-m oc-v">Mais barato com ${esc(p.c.n)}: poupas ${eur(df)} face à Electroverse${p.c.q?' (se o posto aceitar este cartão)':''}</div>`:df<=-MIN?`<div class="oc-m">✅ A Electroverse é a mais barata: ${eur(-df)} menos do que a melhor alternativa</div>`:`<div class="oc-m">Custa praticamente o mesmo que a Electroverse</div>`);
-  h+='<ol>'+ps.slice(0,3).map(k=>{const d=te==null?null:te-k.t;return `<li><span>${esc(k.c.n)} <small>${esc(k.c.p)}${k.c.sub?', '+eur(k.c.sub)+'/mês não incluídos':''}${k.c.q?' · ⚠️ confirma na app se aceita este posto':''}</small></span><b>${eur(k.t)}${d==null||Math.abs(d)<.005?'':`<small class="${d>0?'oc-b':'oc-c'}">${d>0?'−':'+'}${eur(Math.abs(d))}</small>`}</b></li>`}).join('')+'</ol>';
+  h+='<ol>'+ps.slice(0,3).map(k=>{const d=te==null?null:te-k.t;return `<li><span>${esc(k.c.n)} <small>${esc(k.c.p)}${k.c.sub?', '+eur(k.c.sub)+'/mês não incluídos':''}${k.c.nota?' · '+esc(k.c.nota):''}${k.c.q?' · ⚠️ confirma na app se aceita este posto':''}</small></span><b>${eur(k.t)}${d==null||Math.abs(d)<.005?'':`<small class="${d>0?'oc-b':'oc-c'}">${d>0?'−':'+'}${eur(Math.abs(d))}</small>`}</b></li>`}).join('')+'</ol>';
   h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. ${x&&x[1]&&!Object.keys(x[3]).length?porque(r)+' Só entram os cartões de preço fixo. ':''}Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="${esc(p.c.url||'https://www.mobie.pt/')}" target="_blank" rel="noopener">${p.c.fonte==='plan2charge'?'Plan2Charge':esc(p.c.n)}</a>${p.c.visto?' (visto a '+p.c.visto.split('-').reverse().join('/')+')':''}, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
   return h}
 // ---- escolha da ficha, no topo do posto: vale para as três comparações
@@ -202,9 +204,9 @@ const melhorDe=(r,c)=>tudo(r,c,ini())[0]||null;
 const ASS=[['pd','Powerdot',.25,1.99],['io','IONITY',.38,11.99]],MARCAS=/miio|bmw|mini|mercedes|porsche|audi|elli|hyundai/i;
 function sugere(r,c){const o=tudo(r,c,ini())[0],x=R.get(chave(r)),L=[];if(!o)return '';const {E,h}=cargaC(eDC(c),c.kw),SB=subs();
   const te=ev(r,c);if(te!=null)for(const [k,op,d,sub] of ASS)if(r[4]===op&&!SB[k])L.push({n:'assinatura '+op+' da Electroverse',sub,t:te-E*c.p*d,b:'e:'+k});
-  if(x)for(const k of todos())if((k.sub>0||k.cond)&&!usa(k)&&!k.q&&!MARCAS.test(k.n)&&!/365/.test(k.p)){const t=custoK(x,c,k,E,h*60,h,ini(),opc(x[3],c,'r',E,h*60),null);if(t!=null&&isFinite(t))L.push({n:k.n+' '+k.p,cond:k.cond,sub:k.sub||0,t,b:'c:'+id(k)})}
+  if(x)for(const k of todos())if((k.sub>0||k.cond)&&!usa(k)&&!k.q&&!MARCAS.test(k.n)&&!/365/.test(k.p)){const t=custoK(x,c,k,E,h*60,h,ini(),opc(x[3],c,'r',E,h*60,ini()),null);if(t!=null&&isFinite(t))L.push({n:k.n+' '+k.p,cond:k.cond,nota:k.nota,sub:k.sub||0,t,b:'c:'+id(k)})}
   const B=L.filter(k=>o.t-k.t>=MIN).sort((a,b)=>a.t+a.sub-b.t-b.sub).slice(0,3);if(!B.length)return '';
-  return `<div class="as"><b>Mais barato com assinatura ou desconto</b>${B.map(k=>{const g=o.t-k.t,n=Math.ceil(k.sub/g-1e-9);return `<div><span>${esc(k.n)} <small>${k.cond?esc(k.cond):`${eur(k.sub)}/mês · ${n<=1?'compensa logo nesta carga':`compensa a partir de ${n} cargas destas por mês`}`}</small></span><b>${eur(k.t)}<small>menos ${eur(g)}</small></b><button type="button" data-as="${esc(k.b)}">Já tenho</button></div>`}).join('')}</div>`}
+  return `<div class="as"><b>Mais barato com assinatura ou desconto</b>${B.map(k=>{const g=o.t-k.t,n=Math.ceil(k.sub/g-1e-9);return `<div><span>${esc(k.n)} <small>${k.cond?esc(k.cond):`${eur(k.sub)}/mês · ${n<=1?'compensa logo nesta carga':`compensa a partir de ${n} cargas destas por mês`}`}${k.nota?' · '+esc(k.nota):''}</small></span><b>${eur(k.t)}<small>menos ${eur(g)}</small></b><button type="button" data-as="${esc(k.b)}">Já tenho</button></div>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-as]');if(!b)return;const p=b.closest('.xp'),[t,v]=[b.dataset.as[0],b.dataset.as.slice(2)];
   if(t==='e'){const c=$('sub'+v);if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}}
   else{guarda([...new Set([...todos().filter(usa).map(id),v])]);sv();if($('oc-l'))lista();refaz()}
