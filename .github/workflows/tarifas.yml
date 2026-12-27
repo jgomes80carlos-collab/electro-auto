@@ -1,0 +1,42 @@
+name: Verificar tarifas dos cartoes
+
+# Le as paginas oficiais dos CEME, a lista da DGEG e a Plan2Charge (so como alarme) e avisa no telemovel se algo mudou.
+# O que mudar fica em tarifas_lidas.json; o site usa-o na corrida seguinte de "Atualizar carregadores".
+on:
+  schedule:
+    - cron: "20 4 * * *"   # todos os dias, 04:20 UTC: antes da recolha de precos das 05:30
+  workflow_dispatch:
+
+concurrency:
+  group: tarifas
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # para guardar o tarifas_lidas.json
+
+jobs:
+  tarifas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Instalar o leitor de PDF
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Verificar as tarifas
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_EMAIL: ${{ secrets.NTFY_EMAIL }}
+        run: python verificar_ceme.py --avisar
+      - name: Guardar o que foi lido
+        run: |
+          git config user.name "atualizacao-automatica"
+          git config user.email "actions@users.noreply.github.com"
+          git add tarifas_lidas.json
+          git commit -m "Tarifas verificadas $(date -u +%Y-%m-%d)" || { echo "Sem alteracoes"; exit 0; }
+          for n in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1

@@ -88,7 +88,7 @@ jobs:
         with:
           path: saida
           key: recolha-${{ github.run_id }}
-      # Outros cartoes (Plan2Charge + MOBI.E): se falhar, ficam os dados anteriores e o resto segue.
+      # Outros cartoes (tarifas_ceme.py + MOBI.E): se falhar, ficam os dados anteriores e o resto segue.
       - name: Comparar com outros cartoes
         if: steps.recolha.outputs.completa == '1'
         continue-on-error: true
@@ -187,7 +187,7 @@ jobs:
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}   # so com o site trancado (Cloudflare Access)
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: python atualizar_pt_es.py --so-estado --site cf/site/index.html
-      # Outros cartoes (Plan2Charge + MOBI.E): se falhar, ficam os dados anteriores e o resto segue.
+      # Outros cartoes (tarifas_ceme.py + MOBI.E): se falhar, ficam os dados anteriores e o resto segue.
       - name: Comparar com outros cartoes
         continue-on-error: true
         run: python outros_cartoes.py --site cf/site/index.html

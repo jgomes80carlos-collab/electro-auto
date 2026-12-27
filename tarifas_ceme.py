@@ -4,9 +4,12 @@ Valores em EUR/kWh sem IVA, como cada CEME os publica: "tar": True quando ja inc
 "desde": data em que o preco entra em vigor (podem estar varios, vale o ultimo ja em vigor).
 "fonte": "oficial" = lido na pagina ou no PDF do proprio CEME; "comparador" = folha publica CEME Comparacao Precos
 (Miguel Simao, licenca MIT); "imprensa" = noticia que cita a empresa. "visto": dia dessa confirmacao.
-"auto": True quando o preco esta em texto na pagina ou no PDF, e por isso da para ler sem ninguem.
+"auto": True quando o verificar_ceme.py le o preco todos os dias. O que ele leu de diferente fica em tarifas_lidas.json
+e vale por cima desta tabela, ate haver aqui um preco com data mais recente.
 """
-import datetime, math
+import datetime, json, math, os
+
+LIDAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tarifas_lidas.json")
 
 # ERSE, mobilidade eletrica em baixa tensao: [fora de vazio, vazio], e taxa EGME por carregamento
 TAR = {2026: ([.1192, .0266], .1088), 2027: ([.0897, .0252], .0522)}
@@ -20,6 +23,19 @@ SITE = {"evio": "https://ceme.go-evio.com/pt/site-ceme", "edp": "https://www.edp
 def t(nome, plano, precos, ciclo="d", tar=False, fonte="oficial", visto="2026-12-27", auto=False, r=0, url="", **k):
     """precos: [(desde, fora de vazio, vazio)]. ciclo: d diario, s semanal, ds os dois, '' simples."""
     return dict(n=nome, p=plano, precos=precos, ciclo=ciclo, tar=tar, fonte=fonte, visto=visto, auto=auto, r=r, url=url, **k)
+
+
+def ler_estado():
+    try:
+        with open(LIDAS, encoding="utf-8") as f: return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def valor(E, chave, base, dia, desde=""):
+    """Valores lidos na pagina oficial, se forem mais recentes do que os da tabela ("desde" = data destes)."""
+    x = (E.get("lidas") or {}).get(chave)
+    return tuple(x["v"]) if x and desde < x["desde"] <= dia else tuple(base)
 
 
 A = "2026-01-01"
@@ -47,13 +63,13 @@ CEME = [
     t("EVIO", "EVIO", [("2025-06-01", .169, .169)], "d", at=.15, fonte="comparador", visto="2025-06-01", url=SITE["evio"]),
     t("ACP", "ACP Electric by EVIO - não sócio ACP", [("2026-07-01", .169, .169)], "d", at=.15, fonte="comparador", visto="2026-08-08", url="https://www.acp.pt/eletricos"),
     t("ACP", "ACP Electric by EVIO - sócio ACP", [("2026-07-01", .1506, .1506)], "d", at=.15, fonte="comparador", visto="2026-08-08", r=1, url="https://www.acp.pt/eletricos"),
-    t("EDP Comercial", "Cartão EDP Charge (Simples)", [("2026-07-01", .2678, .2678)], "", True, "comparador", "2026-08-08", url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples)", [("2026-07-01", .2629, .2629)], "", True, auto=True, url=SITE["edp"]),
     t("EDP Comercial", "Cartão EDP Charge (Bi-Horário)", [("2026-07-01", .2826, .1927)], "d", True, "comparador", "2026-08-08", url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Simples) Associados UVE (10%)", [("2026-07-01", .241, .241)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Associados UVE (10%)", [("2026-07-01", 0.2366, 0.2366)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
     t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Associados UVE (10%)", [("2026-07-01", .2543, .1734)], "d", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia (20%)", [("2026-07-01", .2142, .2142)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia (20%)", [("2026-07-01", 0.2103, 0.2103)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
     t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Clientes energia (20%)", [("2026-07-01", .2261, .1542)], "d", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia / UVE (30%)", [("2026-07-01", .1875, .1875)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia / UVE (30%)", [("2026-07-01", 0.184, 0.184)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
     t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Clientes energia / UVE (30%)", [("2026-07-01", .1978, .1349)], "d", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
     t("Charge2Go", "Eco Green", [("2024-04-01", .1697, .1697)], "ds", fonte="comparador", visto="2024-12-30", url="https://charge2go.pt/tarifarios/"),
     t("EZU", "Tarifário CEME", [("2025-11-26", .15, .15)], "d", fonte="comparador", visto="2025-11-26", url="https://www.ezu.pt/ceme"),
@@ -65,19 +81,23 @@ CEME = [
 ]
 
 
+# precos unicos que se leem na pagina oficial: Continente (normal, rapido, ultrarrapido, desconto do talao), GoldEnergy (clientes, nao clientes)
+FIXOS = {"Continente": (.35, .41, .45, .10), "Moeve preço único": (.50,), "GoldEnergy Tudo Incluído": (.55, .75)}
 
-def _fixos(dia):
+
+def _fixos(dia, E):
     n27 = dia >= "2027-01-01"
     dc = lambda v, k0=0: [{"t": "E", "v": v, "pt": "DC", "k0": k0}]
     esc = lambda ops, *L: [dict({"t": "E", "v": v, "op": ops, "pt": pt, "k0": a, "k1": b}) for pt, a, b, v in L]   # escaloes de potencia
-    cnt = lambda d: [{"t": "E", "v": round(.35 - d, 2), "op": ["CNT"], "pt": "AC"}, {"t": "E", "v": round(.41 - d, 2), "op": ["CNT"], "pt": "DC", "k1": 120},
-                     {"t": "E", "v": round(.45 - d, 2), "op": ["CNT"], "pt": "DC", "k0": 120.01}]
+    L = {k: valor(E, k, v, dia) for k, v in FIXOS.items()}
+    ca, cr, cu, ct = L["Continente"]
+    cnt = lambda d: [{"t": "E", "v": round(v - d, 2), "op": ["CNT"], **k} for v, k in ((ca, {"pt": "AC"}), (cr, {"pt": "DC", "k1": 120}), (cu, {"pt": "DC", "k0": 120.01}))]
     U = "https://feed.continente.pt/plug-charge"
     f = lambda n, p, c, url="", **k: dict(dict(n=n, p=p, f=c, sub=0, q=0, r=0, url=url, fonte="oficial", visto="2026-12-27", auto=True), **k)
     CF = dict(url="https://custofinal.blogspot.com/", fonte="comparador", visto="2026-12-18", auto=False)   # blogue "Preços (finais) kWh Portugal"
     ZU, DC = ["ZUP", "ZUN"], [("DC", 0, 50), ("DC", 50.01, 180), ("DC", 180.01, 9999)]
     d3 = lambda ops, *v: esc(ops, *[(*x, y) for x, y in zip(DC, v)])
-    moeve = [f("Moeve (Cepsa)", "App gow, preço único nos postos Moeve (até)", d3(["CPS"], .50, .50, .50), "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf")] if not n27 else []
+    moeve = [f("Moeve (Cepsa)", "App gow, preço único nos postos Moeve (até)", d3(["CPS"], *L["Moeve preço único"] * 3), "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf")] if not n27 else []
     return moeve + [
         # preco direto do operador, so nos postos dele; onde a MOBI.E publica o preco de cartao bancario ja aparece em "Sem cartao"
         f("Zunder", "App Zunder, sem assinatura", [{"t": "E", "v": .59, "op": ZU, "pt": "DC", "k0": 100}], **CF),
@@ -89,13 +109,13 @@ def _fixos(dia):
         f("Telpark", "App Telpark", [{"t": "E", "v": .59, "op": ["EPK"], "pt": "AC"}] + d3(["EPK"], .64, .67, .67), **CF),
         f("Elli", "Base", [{"t": "E", "v": v, "pt": "DC", "k0": a, "k1": b} for a, b, v in ((0, 50, .41), (50.01, 150, .54), (150.01, 9999, .63))], **CF, r=1, q=1),
         f("Continente", "App Cartão Continente", cnt(0), U),
-        f("Continente", "com talão de compras de 30 €", cnt(.10), U, r=1, cond="talão de 30 € de compras, 0,10 €/kWh devolvidos em saldo no Cartão Continente"),
+        f("Continente", "com talão de compras de 30 €", cnt(ct), U, r=1, cond=f"talão de 30 € de compras, {f'{ct:.2f}'.replace('.', ',')} €/kWh devolvidos em saldo no Cartão Continente"),
         f("Atlante", "myAtlante", dc(.60 if n27 else .55, 50), SITE["atl"], fonte="imprensa", visto="2026-12-01", auto=False),
         f("Atlante", "myAtlante Go", dc(.54 if n27 else .49, 50), SITE["atl"], fonte="imprensa", visto="2026-12-01", auto=False, sub=7.99, r=1),
-        f("GoldEnergy", "Tudo Incluído, não clientes", dc(.75), SITE["gold"]),
-        f("GoldEnergy", "Tudo Incluído, clientes", dc(.55), SITE["gold"], r=1),
-        dict(n="Tesla", p="App Tesla, sem assinatura", ts="o", sub=0, q=0, r=0, fonte="imprensa", visto="2026-12-15", auto=False, url="https://teslaligado.pt/superchargers-portugal.html"),
-        dict(n="Tesla", p="App Tesla, com assinatura", ts="m", sub=11.99, q=0, r=1, fonte="imprensa", visto="2026-12-15", auto=False, url="https://teslaligado.pt/superchargers-portugal.html"),
+        f("GoldEnergy", "Tudo Incluído, não clientes", dc(L["GoldEnergy Tudo Incluído"][1]), SITE["gold"]),
+        f("GoldEnergy", "Tudo Incluído, clientes", dc(L["GoldEnergy Tudo Incluído"][0]), SITE["gold"], r=1),
+        dict(n="Tesla", p="App Tesla, sem assinatura", ts="o", sub=0, q=0, r=0, fonte="imprensa", visto="2026-12-15", auto=True, url="https://teslaligado.pt/superchargers-portugal.html"),
+        dict(n="Tesla", p="App Tesla, com assinatura", ts="m", sub=11.99, q=0, r=1, fonte="imprensa", visto="2026-12-15", auto=True, url="https://teslaligado.pt/superchargers-portugal.html"),
     ]
 
 
@@ -114,12 +134,14 @@ TESLA = {
 def cartoes(dia=None):
     """Lista de cartoes no formato do outros.json, com os precos em vigor no dia."""
     dia = dia or datetime.date.today().isoformat()
+    E = ler_estado(); visto = E.get("visto") or {}
     tar, egme = TAR.get(int(dia[:4])) or TAR[max(TAR)]
     out = []
     for c in CEME:
         vig = [p for p in c["precos"] if p[0] <= dia]
         if not vig: continue
-        _, f, v = max(vig)
+        d, f, v = max(vig)
+        f, v = valor(E, c["n"] + "|" + c["p"], (f, v), dia, d)
         if not c["tar"]: f, v = f + tar[0], v + tar[1]
         base = {k: c[k] for k in ("n", "r", "fonte", "visto", "auto", "url")}
         # sem periodo na energia mas com redes a parte, o preco final muda na mesma com o vazio
@@ -127,11 +149,15 @@ def cartoes(dia=None):
             p = c["p"] + (f" (ciclo {'diário' if ci == 'd' else 'semanal'})" if len(c["ciclo"]) > 1 else "")
             out.append(dict(base, p=p, c=ci.strip(), e=[round(f, 4), round(v, 4)], iec=.001, at=c.get("at", egme), idx=0,
                             ac=c.get("ac", 0), sub=c.get("sub", 0)))
-    return out + _fixos(dia)
+    out += _fixos(dia, E)
+    for c in out: c["visto"] = max(c["visto"], visto.get(c["url"], "")) if c["auto"] else c["visto"]
+    return out
 
 
-def tesla(lat, lng, nome):
+def tesla(lat, lng, nome, dia=None):
+    dia, E = dia or datetime.date.today().isoformat(), ler_estado()
     for k, (a, b, m, o, h) in TESLA.items():
         if (a and math.hypot((lat - a) * 111.2, (lng - b) * 85) < 1) or (not a and k in nome):
-            return {"m": m, "o": o, "h": [x * 60 for x in h]}
+            z = valor(E, "Tesla " + k, m + (o or [None, None]) + h, dia)
+            return {"m": list(z[:2]), "o": list(z[2:4]) if z[2] is not None else None, "h": [x * 60 for x in z[4:]]}
     return None
