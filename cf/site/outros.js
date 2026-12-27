@@ -15,7 +15,11 @@ const IOT=[{t:'T',v:.1,op:['IOY'],d0:3600,h:['06:00','22:00']}],IOA=[['App, sem 
   .map(([p,v,sub])=>({n:'IONITY',p,f:[{t:'E',v,op:['IOY'],pt:'DC'},...IOT],sub,q:0,r:+!!sub,io:1}));
 const ioCara=x=>((x[3].CCS||[]).some(i=>D.sets[i].some(c=>c[0]==='a'&&c[1]==='k'&&c[2]>.53)));
 const todos=()=>[AH,...D.cartoes.filter(c=>!lzi(c))];
-const usa=c=>Array.isArray(S.oc)?S.oc.includes(id(c)):!c.r;
+// S.oc: null = os habituais; [] = nenhum; senão, os escolhidos e, com «-» à frente, os habituais desmarcados. Um cartão habitual novo entra
+// mesmo em quem já tinha escolhido; nas escolhas anteriores a 27/12/2026 (sem 'v2') só ficam de fora os que já existiam e não estavam marcados
+const ANT=/^(Sem cartão|ACP|Charge2Go|EDP Comercial|Enable Mobility\|Tarifa|eVaz|EVIO\|(EVIO|Go)|EZU|GALP|GoldEnergy\|N|High Green|Iberdrola\||LUZiGÁS|miio|Moeve \(Cepsa\)\|GOW|Prio|Repsol|Via Verde|Zunder\|Tarifa|Enercom|Atlante)/;
+const usa=c=>{if(!Array.isArray(S.oc))return !c.r;const i=id(c);return S.oc.includes(i)||(!c.r&&S.oc.length>0&&!(S.oc[0]==='v2'?S.oc.includes('-'+i):ANT.test(i)))};
+const guarda=L=>{S.oc=L.length?['v2',...L,...todos().filter(c=>!c.r&&!L.includes(id(c))).map(c=>'-'+id(c))]:[]};
 let UC=null,UK=null;const usados=()=>{if(!UC||UK!==S.oc){UK=S.oc;UC=todos().filter(usa)}return UC};
 // indexados que contam para o preço mais baixo (os três aparecem sempre na comparação Indexados); a MEO só serve a clientes MEO
 const IXN=[['Ynerluz','pré-pago, qualquer pessoa pode pedir'],['LUZiGÁS','o contrato escolhido em Indexados'],['MEO Energia','só para clientes MEO e MEO Energia']];
@@ -189,7 +193,7 @@ function corpo(r,sel){if(assina()!==CT)ganho(r);const L=fichas(r,subs()),j=sel??
   const p=ps[0],df=te==null?null:te-p.t;
   let h=nome+(df==null?'':df>=MIN?`<div class="oc-m oc-v">Mais barato com ${esc(p.c.n)}: poupas ${eur(df)} face à Electroverse${p.c.q?' (se o posto aceitar este cartão)':''}</div>`:df<=-MIN?`<div class="oc-m">✅ A Electroverse é a mais barata: ${eur(-df)} menos do que a melhor alternativa</div>`:`<div class="oc-m">Custa praticamente o mesmo que a Electroverse</div>`);
   h+='<ol>'+ps.slice(0,3).map(k=>{const d=te==null?null:te-k.t;return `<li><span>${esc(k.c.n)} <small>${esc(k.c.p)}${k.c.sub?', '+eur(k.c.sub)+'/mês não incluídos':''}${k.c.q?' · ⚠️ confirma na app se aceita este posto':''}</small></span><b>${eur(k.t)}${d==null||Math.abs(d)<.005?'':`<small class="${d>0?'oc-b':'oc-c'}">${d>0?'−':'+'}${eur(Math.abs(d))}</small>`}</b></li>`}).join('')+'</ol>';
-  h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. ${x&&x[1]&&!Object.keys(x[3]).length?porque(r)+' Só entram os cartões de preço fixo. ':''}Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="${esc(p.c.url||'https://www.mobie.pt/')}" target="_blank" rel="noopener">${esc(p.c.n)}</a>${p.c.visto?' (visto a '+p.c.visto.split('-').reverse().join('/')+')':''}, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
+  h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. ${x&&x[1]&&!Object.keys(x[3]).length?porque(r)+' Só entram os cartões de preço fixo. ':''}Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="${esc(p.c.url||'https://www.mobie.pt/')}" target="_blank" rel="noopener">${p.c.fonte==='plan2charge'?'Plan2Charge':esc(p.c.n)}</a>${p.c.visto?' (visto a '+p.c.visto.split('-').reverse().join('/')+')':''}, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
   return h}
 // ---- escolha da ficha, no topo do posto: vale para as três comparações
 const nomeF=c=>`${c.f==='T2'?'Tipo 2':c.f}${c.kw?' '+String(c.kw).replace('.',',')+' kW':''}`;
@@ -203,7 +207,7 @@ function sugere(r,c){const o=tudo(r,c,ini())[0],x=R.get(chave(r)),L=[];if(!o)ret
   return `<div class="as"><b>Mais barato com assinatura ou desconto</b>${B.map(k=>{const g=o.t-k.t,n=Math.ceil(k.sub/g-1e-9);return `<div><span>${esc(k.n)} <small>${k.cond?esc(k.cond):`${eur(k.sub)}/mês · ${n<=1?'compensa logo nesta carga':`compensa a partir de ${n} cargas destas por mês`}`}</small></span><b>${eur(k.t)}<small>menos ${eur(g)}</small></b><button type="button" data-as="${esc(k.b)}">Já tenho</button></div>`}).join('')}</div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-as]');if(!b)return;const p=b.closest('.xp'),[t,v]=[b.dataset.as[0],b.dataset.as.slice(2)];
   if(t==='e'){const c=$('sub'+v);if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}}
-  else{S.oc=[...todos().filter(usa).map(id),v];sv();if($('oc-l'))lista();refaz()}
+  else{guarda([...new Set([...todos().filter(usa).map(id),v])]);sv();if($('oc-l'))lista();refaz()}
   if(p)setTimeout(()=>{const j=selF(p,VI.get(p.querySelector('.oc').dataset.k)),i=p.querySelector('.xc input:checked');if(i){p.dataset.fi=j;i.dispatchEvent(new Event('change',{bubbles:true}))}else refazPop(p)},0)});
 function corpoFi(r,sel){const V=XV[carro()],j=sel??jBest(r),vi=new Set();
   const L=fichas(r,subs()).map((c,i)=>({c,i})).filter(({c,i})=>{const k=[c.f,c.kw,c.p,c.fee,c.mn].join('|');if(!serve(c,V)||(vi.has(k)&&i!==j))return false;vi.add(k);return true}).map(o=>({...o,m:melhorDe(r,o.c)}));
@@ -247,7 +251,7 @@ function paineis(){
   if(pc&&!$('oc-l')){const d=document.createElement('div');d.className='oc-p';
     d.innerHTML=`<div>Escolhe os cartões que tens ou podes pedir. O preço principal de cada posto é o mais baixo entre estes e a Electroverse.</div><input type="search" id="oc-q" placeholder="Procurar cartão" aria-label="Procurar cartão"><div class="oc-bt"><button type="button" data-a="p">Repor os recomendados</button><button type="button" data-a="n">Desmarcar todos</button></div><div class="oc-l" id="oc-l"></div><small>Marcados de início: os que qualquer pessoa pode pedir, sem mensalidade. Os outros pedem contrato, ser sócio, mensalidade ou ter um carro da marca. Tarifas da nossa tabela de ${data()}, lidas nas páginas de cada empresa ou em comparadores públicos; as da IONITY são as da app dela («a partir de», ionity.eu, dezembro de 2026). Quando o preço depende da tensão do posto, conto o mais alto.</small>`;
     const g=document.createElement('details');g.className='xsec';g.innerHTML='<summary><span>Os meus cartões</span><em></em></summary><div class="xsb"></div>';g.lastChild.append(d);pc.append(g);lista();
-    $('oc-l').addEventListener('change',()=>{const vis=[...$('oc-l').querySelectorAll('input:checked')].map(i=>i.value);S.oc=vis.filter(v=>!v.startsWith('ix:'));S.ixc=vis.filter(v=>v.startsWith('ix:')).map(v=>v.slice(3));sv();conta();refaz()});
+    $('oc-l').addEventListener('change',()=>{const vis=[...$('oc-l').querySelectorAll('input:checked')].map(i=>i.value);guarda(vis.filter(v=>!v.startsWith('ix:')));S.ixc=vis.filter(v=>v.startsWith('ix:')).map(v=>v.slice(3));sv();conta();refaz()});
     $('oc-q').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('oc-l').querySelectorAll('label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q))});
     d.querySelector('.oc-bt').addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;if(a==='p'){S.oc=null;S.ixc=null}else{S.oc=[];S.ixc=[]}sv();lista();refaz()})}
 }
