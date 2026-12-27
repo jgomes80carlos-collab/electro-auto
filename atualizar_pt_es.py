@@ -1614,10 +1614,10 @@ function popF(html){const w=document.createElement('div');w.innerHTML=html;const
   {const e=parseFloat(g.firstChild.textContent.replace(',','.')),n=isNaN(e)?'s':e===0?'g':e<0.20?'b':e<0.45?'m':'c',r=KM.get((q('.xh')||{dataset:{}}).dataset.k);g.style.setProperty('--pc',COR[n]);g.style.setProperty('--pt',n==='m'||n==='s'?'#1d1500':'#fff');if(isNaN(e))g.firstChild.textContent='Sem preço';
     const t=q('.tag'),h=q('h3'),ad=q('.ad'),hd=document.createElement('div');if(t)t.remove();hd.className='xph';hd.innerHTML=opB(val('Operador'))+'<div></div>';h.before(hd);hd.lastChild.append(h,ad);if(r)g.firstChild.insertAdjacentHTML('afterend',estE(r))}
   const ac=document.createElement('div');ac.className='xpa';const fb=q('.xfb'),cb=q('.xlgb');if(lk){const nv=document.createElement('span'),a=lk.lastElementChild,m=/destination=([-\d.]+),([-\d.]+)/.exec(a.href);nv.className='xnv';nv.append(a);if(m)nv.insertAdjacentHTML('beforeend',wzA(m[1],m[2]));ac.append(nv)}if(cb){cb.textContent='Carreguei aqui';ac.append(cb)}if(fb){fb.textContent=fb.getAttribute('aria-pressed')==='true'?'★':'☆';fb.setAttribute('aria-label','Favorito');fb.title='Favorito';q('.xph').append(fb)}
-  const cus=()=>{const c=x.querySelector('.xc input:checked');return c?c.closest('label').querySelector('b').textContent:''},oc=q('.oc:not(.ix)'),ix=q('.ix'),av=[...x.children].find(e=>e.classList.contains('xav')),rf=q('.xlg'),xd=q('.xd'),om=oc&&oc.querySelector('.oc-m');
-  x.prepend(...[g,q('.xld'),av,ac,lv,rf].filter(Boolean));
+  const cus=()=>{const c=x.querySelector('.xc input:checked');return c?c.closest('label').querySelector('b').textContent:''},oc=q('.oc:not(.ix)'),ix=q('.ix'),av=[...x.children].find(e=>e.classList.contains('xav')),rf=q('.xlg'),xd=q('.xd');
+  x.prepend(...[g,q('.xld'),av,ac,lv,rf,q('.fi')].filter(Boolean));
   const dc=T('Custo do carregamento',cus(),[xc]);if(dc)dc.addEventListener('change',()=>setTimeout(()=>dc.querySelector('em').textContent=cus(),0));
-  T('Outros cartões',om?(om.classList.contains('oc-v')?'há mais barato':''):'',[oc]);
+  T('Outros cartões',oc?oc.dataset.r:'',[oc]);
   T('Indexados',ix?ix.dataset.r:'',[ix]);
   {const xh=q('.xh'),r=xh&&KM.get(xh.dataset.k),d=xh&&xh.firstChild&&T('Histórico do preço',r?histR(r):'',[xh]);if(d){d.classList.add('xhd2');d.open=!!d.querySelector('svg');if(d.open&&dc)dc.before(d)}}
   T('Horas mais livres','',[q('.xocw')]);

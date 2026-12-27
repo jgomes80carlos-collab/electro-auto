@@ -6,7 +6,7 @@ Fontes (lidas uma vez por dia):
   - tarifa do operador em cada posto: MOBI.E (data.mobie.pt).
 As opcoes Electroverse da Plan2Charge ficam sempre de fora.
 
-Cartoes indexados ao OMIE (Ynerluz e LUZiGAS): conta feita na pagina com a tarifa do operador (MOBI.E)
+Cartoes indexados ao OMIE (Ynerluz, LUZiGAS e MEO Energia): conta feita na pagina com a tarifa do operador (MOBI.E)
 e o preco OMIE de 15 em 15 minutos (omie.json, lido em cada corrida de dados.tiagofelicia.pt, CC BY 4.0).
 
 Grava outros.json e outros.js ao lado do index.html e acrescenta o outros.js a pagina.
@@ -306,7 +306,7 @@ const IVA=[1.23,1.22,1.16],MIN=0.05; // continente, Madeira, Açores; diferença
 let D=null,R=new Map(),CC=new Map(),CT='';
 const chave=r=>r[0]+'|'+(+r[12]).toFixed(5)+'|'+(+r[13]).toFixed(5);
 const id=c=>c.n+'|'+c.p,AH={n:'Sem cartão',p:'pagamento no posto',ah:1,r:0};
-const lzi=c=>c.idx&&/^luzig/i.test(c.n); // a LUZiGÁS indexada tem a sua comparação (Indexados)
+const lzi=c=>c.idx&&/^(luzig|ynerluz|meo)/i.test(c.n); // os indexados têm a sua comparação (Indexados)
 const todos=()=>[AH,...D.cartoes.filter(c=>!lzi(c))];
 const usa=c=>Array.isArray(S.oc)?S.oc.includes(id(c)):!c.r;
 
@@ -376,11 +376,12 @@ const assina=()=>[carro(),S.sa,S.sb,JSON.stringify(S.loss),JSON.stringify(S.oc||
 function ganho(r){const a=assina();if(a!==CT){CT=a;CC=new Map();CG.clear();FV.clear()}
   if(CC.has(r))return CC.get(r);const b=melhorFicha(r,subs());let g=null;if(b&&b.t!=null){const p=precos(r,b.c)[0];if(p)g=b.t-p.t}CC.set(r,g);return g}
 
-// ---- indexados ao OMIE: Ynerluz e LUZiGÁS (€/kWh sem IVA)
+// ---- indexados ao OMIE: Ynerluz, LUZiGÁS e MEO Energia (€/kWh sem IVA)
 // Ynerluz (pré-pago, ciclo diário): (1+perdas médias) × (OMIE médio do dia no período + 0,02) + 0,025 + redes
 // LUZiGÁS (ciclo semanal): (OMIE médio das horas em que o carro está ligado + margem e custos do sistema) × (1+perdas) + redes
+// MEO Energia (desde 07/10/2026): (OMIE de cada quarto de hora + custos de gestão) × (1+perdas) + 0,035, nunca abaixo de 0, + redes (ciclo diário)
 let O=null,OT=0;
-const Q=9e5,IEC=.001,YN={k:.02,ceme:.025,b:.1531,m:.0713,at:.1572};
+const Q=9e5,IEC=.001,YN={k:.02,ceme:.025,b:.1531,m:.0713,at:.1572},MEO={cg:.00765,k:.035};
 const LZ={f:['Como na fatura de fev/2026',.04],c:['Só cartão (K 0,05)',.0683],k:['Só cartão (K 0,01)',.0283],h:['Luz de casa e cartão',.0233]};
 const TAR={2026:{b:[.1192,.0266],m:[.0812,.0157],eg:.1088},2027:{b:[.0897,.0252],m:[.0576,.0149],eg:.052}}; // ERSE: [fora de vazio, vazio] e taxa EGME
 const tar=d=>TAR[d.slice(0,4)]||TAR[2027];
@@ -401,14 +402,15 @@ function fatias(dc,kw){const ck=carro(),k=[ck,dc,kw,S.sa,S.sb,JSON.stringify(S.l
 function indexados(r,c,ti){ // [{n,t,mt,op,en,at,e}] com IVA: t = baixa tensão, mt = média tensão
   const x=R.get(chave(r));if(!O||!x||!x[1])return null;const dc=eDC(c),{E,h}=cargaC(dc,c.kw),iv=IVA[x[2]],op=opc(x[3],c,'r',E,h*60);if(op==null)return null;
   const F=fatias(dc,c.kw).map(([a,e])=>[Math.floor((ti+a*36e5)/Q),e]),mg=(LZ[S.lzg]||LZ.f)[1],eg=tar(ld.format(new Date(ti))).eg;
-  const conta=n=>{let y=0,ye=false,o=0,p=0,k=0,l=0,le=false;
-    for(const [q,e] of F){const a=medDia(q),i=qi(q),T=tar(i.d)[n];if(!a)return null;ye=ye||a.e;y+=e*((1+YN[n])*(a.v+YN.k)+YN.ceme+T[i.v]+IEC)}
+  const conta=n=>{let y=0,ye=false,w=0,we=false,o=0,p=0,k=0,l=0,le=false;
+    for(const [q,e] of F){const a=medDia(q),i=qi(q),T=tar(i.d)[n];if(!a)return null;ye=ye||a.e;y+=e*((1+YN[n])*(a.v+YN.k)+YN.ceme+T[i.v]+IEC);
+      const z=om(q);if(!z)return null;we=we||z.e;w+=e*(Math.max(0,(z.v+MEO.cg)*(1+perda(n,q))+MEO.k)+T[i.v]+IEC)}
     for(let q=Math.floor(ti/36e5)*4,z=Math.floor((ti+h*36e5-1)/36e5)*4+4;q<z;q++){const a=om(q);if(!a)return null;le=le||a.e;o+=a.v;p+=perda(n,q);k++}
     for(const [q,e] of F){const i=qi(q);l+=e*((o/k+mg)*(1+p/k)+tar(i.d)[n][i.s]+IEC)}
-    return {y,l,ye,le}};
+    return {y,l,w,ye,le,we}};
   const b=conta('b'),m=conta('m');if(!b||!m)return null;
   const f=(n,en,em,at,e)=>({n,t:(op+en+at)*iv,mt:(op+em+at)*iv,op:op*iv,en:en*iv,at:at*iv,e,kw:en*iv/E});
-  return [f('Ynerluz',b.y,m.y,YN.at,b.ye),f('LUZiGÁS',b.l,m.l,eg,b.le)].sort((a,b)=>a.t-b.t)}
+  return [f('Ynerluz',b.y,m.y,YN.at,b.ye),f('LUZiGÁS',b.l,m.l,eg,b.le),f('MEO Energia',b.w,m.w,eg,b.we)].sort((a,b)=>a.t-b.t)}
 const hm=t=>new Date(t).toLocaleTimeString('pt-PT',{timeZone:'Europe/Lisbon',hour:'2-digit',minute:'2-digit'});
 function quando(t){const a=ld.format(new Date()),d=ld.format(new Date(t)),n=Math.round((Date.parse(d)-Date.parse(a))/864e5);return (n===0?'às ':n===1?'amanhã às ':n===-1?'ontem às ':d.slice(8)+'/'+d.slice(5,7)+' às ')+hm(t)}
 const fimOmie=()=>(O.q0+O.p.length)*Q;
@@ -424,7 +426,7 @@ function corpoIx(r,sel){const s=subs(),L=fichas(r,s),b=melhorFicha(r,s),j=sel??(
   return `<b>Indexados ao OMIE</b> <small>${esc(c.f)} ${c.kw?c.kw+' kW':''}, ${S.sa}→${S.sb} %</small>`+
     `<div class="ix-h"><label>Início<input type="datetime-local" class="ix-i" value="${d}T${hm(ti)}"></label><div>Fim <b>${quando(ti+h*36e5).replace(/^às /,'')}</b> · ${dur(h)} a carregar</div></div>`+
     `<div class="oc-bt"><button type="button" data-ix="a">Agora</button><button type="button" data-ix="b" aria-pressed="${BH}">Hora mais barata</button></div>${BH?melhorHora(r,c):''}`+
-    '<ol>'+V.map(k=>{const df=te==null?null:te-k.t;return `<li><span>${k.n} <small>posto ${eur(k.op)} + energia ${eur(k.en)} + ativação ${eur(k.at)}</small>${k.e?'<small class="ix-e">Estimativa: o OMIE dessas horas ainda não saiu</small>':''}</span><b>${eur(k.t)}${df==null||Math.abs(df)<.005?'':`<small class="${df>0?'oc-b':'oc-c'}">${df>0?'−':'+'}${eur(Math.abs(df))}</small>`}</b></li>`}).join('')+'</ol>'+
+    '<ol>'+V.map(k=>{const df=te==null?null:te-k.t;return `<li><span>${k.n} ${k.n[0]==='M'?'<small>só para clientes MEO e MEO Energia</small>':''}<small>posto ${eur(k.op)} + energia ${eur(k.en)} + ativação ${eur(k.at)}</small>${k.e?'<small class="ix-e">Estimativa: o OMIE dessas horas ainda não saiu</small>':''}</span><b>${eur(k.t)}${df==null||Math.abs(df)<.005?'':`<small class="${df>0?'oc-b':'oc-c'}">${df>0?'−':'+'}${eur(Math.abs(df))}</small>`}</b></li>`}).join('')+'</ol>'+
     `<label class="ix-m">O meu contrato LUZiGÁS<select class="ix-s">${Object.entries(LZ).map(([k,v])=>`<option value="${k}" ${k===mg?'selected':''}>${v[0]}</option>`).join('')}</select></label>`+
     `<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Com IVA e redes, contando baixa tensão. Se o posto for de média tensão: ${V.map(k=>k.n+' '+eur(k.mt)).join(', ')}. Preços OMIE publicados até ${quando(fimOmie()).replace(/^às /,'hoje às ')}; os do dia seguinte saem ao início da tarde. Fontes: tarifa do posto da <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, OMIE por <a href="https://dados.tiagofelicia.pt/" target="_blank" rel="noopener">Tiago Felícia</a> (CC BY 4.0).</div>`}
 const melhorIx=(r,sel)=>{const s=subs(),b=melhorFicha(r,s),c=fichas(r,s)[sel??(b?b.j:-1)],v=c&&indexados(r,c,ini());return v?v[0].n+' '+eur(v[0].t):''};
@@ -442,27 +444,42 @@ function corpo(r,sel){if(assina()!==CT)ganho(r);const s=subs(),L=fichas(r,s),b=m
   h+='<ol>'+ps.slice(0,3).map(k=>{const d=te==null?null:te-k.t;return `<li><span>${esc(k.c.n)} <small>${esc(k.c.p)}${k.c.sub?', '+eur(k.c.sub)+'/mês não incluídos':''}${k.c.q?' · ⚠️ confirma na app se aceita este posto':''}</small></span><b>${eur(k.t)}${d==null||Math.abs(d)<.005?'':`<small class="${d>0?'oc-b':'oc-c'}">${d>0?'−':'+'}${eur(Math.abs(d))}</small>`}</b></li>`}).join('')+'</ol>';
   h+=`<div class="oc-n">${te==null?'':'Electroverse: '+eur(te)+'. '}Estimativa com IVA, para a carga acima. Comparei ${ps.length} ${ps.length===1?'opção':'opções'} de "Os meus cartões" (Mais › Preços). Fontes: <a href="https://plan2charge.app/" target="_blank" rel="noopener">Plan2Charge</a>, <a href="https://data.mobie.pt/" target="_blank" rel="noopener">MOBI.E</a>, ${data()}.</div>`;
   return h}
+// ---- escolha da ficha, no topo do posto: vale para as três comparações
+const nomeF=c=>`${c.f==='T2'?'Tipo 2':c.f}${c.kw?' '+String(c.kw).replace('.',',')+' kW':''}`;
+function melhorDe(r,c){const L=[],t=ev(r,c),p=precos(r,c,ini())[0],x=indexados(r,c,ini());
+  if(t!=null)L.push({n:'Electroverse',t});if(p)L.push({n:p.c.n,t:p.t});if(x)L.push({n:x[0].n,t:x[0].t});return L.sort((a,b)=>a.t-b.t)[0]||null}
+function corpoFi(r,sel){const s=subs(),V=XV[carro()],b=melhorFicha(r,s),j=sel??(b?b.j:-1),vi=new Set();
+  const L=fichas(r,s).map((c,i)=>({c,i})).filter(({c,i})=>{const k=[c.f,c.kw,c.p,c.fee,c.mn].join('|');if(!serve(c,V)||(vi.has(k)&&i!==j))return false;vi.add(k);return true}).map(o=>({...o,m:melhorDe(r,o.c)}));
+  if(!L.length)return '';const e=L.find(o=>o.i===j),mn=Math.min(...L.map(o=>o.m?o.m.t:Infinity));
+  return `<span class="fi-t">Ficha</span><div class="fi-l">${L.map(o=>`<button type="button" data-fi="${o.i}" aria-pressed="${o.i===j}"><b>${esc(nomeF(o.c))}</b><small>${dur(cargaC(eDC(o.c),o.c.kw).h)}${o.m?' · desde '+eur(o.m.t):''}</small>${L.length>1&&o.m&&o.m.t===mn?'<em>mais barata</em>':''}</button>`).join('')}</div>`+
+    (e&&e.m?`<p>Melhor opção: <b>${esc(e.m.n)}, ${eur(e.m.t)}</b>${INI!=null&&ini()===INI?' '+quando(INI):''}</p>`:'')}
+const selF=(p,r)=>{if(p.dataset.fi!=null)return +p.dataset.fi;const f=p.querySelector('.xc input:checked'),b=melhorFicha(r,subs());return f?+f.value:b?b.j:undefined};
+const melhorOc=(r,sel)=>{const s=subs(),b=melhorFicha(r,s),c=fichas(r,s)[sel??(b?b.j:-1)],k=c&&precos(r,c,ini())[0];return k?k.c.n+' '+eur(k.t):''};
 const VI=new Map(),pop0=X.pop;
-X.pop=r=>{const h=pop0(r);if(!D)return h;try{const k=chave(r);VI.set(k,r);const b=corpo(r),x=corpoIx(r);if(!b)return h;const t=`<div class="oc" data-k="${esc(k)}">${b}</div>`+(x?`<div class="oc ix" data-k="${esc(k)}" data-r="${esc(melhorIx(r))}">${x}</div>`:''),i=h.indexOf('<div class="xocw"');return i<0?h+t:h.slice(0,i)+t+h.slice(i)}catch(e){console.warn('outros cartões',e);return h}};
-// volta a fazer as contas das duas comparações com a ficha e a hora escolhidas
-function refazPop(p){const f=p.querySelector('.xc input:checked'),v=f?+f.value:undefined;
-  p.querySelectorAll('.oc').forEach(o=>{const r=VI.get(o.dataset.k);if(!r)return;const ix=o.classList.contains('ix');o.innerHTML=ix?corpoIx(r,v)||'<div class="oc-n">Sem preço indexado para esta ficha.</div>':corpo(r,v);
-    const em=o.closest('.xsec')&&o.closest('.xsec').querySelector('summary em');if(em){if(ix)em.textContent=melhorIx(r,v);else em.textContent=o.querySelector('.oc-m.oc-v')?'há mais barato':''}})}
+X.pop=r=>{const h=pop0(r);if(!D)return h;try{const k=chave(r);VI.set(k,r);const b=corpo(r),x=corpoIx(r);if(!b)return h;const V=XV[carro()],tem=x||fichas(r,subs()).some(c=>serve(c,V)&&indexados(r,c,ini())),fi=corpoFi(r);
+  const t=(fi?`<div class="fi" data-k="${esc(k)}">${fi}</div>`:'')+`<div class="oc" data-k="${esc(k)}" data-r="${esc(melhorOc(r))}">${b}</div>`+(tem?`<div class="oc ix" data-k="${esc(k)}" data-r="${esc(melhorIx(r))}">${x||SEMIX}</div>`:''),i=h.indexOf('<div class="xocw"');return i<0?h+t:h.slice(0,i)+t+h.slice(i)}catch(e){console.warn('outros cartões',e);return h}};
+const SEMIX='<div class="oc-n">Sem preço indexado para esta ficha.</div>';
+// volta a fazer as contas das comparações com a ficha e a hora escolhidas
+function refazPop(p){p.querySelectorAll('.oc,.fi').forEach(o=>{const r=VI.get(o.dataset.k);if(!r)return;const v=selF(p,r);if(o.classList.contains('fi')){o.innerHTML=corpoFi(r,v);return}const ix=o.classList.contains('ix');o.innerHTML=ix?corpoIx(r,v)||SEMIX:corpo(r,v);
+    const em=o.closest('.xsec')&&o.closest('.xsec').querySelector('summary em');if(em)em.textContent=ix?melhorIx(r,v):melhorOc(r,v)})}
 // hora de parede em Portugal (AAAA-MM-DDTHH:MM) para ms
 function lisboa(s){const u=Date.parse(s+':00Z');return isNaN(u)?null:verao(new Date(u))?u-36e5:u}
 document.addEventListener('change',e=>{const i=e.target,p=i&&i.closest&&i.closest('.xp');if(!p)return;
-  if(i.type==='radio'&&i.closest('.xc'))refazPop(p);
+  if(i.type==='radio'&&i.closest('.xc')){p.dataset.fi=i.value;refazPop(p)}
   else if(i.classList.contains('ix-i')){INI=lisboa(i.value);BH=false;refazPop(p)}
   else if(i.classList.contains('ix-s')){S.lzg=i.value;sv();refazPop(p)}},true);
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-fi]:not(.xp)'),p=t&&t.closest('.xp');if(!p)return;
+  const v=t.dataset.fi,i=[...p.querySelectorAll('.xc input[type=radio]')].find(x=>x.value===v&&!x.disabled);p.dataset.fi=v;
+  if(i&&!i.checked){i.checked=true;i.dispatchEvent(new Event('change',{bubbles:true}))}else refazPop(p);const n=p.querySelector(`.fi [data-fi="${v}"]`);if(n)n.focus({preventScroll:true})});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ix]'),p=t&&t.closest('.xp');if(!p)return;
   const x=t.dataset.ix;if(x==='a'){INI=null;BH=false}else if(x==='t')INI=+t.dataset.t||null;
-  else{const r=VI.get(t.closest('.ix').dataset.k),f=p.querySelector('.xc input:checked'),s=subs(),b=melhorFicha(r,s),c=fichas(r,s)[f?+f.value:b?b.j:0],m=c&&maisBarata(r,c)[0];if(!m)return;BH=true;INI=m.ja?null:m.t}
+  else{const r=VI.get(t.closest('.ix').dataset.k),c=fichas(r,subs())[selF(p,r)??0],m=c&&maisBarata(r,c)[0];if(!m)return;BH=true;INI=m.ja?null:m.t}
   refazPop(p)});
 
 // ---- filtro e "Os meus cartões"
 const ok0=X.opOk;X.opOk=r=>ok0(r)&&(!S.ocf||!D||(ganho(r)||0)>=MIN);
 const refaz=()=>{const e=$('na');if(e)e.dispatchEvent(new Event('change'))};
-const css=document.createElement('style');css.textContent=`.oc{margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.oc small{color:var(--mute);font-weight:400}.oc ol{list-style:none;margin:6px 0;padding:0}.oc li{display:flex;gap:8px;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}.oc li span{min-width:0;overflow-wrap:anywhere}.oc li b{flex:none;text-align:right;white-space:nowrap}.oc li b small{display:block}.oc small.oc-b,.oc .oc-v{color:#1a7f37}.oc small.oc-c{color:#cf222e}html[data-theme=dark] .oc small.oc-b,html[data-theme=dark] .oc .oc-v{color:#4ac26b}html[data-theme=dark] .oc small.oc-c{color:#ff7b72}.oc-m{font-weight:700;margin-top:4px}.oc-n{color:var(--mute);font-size:12px}.ix-h{margin:8px 0;color:var(--mute);font-size:12px}.ix-h div{margin-top:6px}.ix-h b{color:var(--ink);font-size:16px}.ix li small{display:block}.ix-r{margin:8px 0}.ix-r button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:6px 10px;font:inherit;font-size:13px;text-align:left;border:1.5px solid var(--p);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.ix-r small{display:block}.ix-r button>b{white-space:nowrap}.ix small.ix-e{color:#9a6700}html[data-theme=dark] .ix small.ix-e{color:#d4a72c}.ix input,.ix select{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:2px;padding:0 8px;font:inherit;font-size:16px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}.ix-m{display:block;color:var(--mute);font-size:12px;margin:4px 0 8px}.oc-p{display:flex;flex-direction:column;gap:8px;max-width:640px}.oc-p .oc-l{max-height:45vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}.oc-p .oc-l label{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.oc-p .oc-l label[hidden]{display:none}.oc-p input[type=checkbox],.oc-f input{width:20px;height:20px;accent-color:var(--p);flex:none}.oc-p small{color:var(--mute)}.oc-p input[type=search]{min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}.oc-bt{display:flex;gap:8px;flex-wrap:wrap}.oc-bt button{min-height:44px;padding:0 14px;font:inherit;font-size:14px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.oc-f{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}`;document.head.appendChild(css);
+const css=document.createElement('style');css.textContent=`.oc{margin:0 0 8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}.oc small{color:var(--mute);font-weight:400}.oc ol{list-style:none;margin:6px 0;padding:0}.oc li{display:flex;gap:8px;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)}.oc li span{min-width:0;overflow-wrap:anywhere}.oc li b{flex:none;text-align:right;white-space:nowrap}.oc li b small{display:block}.oc small.oc-b,.oc .oc-v{color:#1a7f37}.oc small.oc-c{color:#cf222e}html[data-theme=dark] .oc small.oc-b,html[data-theme=dark] .oc .oc-v{color:#4ac26b}html[data-theme=dark] .oc small.oc-c{color:#ff7b72}.oc-m{font-weight:700;margin-top:4px}.oc-n{color:var(--mute);font-size:12px}.ix-h{margin:8px 0;color:var(--mute);font-size:12px}.ix-h div{margin-top:6px}.ix-h b{color:var(--ink);font-size:16px}.ix li small{display:block}.fi{margin:4px 0 8px}.fi-t{font-size:13px;color:var(--mute)}.fi-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.fi-l button{flex:1 1 120px;min-width:0;min-height:48px;padding:6px 10px;font:inherit;text-align:left;border:1.5px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--ink);cursor:pointer}.fi-l button[aria-pressed=true]{border-color:var(--p);box-shadow:inset 0 0 0 1px var(--p)}.fi-l b,.fi-l small,.fi-l em{display:block}.fi-l b{font-size:14.5px}.fi-l small{font-size:12px;color:var(--mute)}.fi-l em{font-style:normal;font-size:12px;font-weight:600;color:#1a7f37}html[data-theme=dark] .fi-l em{color:#4ac26b}.fi p{margin:8px 0 0!important;font-size:14px}.ix-r{margin:8px 0}.ix-r button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:6px;padding:6px 10px;font:inherit;font-size:13px;text-align:left;border:1.5px solid var(--p);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.ix-r small{display:block}.ix-r button>b{white-space:nowrap}.ix small.ix-e{color:#9a6700}html[data-theme=dark] .ix small.ix-e{color:#d4a72c}.ix input,.ix select{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:2px;padding:0 8px;font:inherit;font-size:16px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}.ix-m{display:block;color:var(--mute);font-size:12px;margin:4px 0 8px}.oc-p{display:flex;flex-direction:column;gap:8px;max-width:640px}.oc-p .oc-l{max-height:45vh;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:4px 10px}.oc-p .oc-l label{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.oc-p .oc-l label[hidden]{display:none}.oc-p input[type=checkbox],.oc-f input{width:20px;height:20px;accent-color:var(--p);flex:none}.oc-p small{color:var(--mute)}.oc-p input[type=search]{min-height:44px;font:inherit;font-size:16px;padding:0 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink)}.oc-bt{display:flex;gap:8px;flex-wrap:wrap}.oc-bt button{min-height:44px;padding:0 14px;font:inherit;font-size:14px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.oc-f{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px;cursor:pointer}`;document.head.appendChild(css);
 const grupo=(t,el)=>{const d=document.createElement('div');d.className='xg';d.innerHTML=`<div class="xgt">${t}</div><div class="xgb"></div>`;d.lastChild.append(el);return d};
 function paineis(){
   const pf=$('xp-f'),pc=$('xp-c');
