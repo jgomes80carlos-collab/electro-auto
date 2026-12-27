@@ -37,7 +37,8 @@ CEME = [
     t("Moeve (Cepsa)", "GOW", [("2026-09-01", .36, .27)], "d", True, auto=True, url="https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-comerciais-sep26.pdf"),
     # a pagina da Zunder nao deixa claro qual e a tensao de cada valor: conta o mais alto de cada periodo
     t("Zunder", "Tarifa CEME", [(A, .22, .214)], "d", at=.13, auto=True, url="https://www.zunder.com/pt-pt/utilizador-ve/"),
-    t("miio", "miio, sem subscrição", [("2026-05-01", .27, .27)], "ds", at=0, auto=True, url=SITE["miio"]),
+    # o Joao nao quer a miio (27/12): fica por marcar e nao se sugere
+    t("miio", "miio, sem subscrição", [("2026-05-01", .27, .27)], "ds", at=0, auto=True, r=1, url=SITE["miio"]),
     t("miio", "miio one", [("2026-05-01", .20, .20)], "ds", at=0, auto=True, r=1, sub=4.99, url="https://www.miio.com/pt/miio-one"),
     t("MEO Energia", "Tarifa Fixa Outros Clientes", [(A, .5, .5)], "", True, auto=True, r=1, url=SITE["meo"]),
     t("MEO Energia", "Tarifa Fixa Cliente MEO Energia e MEO M4e/M5e", [(A, .225, .225)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),

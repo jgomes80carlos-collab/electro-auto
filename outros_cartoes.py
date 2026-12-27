@@ -411,7 +411,7 @@ function corpo(r,sel){if(assina()!==CT)ganho(r);const L=fichas(r,subs()),j=sel??
 const nomeF=c=>`${c.f==='T2'?'Tipo 2':c.f}${c.kw?' '+String(c.kw).replace('.',',')+' kW':''}`;
 const melhorDe=(r,c)=>tudo(r,c,ini())[0]||null;
 // ---- sugestão: assinaturas que baixam o preço nesta ficha e que ainda não estão escolhidas
-const ASS=[['pd','Powerdot',.25,1.99],['io','IONITY',.38,11.99]],MARCAS=/bmw|mini|mercedes|porsche|audi|elli|hyundai/i;
+const ASS=[['pd','Powerdot',.25,1.99],['io','IONITY',.38,11.99]],MARCAS=/miio|bmw|mini|mercedes|porsche|audi|elli|hyundai/i;
 function sugere(r,c){const o=tudo(r,c,ini())[0],x=R.get(chave(r)),L=[];if(!o)return '';const {E,h}=cargaC(eDC(c),c.kw),SB=subs();
   const te=ev(r,c);if(te!=null)for(const [k,op,d,sub] of ASS)if(r[4]===op&&!SB[k])L.push({n:'assinatura '+op+' da Electroverse',sub,t:te-E*c.p*d,b:'e:'+k});
   if(x)for(const k of todos())if((k.sub>0||k.cond)&&!usa(k)&&!k.q&&!MARCAS.test(k.n)&&!/365/.test(k.p)){const t=custoK(x,c,k,E,h*60,h,ini(),opc(x[3],c,'r',E,h*60),null);if(t!=null&&isFinite(t))L.push({n:k.n+' '+k.p,cond:k.cond,sub:k.sub||0,t,b:'c:'+id(k)})}
