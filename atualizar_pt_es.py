@@ -1346,7 +1346,7 @@ input:focus,select:focus{border-color:var(--casa)!important;box-shadow:0 0 0 3px
   .xnav{padding:4px 10px 12px;gap:4px}.xnav button{display:flex;gap:4px;min-height:56px}.xnav i svg{width:22px;height:22px}
   .xpanel,.xarea>details.xin{padding:14px!important}.xsub i{display:none}.wrap{padding:0 12px 12px}
   .xkpi b{font-size:23px}.xkpi>div{padding:13px 14px}.xkpi{gap:8px}.xalb h4,#xlgl h4,#xcarp h4{font-size:18px;margin-top:24px}.xnbx{padding:14px}.xrm{padding:12px 14px}.xgr{padding:14px 10px}.xtw td,.xtw th{padding-left:4px;padding-right:4px;font-size:12.8px;letter-spacing:-.02em}.xtw th{font-size:12px}
-  .leaflet-popup-content{max-height:44vh}.leaflet-container:has(.leaflet-popup) :is(.leaflet-control-zoom,.leaflet-control-layers,.xgeo,.leaflet-control-scale){display:none}
+  .leaflet-popup-content{max-height:max(150px,min(44vh,calc(var(--mh,100vh) - 72px)))}.leaflet-container:has(.leaflet-popup) :is(.xleg,.leaflet-control-zoom,.leaflet-control-layers,.xgeo,.leaflet-control-scale){display:none}
 }
 /* organização: 5 menus, páginas próprias */
 header{position:sticky;top:0;z-index:1500;flex-wrap:nowrap;padding-top:10px;padding-bottom:10px;gap:14px}
@@ -1640,12 +1640,14 @@ function popF(html){const w=document.createElement('div');w.innerHTML=html;const
   T('Todos os dados','',[xd,tb,q('.xwat'),q('.xshb'),lk]);
   const mais=document.createElement('button');mais.type='button';mais.className='xpmo';mais.hidden=true;mais.textContent='Ver mais ↓';w.append(mais);
   return w}
+// volta a pôr a ficha aberta inteira dentro do mapa (a altura dela ou a do mapa mudou)
+function fichaVe(){const p=map._popup;if(p&&p.isOpen())try{p.options.autoPanPaddingBottomRight=TEL.matches?[5,22]:null;p._updateLayout();p._updatePosition();p._adjustPan()}catch(_){}}
 // a ficha é mais alta do que a janela: enquanto houver mais para ver, fica um botão no fundo
 map.on('popupopen',e=>{const el=e.popup.getElement(),c=el&&el.querySelector('.leaflet-popup-content'),b=c&&c.querySelector('.xpmo'),p=c&&c.querySelector('.pp');if(!b||!p||c._mais)return;c._mais=1;
   const v=()=>{const b=c.querySelector('.xpmo');if(b)b.hidden=c.scrollHeight-c.scrollTop-c.clientHeight<24};
   c.addEventListener('scroll',v,{passive:true});c.addEventListener('click',e=>{if(e.target.closest('.xpmo'))c.scrollBy({top:c.clientHeight*.75,behavior:'smooth'})});
   if(window.ResizeObserver)new ResizeObserver(v).observe(p);v()});
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('xsec')&&d.closest('.leaflet-popup')&&map._popup)try{map._popup._updateLayout();map._popup._updatePosition();map._popup._adjustPan()}catch(_){}},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('xsec')&&d.closest('.leaflet-popup'))fichaVe()},true);
 // datas da última atualização: recolha completa (dia no cabeçalho; hora pelos postos caros), leitura rápida dos baratos e estado (ESD, hora de Portugal)
 const PRD=(m=>m&&new Date(+m[3],m[2]-1,+m[1]))(/preços recolhidos a (\d\d)\/(\d\d)\/(\d{4})/.exec((document.querySelector('.sub')||document.body).textContent));
 const dT=(d,h,c)=>{const n=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5),dd=x=>String(x).padStart(2,'0');return (n<=0?'hoje':n===1?'ontem':dd(d.getDate())+'/'+dd(d.getMonth()+1))+(h?(c?' ':' às ')+dd(d.getHours())+':'+dd(d.getMinutes()):'')};
@@ -2834,8 +2836,9 @@ function painelIni(){const sd=document.querySelector('.side'),cn=sd&&sd.querySel
   const xp=$('xpt'),xq=document.querySelector('.xq'),nt=document.querySelector('.xnote'),wr=document.querySelector('.wrap'),pF=$('xp-f');
   const arr=()=>{if(TEL.matches){if(xp)cn.after(xp);if(nt)sd.append(nt)}else{if(xp&&xq)xq.after(xp);if(nt)wr.after(nt)}};arr();TEL.addEventListener('change',arr);painel('p');
   if(pF){const f=document.createElement('p');f.className='xfv';f.innerHTML='<button type="button" id="xfvb"></button>';pF.append(f);f.firstChild.addEventListener('click',()=>{window.XMENU&&XMENU(null);painel('h')})}
+  const alt=()=>document.documentElement.style.setProperty('--mh',$('map').clientHeight+'px');alt();
   const med=()=>document.documentElement.style.setProperty('--pk',cn.offsetHeight+'px');
-  if(window.ResizeObserver){new ResizeObserver(med).observe(cn);let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>map.invalidateSize({pan:false}),60)}).observe($('map'))}
+  if(window.ResizeObserver){new ResizeObserver(med).observe(cn);let t;new ResizeObserver(()=>{clearTimeout(t);t=setTimeout(()=>{alt();map.invalidateSize({pan:false});fichaVe()},60)}).observe($('map'))}
   med();
   // arrastar pela pega ou tocar nela
   let y0=null,h0=0,mov=false;
