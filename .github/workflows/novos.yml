@@ -49,7 +49,7 @@ jobs:
         run: |
           git config user.name "atualizacao-automatica"
           git config user.email "actions@users.noreply.github.com"
-          git add mobie_vistos.json
+          git add mobie_vistos.json cf/site/novos.json
           git commit -m "Postos vistos $(date -u +%Y-%m-%d)"
           for n in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
           exit 1

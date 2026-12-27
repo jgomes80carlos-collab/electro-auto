@@ -24,7 +24,7 @@ Segredos (Settings > Secrets and variables > Actions): `CLOUDFLARE_API_TOKEN` e 
 - Datas da última atualização: linha no mapa e quadro em Mais > Preços (função `datas()`), em hora de Portugal.
 - Para testar à mão: `NTFY_TOPIC=o-meu-topico python atualizar_pt_es.py --avisar --site cf/site/index.html` (só envia se houver mudanças com a data de hoje).
 
-- **Postos novos, todos os dias às 08:00 (hora de Portugal):** `postos_mobie.py --avisar` (workflow `novos.yml`) compara a lista da MOBI.E e a da Electroverse com os postos já conhecidos (`mobie_vistos.json`) e marca o resumo na ntfy para as 08:00. Corre mais cedo por causa dos atrasos do GitHub. Avisa também quando não há nenhum.
+- **Postos novos, todos os dias às 08:00 (hora de Portugal):** `postos_mobie.py --avisar` (workflow `novos.yml`) compara a lista da MOBI.E e a da Electroverse com os postos já conhecidos (`mobie_vistos.json`) e marca o resumo na ntfy para as 08:00. Corre mais cedo por causa dos atrasos do GitHub. Avisa também quando não há nenhum. O mesmo resumo fica no site, em Mais > Mudanças > Postos novos (`cf/site/novos.json`, últimos 30 dias; o link `.../#novos` abre-o).
 
 ## De onde vêm os postos (27/12)
 

@@ -1061,7 +1061,7 @@ def estados_no_pts(P, paises):
 SITE_URL = "https://electro-estado-carregadores.pages.dev/"
 
 MUD_HTML = """<!--mud--><details class="rt" id="mud"><summary>🔔 Mudanças de preço <small id="muds"></small></summary>
-<div class="mudb"><label>Dia <select id="mudd" aria-label="Dia das mudanças"></select></label> <small>Toca num posto para o ver no mapa.</small><div id="mudl"></div></div></details><!--/mud-->
+<div class="mudb"><details class="xsec" id="nov"><summary><span>Postos novos</span><em></em></summary><div class="xsb"></div></details><label>Dia <select id="mudd" aria-label="Dia das mudanças"></select></label> <small>Toca num posto para o ver no mapa.</small><div id="mudl"></div></div></details><!--/mud-->
 """
 MUD_CSS = """<style id="mudcss">#mud summary{flex-wrap:wrap;padding:6px 16px;max-width:100%;box-sizing:border-box}#mud summary small{font-weight:400;opacity:.85}.mudb{margin-top:10px;font-size:14px;max-width:1100px}.mudb h4{margin:14px 0 4px;font-size:15px}.mudb ul{list-style:none;margin:0;padding:0;columns:2 320px;column-gap:28px}.mudb li{padding:6px 0;border-bottom:1px solid var(--line);break-inside:avoid;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}.mudb li>:first-child{min-width:0;flex:1 1 200px}.mudb li button{all:unset;cursor:pointer;text-decoration:underline dotted}.mudb .mpr{white-space:nowrap;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}.mudb .mb{color:#1a7f37}.mudb .mc{color:#cf222e}.mudb select{font:inherit;min-height:36px;margin-right:8px}.mudb p{color:var(--mute)}</style>"""
 MUD_JS = r"""/*mud*/
@@ -1081,21 +1081,39 @@ function mudRender(){
     const nm='<b>'+esc(c[2])+'</b> · '+esc(c[6])+' · '+esc(c[5]);
     return `<li>${i!=null?`<button data-mi="${i}">${nm}</button>`:`<span>${nm}</span>`}<span class="mpr ${g==='b'?'mb':g==='c'?'mc':''}">${pr}</span></li>`};
   const gr=(g,t,ab)=>G[g].length?`<details class="xsec" ${ab?'open':''}><summary><span>${t}</span><em>${G[g].length}</em></summary><div class="xsb"><ul>${G[g].map(c=>item(c,g)).join('')}</ul></div></details>`:'';
-  $('mudl').innerHTML=rows.length?gr('b','Mais baratos')+gr('c','Mais caros')+gr('n','Novos')+gr('s','Saíram ou sem preço'):'<p>Sem mudanças neste dia.</p>';
+  $('mudl').innerHTML=rows.length?gr('b','Mais baratos')+gr('c','Mais caros')+gr('n','Novos com preço')+gr('s','Saíram ou sem preço'):'<p>Sem mudanças neste dia.</p>';
   return G;
 }
+// sem historico.csv fica só a lista dos postos novos
+function mudSem(){for(const e of [$('mudd').parentNode,$('mudl')])e.hidden=true}
 fetch('historico.csv',{cache:'no-cache'}).then(x=>x.ok?x.text():'').then(t=>{
   MUD.L=t.replace(/^\uFEFF/,'').split(/\r?\n/).slice(1).filter(Boolean).map(mcsv);
   const D=[...new Set(MUD.L.map(c=>c[0]))].sort().reverse();
-  if(!D.length){$('mud').hidden=true;return}
+  if(!D.length){mudSem();return}
   MUD.d=D[0];
   $('mudd').innerHTML=D.map(d=>`<option value="${d}">${mfd(d)}</option>`).join('');
   $('mudd').addEventListener('change',e=>{MUD.d=e.target.value;mudRender()});
   const G=mudRender();
   $('muds').textContent=`· ${mfd(D[0])}: ${G.b.length} mais baratos, ${G.c.length} mais caros, ${G.n.length} novos`;
-  if(location.hash==='#mudancas'){$('mud').open=true;$('mud').scrollIntoView()}
-}).catch(()=>{$('mud').hidden=true});
+  if(/^#(mudancas|novos)$/.test(location.hash)){$('mud').open=true;$('mud').scrollIntoView()}
+}).catch(mudSem);
 $('mudl').addEventListener('click',e=>{const b=e.target.closest('button[data-mi]');if(!b)return;const mk=marks[+b.dataset.mi];if(!mk)return;if(!map.hasLayer(mk))mk.addTo(map);window.XMAPA&&XMAPA();map.setView(mk.getLatLng(),15);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
+// postos novos: o mesmo resumo que chega ao telemóvel às 08:00 (novos.json, de postos_mobie.py)
+let NOV=[];
+fetch('novos.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(j=>{
+  const el=$('nov'),D=j&&j.dias||[];if(!el)return;
+  const pn=n=>n?n+(n===1?' posto novo':' postos novos'):'nenhum';
+  const li=x=>{NOV.push(x);return `<li><button data-nv="${NOV.length-1}"><b>${esc(x[1])}</b> · ${esc(x[0])}${x[2]&&!x[1].includes(x[2])?' · '+esc(x[2]):''}</button><span class="mpr">${esc(x[3])}</span></li>`};
+  el.querySelector('em').textContent=D.length?`${mfd(D[0].dia)}: ${pn(D[0].novos.length)}`:'';
+  el.querySelector('.xsb').innerHTML=(D.length?D.map(d=>`<h4>${mfd(d.dia)}: ${pn(d.novos.length)}</h4>`+(d.novos.length?`<ul>${d.novos.map(li).join('')}</ul>`:'')+
+    (d.mais.length?`<p>Já existiam e ganharam tomadas:</p><ul>${d.mais.map(li).join('')}</ul>`:'')+(d.nota?`<p>${esc(d.nota)}</p>`:'')).join(''):'<p>O primeiro resumo ainda não saiu.</p>')+
+    '<p>Sai todos os dias às 08:00 e conta as 24 horas anteriores. Ficam aqui os últimos 30 dias.</p>';
+  if(location.hash==='#novos')el.open=true;
+}).catch(()=>{});
+$('nov').addEventListener('click',e=>{const b=e.target.closest('button[data-nv]');if(!b)return;const x=NOV[+b.dataset.nv];let bi=-1,bd=.003;
+  P.forEach((r,i)=>{const d=Math.abs(r[12]-x[4])+Math.abs(r[13]-x[5])+(r[0]===x[1]?0:.001);if(d<bd){bd=d;bi=i}});const mk=marks[bi];
+  window.XMAPA&&XMAPA();if(!mk){map.setView([x[4],x[5]],16);return}
+  if(!map.hasLayer(mk))mk.addTo(map);map.setView(mk.getLatLng(),16);mk.openPopup();if(innerWidth<=900)$('map').scrollIntoView({behavior:'smooth',block:'start'})});
 /*/mud*/
 """
 
@@ -2795,7 +2813,7 @@ function layout(){
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#xnav button,#xn2 button,.xfb1');if(!b)return;const k=b.dataset.m;show(b.dataset.v==='mapa'?null:b.dataset.v==='mais'?ultMais:k==='f'&&b.getAttribute('aria-expanded')==='true'?null:k)});
   // pedidos para abrir um painel (ex.: link #mudancas ou o 📍 da rota)
   const ini=M.find(([,,el])=>el.tagName==='DETAILS'&&el.open);let k0=ini?ini[0]:null;
-  if(location.hash==='#mudancas')k0='mud';else if(!k0){try{k0=sessionStorage.getItem('ev-menu')||null}catch(e){}if(k0==='f')k0=null}
+  if(/^#(mudancas|novos)$/.test(location.hash))k0='mud';else if(!k0){try{k0=sessionStorage.getItem('ev-menu')||null}catch(e){}if(k0==='f')k0=null}
   M.forEach(([k,,el])=>{if(el.tagName==='DETAILS')el.addEventListener('toggle',()=>{if(el.open&&el.hidden)show(k)})});
   show(k0&&M.some(m=>m[0]===k0)?k0:null);
   painelIni();atuIni(pC);
@@ -4076,7 +4094,7 @@ PWA_MANIFEST = {
 }
 PWA_SW = """// Guarda a pagina para abrir sem rede (os favoritos e os precos da ultima versao). Gerado por atualizar_pt_es.py
 const C='ev-v2';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png','ocupacao.json','historico.csv','precos.json']).catch(()=>{})))});
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','manifest.webmanifest','icon-192.png','icon-512.png','ocupacao.json','historico.csv','novos.json','precos.json']).catch(()=>{})))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
   // recibos partilhados com a app: ficam neste aparelho ate a pagina os ler

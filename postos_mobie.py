@@ -242,10 +242,14 @@ def novidades(P, S, so_e, vistos):
     return novos, mais
 
 
+def txt_fichas(f):
+    num = lambda w: str(w).replace(".", ",").removesuffix(",0")
+    return ", ".join(f"{n}× {'Tipo 2' if a == 'T2' else a} {num(w)} kW" for (a, w), n in f[:3])
+
+
 def linha(x):
     op, nome, sitio, f, *_ = x
-    num = lambda w: str(w).replace(".", ",").removesuffix(",0")
-    t = ", ".join(f"{n}× {'Tipo 2' if a == 'T2' else a} {num(w)} kW" for (a, w), n in f[:3])
+    t = txt_fichas(f)
     return f"{op} · {nome}" + (f" ({sitio})" if sitio and norma(sitio) not in norma(nome) else "") + (f": {t}" if t else "")
 
 
@@ -263,6 +267,16 @@ def mensagem(novos, mais, lim=12):
         if len(mais) > 4:
             L.append(f"+ {len(mais) - 4} outros")
     return tit, L or ["A lista da MOBI.E e a da Electroverse estão iguais às de ontem."]
+
+
+def guardar_site(pasta, dia, novos, mais, nota=""):
+    """novos.json, ao lado do index.html: os resumos dos ultimos 30 dias, para Mais > Mudancas > Postos novos."""
+    fich = os.path.join(pasta, "novos.json")
+    D = json.load(open(fich, encoding="utf-8"))["dias"] if os.path.exists(fich) else []
+    pot = lambda x: -max((w or 0 for (_, w), _ in x[3]), default=0)
+    L = lambda X: [[op, nome, sitio, txt_fichas(f), la, lo] for op, nome, sitio, f, la, lo in sorted(X, key=pot)]
+    D = [{"dia": dia, "novos": L(novos), "mais": L(mais), "nota": nota}] + [d for d in D if d["dia"] != dia]
+    json.dump({"dias": D[:30]}, open(fich, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 
 def enviar(titulo, linhas, quando, clique):
@@ -349,14 +363,16 @@ def main():
     else:
         novos, mais = novidades(P, S, so_e, est["vistos"])
         tit, L = mensagem(novos, mais)
-        if not atual:
-            L.append("A MOBI.E ainda não publicou a lista de hoje; os postos dela entram no resumo de amanhã.")
+        nota = "" if atual else "A MOBI.E ainda não publicou a lista de hoje; os postos dela entram no resumo de amanhã."
+        if nota:
+            L.append(nota)
         print("\n".join([tit] + L))
         if not a.avisar:
             return 0
         um = novos[0] if len(novos) == 1 else None
-        if not enviar(tit, L, oito, oc_site() + (f"#p={um[4]:.5f},{um[5]:.5f}" if um else "")):
+        if not enviar(tit, L, oito, oc_site() + (f"#p={um[4]:.5f},{um[5]:.5f}" if um else "#novos")):
             return 0
+        guardar_site(os.path.dirname(os.path.abspath(a.site)), hoje, novos, mais, nota)
         est["enviado"] = hoje
         est["vistos"].update(agora)   # os que saem ficam guardados: se voltarem, nao sao novos
     json.dump(est, open(a.vistos, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
