@@ -7,7 +7,7 @@ git config user.email "actions@users.noreply.github.com"
 # ficheiros gerados, passa para o repositorio atual e volta a po-los por cima.
 ANTES=$(git rev-parse HEAD)
 mkdir -p "$RUNNER_TEMP/novo"
-for f in index.html historico.csv precos.json outros.json outros.js; do [ -e "cf/site/$f" ] && cp "cf/site/$f" "$RUNNER_TEMP/novo/"; done
+for f in index.html historico.csv precos.json outros.json outros.js omie.json; do [ -e "cf/site/$f" ] && cp "cf/site/$f" "$RUNNER_TEMP/novo/"; done
 for n in 1 2 3; do
   git fetch origin main
   git reset --hard origin/main
@@ -20,6 +20,7 @@ for n in 1 2 3; do
   git add cf/site/index.html cf/site/historico.csv
   git add cf/site/precos.json || true
   git add cf/site/outros.json cf/site/outros.js || true
+  git add cf/site/omie.json || true
   git commit -m "$1" || echo "Sem alteracoes"
   git push origin HEAD:main && exit 0
 done

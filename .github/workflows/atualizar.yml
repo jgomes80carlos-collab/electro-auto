@@ -197,6 +197,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add cf/site/index.html cf/site/historico.csv cf/site/ocupacao.json
           git add cf/site/outros.json cf/site/outros.js || true
+          git add cf/site/omie.json || true
           git commit -m "Estado atualizado $(date -u +%Y-%m-%d_%H:%M)" || echo "Sem alteracoes"
           # se outra tarefa gravou o site entretanto, fica a versao dela (a proxima corrida volta a atualizar)
           git pull --rebase origin main || { echo "Conflito com outra atualizacao: fica a versao mais recente do repositorio"; git rebase --abort || true; git reset --hard origin/main; }
