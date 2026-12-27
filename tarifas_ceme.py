@@ -56,7 +56,7 @@ CEME = [
     # o Joao nao quer a miio (27/12): fica por marcar e nao se sugere
     t("miio", "miio, sem subscrição", [("2026-05-01", .27, .27)], "ds", at=0, auto=True, r=1, url=SITE["miio"]),
     t("miio", "miio one", [("2026-05-01", .20, .20)], "ds", at=0, auto=True, r=1, sub=4.99, url="https://www.miio.com/pt/miio-one"),
-    t("MEO Energia", "Tarifa Fixa Outros Clientes", [(A, .5, .5)], "", True, auto=True, r=1, url=SITE["meo"]),
+    t("MEO Energia", "Tarifa Fixa Outros Clientes", [(A, .5, .5)], "", True, r=1, url=SITE["meo"]),
     t("MEO Energia", "Tarifa Fixa Cliente MEO Energia e MEO M4e/M5e", [(A, .225, .225)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
     t("MEO Energia", "Tarifa Fixa Cliente MEO Energia e MEO M2e/M3e", [(A, .25, .25)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
     t("Prio", "Prio Electric (EUR/kWh)", [("2026-06-01", .1399, .1499)], "d", fonte="comparador", visto="2026-08-08", url="https://www.prio.pt/pt/mobilidade-eletrica/informacao-faturacao-uve_427.html"),

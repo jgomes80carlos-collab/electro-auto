@@ -92,7 +92,6 @@ LER = [
      ("https://pt.moeveglobal.com/pt/utilizacao/produtos-servicos/carregamento-eletrico", r"condicoes-comerciais[^\"']*\.pdf")),
     ("Zunder", "Tarifa CEME", r"08:00.21:59 " + N + " " + N + r" 22:00.07:59 " + N + " " + N, lambda g: (max(g[:2]), max(g[2:])), {}, None),
     ("miio", "miio, sem subscrição", N + r" ?€ ?/kWh Tarifa fixa na rede miio", simples, {}, None),
-    ("MEO Energia", "Tarifa Fixa Outros Clientes", r"€ ?" + N + r" ?/ ?kWh", simples, {}, None),
     ("EDP Comercial", "Cartão EDP Charge (Simples)", r"Cartão EDP Charge Preço de referência na energia: " + N, simples,
      {"Cartão EDP Charge (Simples) Associados UVE (10%)": .9, "Cartão EDP Charge (Simples) Clientes energia (20%)": .8,
       "Cartão EDP Charge (Simples) Clientes energia / UVE (30%)": .7}, None),
@@ -116,7 +115,7 @@ def em_vigor(t, dia):
 
 def ler_tesla(t):
     """{estacao: [membro min, max, outros min, max, hora em que o minimo comeca, acaba]}"""
-    out, pos = {}, [m for m in re.finditer(r"Supercharger de ([^()]{3,40}?) (?:\([^)]*\) )?(?:Aberta|Fechada|Encerrada)", t)]
+    out, pos = {}, [m for m in re.finditer(r"Supercharger d(?:e|o|a|os|as) ([^()]{3,40}?) (?:\([^)]*\) )?(?:Aberta|Fechada|Encerrada)", t)]
     p2 = r"([\d,]+) €(?: a ([\d,]+) €)?/kWh"
     for m, f in zip(pos, pos[1:] + [None]):
         x = t[m.end():f.start() if f else m.end() + 2500]
