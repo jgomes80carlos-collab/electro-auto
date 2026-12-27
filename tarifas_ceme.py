@@ -3,7 +3,8 @@
 Valores em EUR/kWh sem IVA, como cada CEME os publica: "tar": True quando ja incluem as tarifas de acesso as redes.
 "desde": data em que o preco entra em vigor (podem estar varios, vale o ultimo ja em vigor).
 "fonte": "oficial" = lido na pagina ou no PDF do proprio CEME; "comparador" = folha publica CEME Comparacao Precos
-(Miguel Simao, licenca MIT); "imprensa" = noticia que cita a empresa. "visto": dia dessa confirmacao.
+(Miguel Simao, licenca MIT); "imprensa" = noticia que cita a empresa; "plan2charge" = so a Plan2Charge o publica
+(pedido do Joao, 27/12: juntar os que faltavam). "visto": dia dessa confirmacao.
 "auto": True quando o verificar_ceme.py le o preco todos os dias. O que ele leu de diferente fica em tarifas_lidas.json
 e vale por cima desta tabela, ate haver aqui um preco com data mais recente.
 """
@@ -17,7 +18,7 @@ SITE = {"evio": "https://ceme.go-evio.com/pt/site-ceme", "edp": "https://www.edp
         "galp": "https://www.galp.com/pt/casa/system/files/2026-10/galp-electric-tabela-precos-descontos-1026.pdf",
         "gold": "https://goldenergy.pt/mobilidade-eletrica/", "iber": "https://www.iberdrola.pt/casa/mobilidade-eletrica/carregar-fora-casa",
         "miio": "https://www.miio.com/pt/prices/charging", "meo": "https://www.meoenergia.pt/mobilidade-eletrica",
-        "atl": "https://echoboomer.pt/atlante-divulga-precos-carregar-carro-2207/", "evaz": "https://www.evaz.energy/solutions/plans/mobility"}
+        "atl": "https://echoboomer.pt/atlante-divulga-precos-carregar-carro-2207/", "p2c": "https://energy.plan2charge.app/", "evaz": "https://www.evaz.energy/solutions/plans/mobility"}
 
 
 def t(nome, plano, precos, ciclo="d", tar=False, fonte="oficial", visto="2026-12-27", auto=False, r=0, url="", **k):
@@ -56,9 +57,9 @@ CEME = [
     # o Joao nao quer a miio (27/12): fica por marcar e nao se sugere
     t("miio", "miio, sem subscrição", [("2026-05-01", .27, .27)], "ds", at=0, auto=True, r=1, url=SITE["miio"]),
     t("miio", "miio one", [("2026-05-01", .20, .20)], "ds", at=0, auto=True, r=1, sub=4.99, url="https://www.miio.com/pt/miio-one"),
-    t("MEO Energia", "Tarifa Fixa Outros Clientes", [(A, .5, .5)], "", True, r=1, url=SITE["meo"]),
-    t("MEO Energia", "Tarifa Fixa Cliente MEO Energia e MEO M4e/M5e", [(A, .225, .225)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
-    t("MEO Energia", "Tarifa Fixa Cliente MEO Energia e MEO M2e/M3e", [(A, .25, .25)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
+    t("MEO Energia", "Mobilidade Elétrica com Tarifa Fixa Outros Clientes", [(A, .5, .5)], "", True, r=1, url=SITE["meo"]),
+    t("MEO Energia", "Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M5e/M4e", [(A, .225, .225)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
+    t("MEO Energia", "Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M3/M2", [(A, .25, .25)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
     t("Prio", "Prio Electric (EUR/kWh)", [("2026-06-01", .1399, .1499)], "d", fonte="comparador", visto="2026-08-08", url="https://www.prio.pt/pt/mobilidade-eletrica/informacao-faturacao-uve_427.html"),
     t("EVIO", "EVIO", [("2025-06-01", .169, .169)], "d", at=.15, fonte="comparador", visto="2025-06-01", url=SITE["evio"]),
     t("ACP", "ACP Electric by EVIO - não sócio ACP", [("2026-07-01", .169, .169)], "d", at=.15, fonte="comparador", visto="2026-08-08", url="https://www.acp.pt/eletricos"),
@@ -78,6 +79,23 @@ CEME = [
     # Atlante: abaixo de 50 kW conta como CEME; nos rapidos tem preco unico (FIXOS)
     t("Atlante", "myAtlante Go (AC)", [("2026-10-01", .10, .10), ("2027-01-01", .14, .14)], "s", fonte="imprensa", visto="2026-12-01", ac=1, r=1, sub=7.99, url=SITE["atl"]),
     t("Atlante", "myAtlante (AC)", [("2026-10-01", .12, .12), ("2027-01-01", .15, .15)], "s", fonte="imprensa", visto="2026-12-01", ac=1, url=SITE["atl"]),
+    # so na Plan2Charge
+    t("Enercom", "Tarifa CEME", [(A, .22, .17)], "d", True, "plan2charge", at=.1572, url=SITE["p2c"]),
+    t("High Green Power", "Cartão CEME", [(A, .27, .27)], "d", fonte="plan2charge", url=SITE["p2c"]),
+    t("EVIO", "Go.Charge by EVIO", [(A, .169, .169)], "d", at=.1572, fonte="plan2charge", url=SITE["p2c"]),
+    t("EVIO", "Hyundai Blue", [(A, .169, .169)], "d", at=.1572, fonte="plan2charge", r=1, url=SITE["p2c"]),
+    t("LUZiGÁS", "Tarifário Promocional Cliente CEME", [(A, .32, .32)], "", True, "plan2charge", url=SITE["p2c"]),
+    t("LUZiGÁS", "Tarifário Promocional Cliente Casa e CEME", [(A, .26, .26)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("MEO Energia", "Mobilidade Elétrica Colaboradores", [(A, .195, .195)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("Atlante", "myAtlante Business (AC)", [(A, .08, .08)], "s", at=.11, fonte="plan2charge", ac=1, r=1, url=SITE["p2c"]),
+    t("GALP Electric", "Galp Electric Energia Verde Plano Mobilidade Elétrica & Solar sem Wallbox (18% desconto)", [(A, .237, .176)], "ds", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("GALP Electric", "Galp Electric Energia Verde Plano Mobilidade Elétrica & Solar com Wallbox (20% desconto)", [(A, .232, .172)], "ds", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("GALP Electric", "Plano Frota Corporate (14% desconto)", [(A, .226, .168)], "ds", True, "plan2charge", r=1, at=.1572, url=SITE["p2c"]),
+    t("EDP Comercial", "Cartão EDP Charge Frota (Simples)", [(A, .268, .268)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("EDP Comercial", "Cartão EDP Charge Frota (Simples) Clientes Energia", [(A, .214, .214)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Frota", [(A, .283, .193)], "d", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Frota Clientes Energia", [(A, .226, .154)], "d", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Colaboradores (25%)", [(A, .201, .201)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
 ]
 
 
@@ -98,7 +116,27 @@ def _fixos(dia, E):
     ZU, DC = ["ZUP", "ZUN"], [("DC", 0, 50), ("DC", 50.01, 180), ("DC", 180.01, 9999)]
     d3 = lambda ops, *v: esc(ops, *[(*x, y) for x, y in zip(DC, v)])
     moeve = [f("Moeve (Cepsa)", "App gow, preço único nos postos Moeve (até)", d3(["CPS"], *L["Moeve preço único"] * 3), "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf")] if not n27 else []
-    return moeve + [
+    # roaming e marcas de carros. E: €/kWh, F: por carga, T: por minuto a partir de d0 segundos, so no horario h
+    e = lambda pt, v, **k: dict({"t": "E", "v": v, "pt": pt}, **k)
+    m = lambda pt, v, d0=0, h=None, **k: dict({"t": "T", "v": v, "pt": pt}, **({"d0": d0} if d0 else {}), **({"h": h} if h else {}), **k)
+    p2 = lambda n, p, c, sub=0, q=1: f(n, p, c, SITE["p2c"], fonte="plan2charge", auto=False, sub=sub, q=q, r=1)
+    BMW, IO = {"op": ["HRZ", "ATL", "EDP", "IOY"]}, {"op": ["IOY"]}
+    vw = [e("AC", .34), m("AC", .07, 12600, ["08:00", "23:00"]), e("DC", .54), m("DC", .15, 5400)]
+    marcas = [
+        p2("BMW / Mini", "Charging Active. Apenas parceiros: Powerdot, Atlante, EDP e Ionity", [e("AC", .39, **BMW), m("AC", .05, 10800, ["08:00", "21:00"], **BMW), e("DC", .53, **BMW), m("DC", .10, 3600, **BMW)], 4.99, 0),
+        p2("Mercedes me", "Charge M. Parceiro: Ionity", [e("AC", .41), m("AC", .05), e("DC", .59), m("DC", .10, 2700), e("DC", .49, **IO), m("DC", .10, 2700, **IO)], 4.9),
+        p2("Mercedes me", "Charge L. Parceiro: Ionity", [e("AC", .31), m("AC", .05), e("DC", .49), m("DC", .10, 2700), e("DC", .44, **IO), m("DC", .10, 2700, **IO)], 12.9),
+        p2("Porsche", "Charging Service", [e("AC", .34), m("AC", .20, 14400), e("DC", .54), m("DC", .20, 3600)]),
+        p2("Porsche", "Charging Service Plus. Parceiro: Ionity", [e("AC", .19), m("AC", .20, 21600, ["08:00", "23:59"]), e("DC", .44), m("DC", .20, 3600), {"t": "E", "v": .39, "op": ["IOY", "IBD"]}], 16.99),
+        p2("Audi", "Charging Pro", vw, 14.99), p2("Elli", "Premium", vw, 17.99),
+        p2("Elli", "Base", [{"t": "F", "v": .39}, e("AC", .34), m("AC", .04), e("DC", .41, k1=50), m("DC", .13, 3600, k1=50), e("DC", .54, k0=50.01, k1=150), m("DC", .13, 3600, k0=50.01, k1=150),
+                            e("DC", .63, k0=150.01), m("DC", .20, 2400, k0=150.01, k1=300), m("DC", .26, 2400, k0=300.01), e("DC", .79, **IO)]),
+        p2("eSolutions Charging", "Aplicam-se taxas de inactividade", [{"t": "F", "v": .9}, e("AC", .71), e("DC", .62)]),
+        p2("ChargePoint", "Taxas de estacionamento ao minuto incluídas", [e("AC", .5), m("AC", .0123), e("DC", .65), m("DC", .1233)]),
+        p2("EDP Charge", "Associados UVE", [e("DC", .47, op=["EDP"])], q=0),
+        p2("Atlante", "myAtlante Business", [e("DC", .49, op=["ATL"])], q=0),
+    ]
+    return moeve + marcas + [
         # preco direto do operador, so nos postos dele; onde a MOBI.E publica o preco de cartao bancario ja aparece em "Sem cartao"
         f("Zunder", "App Zunder, sem assinatura", [{"t": "E", "v": .59, "op": ZU, "pt": "DC", "k0": 100}], **CF),
         f("Zunder", "Easy", [{"t": "E", "v": .51, "op": ZU, "pt": "DC", "k0": 100}], **CF, sub=1.99, r=1),
@@ -107,7 +145,6 @@ def _fixos(dia, E):
         f("Iberdrola | bp pulse", "cartão bancário no posto", d3(["FCT"], .60, .75, .80), **CF),
         f("EVIO", "App EVIO nos postos Iberdrola | bp pulse", d3(["FCT"], .60, .70, .74), **CF),
         f("Telpark", "App Telpark", [{"t": "E", "v": .59, "op": ["EPK"], "pt": "AC"}] + d3(["EPK"], .64, .67, .67), **CF),
-        f("Elli", "Base", [{"t": "E", "v": v, "pt": "DC", "k0": a, "k1": b} for a, b, v in ((0, 50, .41), (50.01, 150, .54), (150.01, 9999, .63))], **CF, r=1, q=1),
         f("Continente", "App Cartão Continente", cnt(0), U),
         f("Continente", "com talão de compras de 30 €", cnt(ct), U, r=1, cond=f"talão de 30 € de compras, {f'{ct:.2f}'.replace('.', ',')} €/kWh devolvidos em saldo no Cartão Continente"),
         f("Atlante", "myAtlante", dc(.60 if n27 else .55, 50), SITE["atl"], fonte="imprensa", visto="2026-12-01", auto=False),
