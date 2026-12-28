@@ -1,11 +1,12 @@
 name: Resumo dos postos novos
 
 # Todos os dias as 08:00 de Portugal chega a app ntfy o resumo dos postos novos das ultimas 24 horas.
-# A MOBI.E publica a lista por volta das 06:12 UTC. Corre-se logo a seguir e a mensagem fica marcada na ntfy para as 08:00,
-# para os atrasos do GitHub e a mudanca da hora nao contarem. As outras duas corridas so fazem alguma coisa se a primeira falhou.
+# A MOBI.E publica a lista por volta das 06:12 UTC e a mensagem fica marcada na ntfy para as 08:00.
+# O GitHub comeca as corridas com 60 a 90 minutos de atraso (28/12: a das 06:23 so comecou as 07:53), e no verao as 08:00 sao 07:00 UTC.
+# Por isso a primeira e marcada para as 05:03 e, se comecar cedo, espera pela lista. As outras duas so fazem alguma coisa se ela falhou.
 on:
   schedule:
-    - cron: "23 6 * * *"
+    - cron: "3 5 * * *"
     - cron: "43 6 * * *"
     - cron: "23 7 * * *"
   workflow_dispatch:
@@ -25,8 +26,18 @@ permissions:
 jobs:
   novos:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 120   # a primeira corrida pode esperar mais de uma hora pela lista
     steps:
+      # Antes do checkout, para depois publicar o site mais recente e nao o de ha uma hora.
+      - name: Esperar pela lista de hoje da MOBI.E
+        if: github.event.schedule == '3 5 * * *'
+        run: |
+          while [ "$(date -u +%H%M)" -lt 0650 ]; do
+            dia=$(curl -sS --compressed --max-time 60 https://data.mobie.pt/data/stations.json | jq -r '.generatedAt // ""' | cut -c1-10) || dia=""
+            echo "$(date -u +%H:%M) lista de: ${dia:-nao lida}"
+            [ "$dia" = "$(date -u +%Y-%m-%d)" ] && break
+            sleep 180
+          done
       - uses: actions/checkout@v5
         with:
           ref: main
@@ -42,7 +53,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
-          python postos_mobie.py --avisar ${{ github.event.schedule != '23 6 * * *' && github.event.schedule != '43 6 * * *' && '--ultima' || '' }}
+          python postos_mobie.py --avisar ${{ github.event.schedule != '3 5 * * *' && github.event.schedule != '43 6 * * *' && '--ultima' || '' }}
           git diff --quiet mobie_vistos.json || echo "feito=1" >> "$GITHUB_OUTPUT"
       - name: Guardar os postos ja vistos
         if: steps.resumo.outputs.feito == '1'
