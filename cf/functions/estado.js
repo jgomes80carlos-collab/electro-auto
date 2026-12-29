@@ -48,39 +48,60 @@ const Z = 15;
 function tileXY(lat, lon, z) { const n = 2 ** z, r = lat * Math.PI / 180; return [(lon + 180) / 360 * n, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n]; }
 function toLL(x, y, z) { const n = 2 ** z; return [Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, x / n * 360 - 180]; }
 const dist = (a, b, c, d) => Math.hypot((a - c) * 111320, (b - d) * 111320 * Math.cos(a * Math.PI / 180));
-async function tile(fx, x, y, cache) {
-  const k = x + '/' + y; if (!cache[k]) cache[k] = fx(`${BASE}/api/proxy/rest/locations/tiles/elastic/${Z}/${x}/${y}?currency=EUR`, { headers: H })
-    .then(r => { if (!r.ok) throw new Error('tile HTTP ' + r.status); return r.arrayBuffer(); })
-    .then(a => (decodeMVT(new Uint8Array(a)).hits || []).map(([p, u, v]) => { const [la, lo] = toLL(x + u, y + v, Z); return { pk: String(p._id), st: p.current_status, la, lo }; }));
+const espera = ms => new Promise(r => setTimeout(r, ms));
+// a Electroverse recusa às vezes um pedido (erro HTTP ou resposta vazia): volta a tentar, com pausa, até à hora limite
+async function insiste(f, fim, pausas = [300, 800, 1600]) {
+  for (let k = 0; ; k++) {
+    try { return await f(); } catch (e) { if (k >= pausas.length || Date.now() + pausas[k] > fim) throw e; await espera(pausas[k]); }
+  }
+}
+async function tile(fx, x, y, cache, fim) {
+  const k = x + '/' + y; if (!cache[k]) cache[k] = insiste(async () => {
+    const r = await fx(`${BASE}/api/proxy/rest/locations/tiles/elastic/${Z}/${x}/${y}?currency=EUR`, { headers: H, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw new Error('tile HTTP ' + r.status);
+    return (decodeMVT(new Uint8Array(await r.arrayBuffer())).hits || []).map(([p, u, v]) => { const [la, lo] = toLL(x + u, y + v, Z); return { pk: String(p._id), st: p.current_status, la, lo }; });
+  }, fim);
   return cache[k];
 }
-export async function lookup(pts, fx = fetch) {
-  const cache = {};
-  const found = await Promise.all(pts.map(async ([lat, lon]) => {
+const Q = 'query s($pk: String!){chargingLocation(pk:$pk){externalId evses{edges{node{status connectors{edges{node{kilowatts standard{name}}}}}}}}}';
+const STD = { IEC_62196_T2_COMBO: 'CCS', IEC_62196_T2: 'T2', CHADEMO: 'CHAdeMO', IEC_62196_T1: 'T1', IEC_62196_T1_COMBO: 'CCS1', TESLA_S: 'Tesla', TESLA_R: 'Tesla', DOMESTIC_F: 'Schuko' };
+const pedeTomadas = (fx, pk, fim, pausas) => insiste(async () => {
+  const x = await fx(`${BASE}/api/proxy/graphql`, { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, signal: AbortSignal.timeout(6000), body: JSON.stringify({ operationName: 's', query: Q, variables: { pk } }) });
+  if (!x.ok) throw new Error('graphql HTTP ' + x.status);
+  const L = (await x.json())?.data?.chargingLocation; if (!L?.evses?.edges) throw new Error('resposta vazia');
+  return L;
+}, fim, pausas);
+function tomadas(r, L) {
+  if (L.externalId) r.ext = L.externalId;   // para abrir o posto na app
+  r.evses = {}; r.fichas = [];
+  for (const e of L.evses.edges) {
+    const s = e.node.status === 'INOPERATIVE' ? 'OUTOFORDER' : e.node.status || 'UNKNOWN'; r.evses[s] = (r.evses[s] || 0) + 1;
+    for (const c of (e.node.connectors?.edges || [])) { const n = c.node || {}, sd = n.standard?.name || ''; r.fichas.push({ f: STD[sd] || sd, kw: n.kilowatts || null, st: s }); }
+  }
+}
+// kv (opcional): lembra o número (pk) do posto em cada coordenada, que não muda; assim basta um pedido por posto, e não dois
+export async function lookup(pts, fx = fetch, kv = null) {
+  const cache = {}, fim = Date.now() + 12000, ck = (lat, lon) => 'pk:' + lat.toFixed(6) + ',' + lon.toFixed(6);
+  const found = pts.map(([lat, lon]) => ({ lat, lon }));
+  const falta = [];
+  for (const r of found) {   // um de cada vez: o site recusa muitos pedidos em paralelo
+    const pk = kv && await kv.get(ck(r.lat, r.lon)).catch(() => null);
+    if (pk) try { tomadas(r, await pedeTomadas(fx, pk, fim, [400])); r.pk = pk; continue; } catch (e) { /* procura-o no mapa */ }
+    falta.push(r);
+  }
+  await Promise.all(falta.map(async r => {
+    const { lat, lon } = r;
     try {
       const [tx, ty] = tileXY(lat, lon, Z), xs = new Set([Math.floor(tx)]), ys = new Set([Math.floor(ty)]);
       const fxp = tx % 1, fyp = ty % 1; if (fxp < .02) xs.add(Math.floor(tx) - 1); if (fxp > .98) xs.add(Math.floor(tx) + 1); if (fyp < .02) ys.add(Math.floor(ty) - 1); if (fyp > .98) ys.add(Math.floor(ty) + 1);
       let best = null, bd = 60;
-      for (const x of xs) for (const y of ys) for (const h of await tile(fx, x, y, cache)) { const d = dist(lat, lon, h.la, h.lo); if (d < bd) { bd = d; best = h; } }
-      return best ? { lat, lon, pk: best.pk, estado: best.st, m: Math.round(bd) } : { lat, lon, erro: 'nao encontrado' };
-    } catch (e) { return { lat, lon, erro: String(e.message || e) }; }
+      for (const x of xs) for (const y of ys) for (const h of await tile(fx, x, y, cache, fim)) { const d = dist(lat, lon, h.la, h.lo); if (d < bd) { bd = d; best = h; } }
+      if (best) { r.pk = best.pk; r.estado = best.st; r.m = Math.round(bd); } else r.erro = 'nao encontrado';
+    } catch (e) { r.erro = String(e.message || e); }
   }));
-  const Q = 'query s($pk: String!){chargingLocation(pk:$pk){externalId evses{edges{node{status connectors{edges{node{kilowatts standard{name}}}}}}}}}';
-  const STD = { IEC_62196_T2_COMBO: 'CCS', IEC_62196_T2: 'T2', CHADEMO: 'CHAdeMO', IEC_62196_T1: 'T1', IEC_62196_T1_COMBO: 'CCS1', TESLA_S: 'Tesla', TESLA_R: 'Tesla', DOMESTIC_F: 'Schuko' };
-  for (const r of found) {   // um de cada vez: o site recusa muitos pedidos em paralelo
+  for (const r of falta) {
     if (!r.pk) continue;
-    try {
-      const j = await fx(`${BASE}/api/proxy/graphql`, { method: 'POST', headers: { ...H, 'content-type': 'application/json' }, body: JSON.stringify({ operationName: 's', query: Q, variables: { pk: r.pk } }) }).then(x => x.json());
-      const ed = j?.data?.chargingLocation?.evses?.edges;
-      if (j?.data?.chargingLocation?.externalId) r.ext = j.data.chargingLocation.externalId;   // para abrir o posto na app
-      if (ed) {
-        r.evses = {}; r.fichas = [];
-        for (const e of ed) {
-          const s = e.node.status || 'UNKNOWN'; r.evses[s] = (r.evses[s] || 0) + 1;
-          for (const c of (e.node.connectors?.edges || [])) { const n = c.node || {}, sd = n.standard?.name || ''; r.fichas.push({ f: STD[sd] || sd, kw: n.kilowatts || null, st: s }); }
-        }
-      }
-    } catch (e) { /* fica só o estado do mapa */ }
+    try { tomadas(r, await pedeTomadas(fx, r.pk, fim)); if (kv) await kv.put(ck(r.lat, r.lon), r.pk).catch(() => {}); } catch (e) { /* fica só o estado do mapa, que também é de agora */ }
   }
   return found;
 }
@@ -102,6 +123,8 @@ export async function onRequest(context) {
   const pts = p.split(';').map(s => { const [a, b, m] = s.split(','); return [Number(a || NaN), Number(b || NaN), m === 'm']; }).filter(a => Number.isFinite(a[0]) && Number.isFinite(a[1]) && Math.abs(a[0]) <= 90 && Math.abs(a[1]) <= 180).slice(0, 12);
   if (!pts.length) return new Response(JSON.stringify({ erro: 'use ?p=lat,lon;lat,lon' }), { status: 400, headers: CORS });
   const E = pts.filter(a => !a[2]), M = pts.filter(a => a[2]);
-  const [e, m] = await Promise.all([E.length ? lookup(E) : [], M.length ? mobie(M) : []]);
-  return new Response(JSON.stringify(pts.map(a => (a[2] ? m : e).shift())), { headers: CORS });
+  const [e, m] = await Promise.all([E.length ? lookup(E, fetch, context.env && context.env.DADOS) : [], M.length ? mobie(M) : []]);
+  // uma resposta incompleta não pode ficar guardada: senão, tentar outra vez dava o mesmo erro durante um minuto
+  const bom = [...e, ...m].every(r => r.evses);
+  return new Response(JSON.stringify(pts.map(a => (a[2] ? m : e).shift())), { headers: bom ? CORS : { ...CORS, 'Cache-Control': 'no-store' } });
 }

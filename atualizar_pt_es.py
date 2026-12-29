@@ -1457,7 +1457,7 @@ details.xsec>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 6
 .xp details.xsec>summary{min-height:46px;font-size:14.5px}.xp details.xsec>summary>em{font-size:13.5px}.pp .xsb table{margin-bottom:10px}
 /* ficha do posto: preço em grande com a cor do mapa, estado ao lado, dois botões */
 .xph{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;padding-right:14px}.xph>div{flex:1;min-width:0}.xph h3{overflow-wrap:anywhere}.xph .ad{margin:0;font-size:13px}.pp .xph .xfb{all:unset;flex:none;box-sizing:border-box;width:44px;height:44px;margin:-6px -6px 0 0;display:grid;place-items:center;font-size:25px;line-height:1;cursor:pointer;color:var(--mute);border-radius:12px}.pp .xph .xfb[aria-pressed=true]{color:#e09400}.pp .xph .xfb:focus-visible{outline:3px solid var(--casa)}
-.xpg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xpg b{padding:6px 12px 7px;border-radius:12px;background:var(--pc);color:var(--pt)}.xpg>small{flex:1 0 100%}.xpg strong{color:var(--ink)}.xsec.xev{border-left:4px solid var(--bt)!important;padding-left:10px!important}.xevn{margin:0!important}.pp .lv{margin:12px 0 4px}.xpmo{all:unset;box-sizing:border-box;position:sticky;bottom:0;display:block;width:100%;min-height:40px;line-height:40px;margin-top:-40px;text-align:center;font-size:14px;font-weight:600;color:var(--bt);background:linear-gradient(transparent,var(--bg) 45%);cursor:pointer}.xpmo[hidden]{display:none}.xpmo:focus-visible{outline:3px solid var(--casa)}
+.xlvr{min-height:36px;padding:0 12px;font:inherit;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer}.xpg{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.xpg b{padding:6px 12px 7px;border-radius:12px;background:var(--pc);color:var(--pt)}.xpg>small{flex:1 0 100%}.xpg strong{color:var(--ink)}.xsec.xev{border-left:4px solid var(--bt)!important;padding-left:10px!important}.xevn{margin:0!important}.pp .lv{margin:12px 0 4px}.xpmo{all:unset;box-sizing:border-box;position:sticky;bottom:0;display:block;width:100%;min-height:40px;line-height:40px;margin-top:-40px;text-align:center;font-size:14px;font-weight:600;color:var(--bt);background:linear-gradient(transparent,var(--bg) 45%);cursor:pointer}.xpmo[hidden]{display:none}.xpmo:focus-visible{outline:3px solid var(--casa)}
 .xpe{display:inline-flex;flex-direction:column;padding-left:18px;position:relative;font-weight:600;font-size:15px;line-height:1.2}.xpe[hidden]{display:none}.xpe small{font-weight:400;font-size:12px!important}.xpe::before{content:"";position:absolute;left:3px;top:5px;width:9px;height:9px;border-radius:50%;background:#8b97a0}.xpe[data-e=A]::before{background:#22a06b}.xpe[data-e=C]::before{background:#eda320}.xpe[data-e=O]::before{background:#c2372b}
 .xpa{grid-template-columns:1.25fr 1fr}.pp .xpa .xnv{display:grid;grid-template-columns:1.2fr 1fr;gap:1px;padding:0;border-radius:12px;overflow:hidden;align-items:stretch}.pp .xpa .xnv a{display:grid;place-items:center;border-radius:0;font-size:14px}
 /* símbolo do operador */
@@ -1539,7 +1539,7 @@ if(!S.kc||typeof S.kc!=='object')S.kc={ac:true,dc:true,hp:true};
 for(const k in LD)if(!Array.isArray(S.loss[k])||S.loss[k].length!==5)S.loss[k]=LD[k].slice();
 const sv=()=>{S.fav=[...FAV];S.ops=OPS?[...OPS]:null;S.ts=Date.now();try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}syPush()};
 const key=r=>r[0]+'|'+r[1]+'|'+r[2];
-let FAV=new Set(S.fav),OPS=Array.isArray(S.ops)?new Set(S.ops):null,ME=null,H=null,H0='',HP=null,HD=new Set(),KM=new Map(),fitNx=false,meL=null,GB=null;
+let FAV=new Set(S.fav),OPS=Array.isArray(S.ops)?new Set(S.ops):null,ME=null,H=null,H0='',HP=null,HD=new Set(),KM=new Map(),PR=null,fitNx=false,meL=null,GB=null;
 // ---- carros: curva de carga DC (% bateria -> kW que o carro aceita), carregador AC de bordo, fichas
 const XV={
  ford:{n:'Ford Explorer EV (77 kWh)',kwh:77,ac:11,pl:['T2','CCS'],dc:[[0,110],[10,130],[20,135],[30,128],[40,112],[50,98],[60,86],[70,72],[80,52],[90,30],[100,12]]},
@@ -1657,11 +1657,11 @@ function custoHtml(r,sel){
   if(cs[0]&&cs[0].ap)h+='<div class="xcd"><small>Fichas e preços por conector aparecem depois da próxima recolha diária; por agora a estimativa usa o preço mais baixo e a potência do posto.</small></div>';
   return h+'</div>';
 }
-function popF(html){const w=document.createElement('div');w.innerHTML=html;const p=w.querySelector('.pp'),x=w.querySelector('.xp');if(!p||!x)return w;
+function popF(html){const w=document.createElement('div');w.innerHTML=html;const p=w.querySelector('.pp'),x=w.querySelector('.xp');if(!p||!x)return w;const rr=p._r=PR;{const l=w.querySelector('.lv');if(l)l.dataset.done=1} // o estado ao vivo é pedido por aoVivo()
   const q=s=>w.querySelector(s),tb=p.querySelector(':scope>table'),lk=q('.lk'),lv=q('.lv'),xc=q('.xc'),T=(t,v,els)=>{els=els.filter(Boolean);if(!els.length)return null;const d=document.createElement('details');d.className='xsec';d.innerHTML=`<summary><span>${t}</span><em></em></summary><div class="xsb"></div>`;d.querySelector('em').textContent=v||'';d.lastChild.append(...els);x.append(d);return d};
   const val=t=>{const l=tb&&[...tb.rows].find(l=>l.cells[0].textContent.startsWith(t));return l?l.cells[1].firstChild.textContent.trim():''};
-  const g=document.createElement('div');g.className='xpg';const at=val('Taxa'),mi=val('Por minuto');g.innerHTML='<b></b><small></small>';g.firstChild.textContent=val('Preço mais baixo');const rr=KM.get((q('.xh')||{dataset:{}}).dataset.k);g.lastChild.textContent=[at&&at!=='nenhuma'?'+ '+at+' de ativação':'',mi&&mi!=='nada'?'+ '+mi:'',val('Operador')].filter(Boolean).join(' · ');
-  {const e=parseFloat(g.firstChild.textContent.replace(',','.')),n=isNaN(e)?'s':e===0?'g':e<0.20?'b':e<0.45?'m':'c',r=KM.get((q('.xh')||{dataset:{}}).dataset.k);g.style.setProperty('--pc',COR[n]);g.style.setProperty('--pt',n==='m'||n==='s'?'#1d1500':'#fff');if(isNaN(e))g.firstChild.textContent='Sem preço';
+  const g=document.createElement('div');g.className='xpg';const at=val('Taxa'),mi=val('Por minuto');g.innerHTML='<b></b><small></small>';g.firstChild.textContent=val('Preço mais baixo');g.lastChild.textContent=[at&&at!=='nenhuma'?'+ '+at+' de ativação':'',mi&&mi!=='nada'?'+ '+mi:'',val('Operador')].filter(Boolean).join(' · ');
+  {const e=parseFloat(g.firstChild.textContent.replace(',','.')),n=isNaN(e)?'s':e===0?'g':e<0.20?'b':e<0.45?'m':'c',r=rr;g.style.setProperty('--pc',COR[n]);g.style.setProperty('--pt',n==='m'||n==='s'?'#1d1500':'#fff');if(isNaN(e))g.firstChild.textContent='Sem preço';
     const t=q('.tag'),h=q('h3'),ad=q('.ad'),hd=document.createElement('div');if(t)t.remove();hd.className='xph';hd.innerHTML=opB(val('Operador'))+'<div></div>';h.before(hd);hd.lastChild.append(h,ad);if(r)g.firstChild.insertAdjacentHTML('afterend',estE(r))}
   const ac=document.createElement('div');ac.className='xpa';const fb=q('.xfb'),cb=q('.xlgb');if(lk){const nv=document.createElement('span'),a=lk.lastElementChild,m=/destination=([-\d.]+),([-\d.]+)/.exec(a.href);nv.className='xnv';nv.append(a);if(m)nv.insertAdjacentHTML('beforeend',wzA(m[1],m[2]));ac.append(nv)}if(cb){cb.textContent='Carreguei aqui';ac.append(cb)}if(fb){fb.textContent=fb.getAttribute('aria-pressed')==='true'?'★':'☆';fb.setAttribute('aria-label','Favorito');fb.title='Favorito';q('.xph').append(fb)}
   const cus=()=>{const c=x.querySelector('.xc input:checked');return c?c.closest('label').querySelector('b').textContent:''},oc=q('.oc:not(.ix)'),ix=q('.ix'),av=[...x.children].find(e=>e.classList.contains('xav')),rf=q('.xlg'),xd=q('.xd');
@@ -1672,9 +1672,9 @@ function popF(html){const w=document.createElement('div');w.innerHTML=html;const
   T('Outros cartões',oc?oc.dataset.r||'sem preço':'',[oc]);
   T('Indexados',ix?ix.dataset.r||'sem preço':'',[ix]);
   x.append(...[lv,ld&&!ld.classList.contains('xldv')?ld:null].filter(Boolean));
-  {const xh=q('.xh'),r=xh&&KM.get(xh.dataset.k),d=xh&&xh.firstChild&&T('Histórico na Electroverse',r?histR(r):'',[xh]);if(d){d.classList.add('xhd2');d.open=!!d.querySelector('svg')}}
+  {const xh=q('.xh'),r=rr,d=xh&&xh.firstChild&&T('Histórico na Electroverse',r?histR(r):'',[xh]);if(d){d.classList.add('xhd2');d.open=!!d.querySelector('svg')}}
   T('Horas mais livres','',[q('.xocw')]);
-  if(lk&&KM.has((q('.xh')||{dataset:{}}).dataset.k)){const b=document.createElement('button');b.type='button';b.textContent='Navegar aqui';b.dataset.navI=P.indexOf(KM.get(q('.xh').dataset.k));lk.prepend(b)}
+  if(lk&&rr){const b=document.createElement('button');b.type='button';b.textContent='Navegar aqui';b.dataset.navI=P.indexOf(rr);lk.prepend(b)}
   T('Todos os dados','',[xd,tb,q('.xwat'),q('.xshb'),lk]);
   const mais=document.createElement('button');mais.type='button';mais.className='xpmo';mais.hidden=true;mais.textContent='Ver mais ↓';w.append(mais);
   return w}
@@ -1702,7 +1702,9 @@ function lidoTxt(r){const hm=d=>d.toLocaleTimeString('pt-PT',{hour:'2-digit',min
   if(r[18]){const d=new Date(r[18]*6e4);n=dia(d);t=nd(n)+' às '+hm(d)}
   else{if(!PRD)return '';n=dia(PRD);t=nd(n)}
   return `<small class="xld${n>2?' xldv':''}">Preço lido ${t}${n>2?': confirma antes de ires':''}</small>`}
-function pop(r){
+// posto da ficha onde está este elemento: dois postos com o mesmo nome e morada (ex.: um DC e um AC) têm a mesma key, e KM só guarda o último
+const rDe=(el,k)=>{const p=el.closest('.pp');return p&&p._r||KM.get(k)};
+function pop(r){PR=r;
   const f=FAV.has(key(r)),d=dist(r);
   return `<div class="xp">${lidoTxt(r)}${aviso(r)}${custoHtml(r,(mb(r)||{}).j)}${d!=null?`<div class="xd">📍 A ${fk(d)} de ti (em linha reta)</div>`:''}<div class="xocw" data-k="${esc(key(r))}">${ocHtml(r)}</div><div class="xh" data-k="${esc(key(r))}">${hist(r)}</div>`+
     `<button type="button" class="xfb" data-k="${esc(key(r))}" aria-pressed="${f}">${f?'★ Favorito':'☆ Favorito'}</button><button type="button" class="xlgb">⚡ Carreguei aqui</button><button type="button" class="xwat" data-k="${esc(key(r))}">${WAT.has(key(r))?'🔔 À espera que fique livre… (tocar para parar)':'🔔 Avisar quando ficar livre'}</button><button type="button" class="xshb" data-k="${esc(key(r))}">📤 Partilhar este posto</button>${regForm(r)}</div>`;
@@ -1785,7 +1787,7 @@ function init(){
       const k=c[2]+'|'+c[3]+'|'+c[4];if(!m.has(k))m.set(k,[]);m.get(k).push([c[0],c[1],pf(c[7]),pf(c[8])])});
     m.forEach(v=>v.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));H=m;H0=d0;hUpd()}).catch(()=>{H=new Map();hUpd()});
 }
-function hUpd(){document.querySelectorAll('.xh[data-k]').forEach(el=>{const r=KM.get(el.dataset.k);if(r){el.innerHTML=hist(r);const d=el.closest('.xhd2');if(d){d.querySelector('em').textContent=histR(r);d.open=!!d.querySelector('svg')}}})}
+function hUpd(){document.querySelectorAll('.xh[data-k]').forEach(el=>{const r=rDe(el,el.dataset.k);if(r){el.innerHTML=hist(r);const d=el.closest('.xhd2');if(d){d.querySelector('em').textContent=histR(r);d.open=!!d.querySelector('svg')}}})}
 // ---- eventos
 document.querySelectorAll('.xkc').forEach(b=>b.addEventListener('click',()=>{S.kc[b.dataset.k]=!S.kc[b.dataset.k];if(!S.kc.ac&&!S.kc.dc&&!S.kc.hp)S.kc={ac:true,dc:true,hp:true};kSync();sv();st.shown=60;render()}));
 $('xopl').addEventListener('change',opRead);
@@ -1840,7 +1842,7 @@ $('xlgp').addEventListener('toggle',()=>{if($('xlgp').open){$('xlgcd').value=hoj
 $('xmcb').addEventListener('click',mcOpen);$('xmcx').addEventListener('click',mcClose);
 document.addEventListener('click',e=>{const b=e.target.closest('.xfb');if(!b)return;const k=b.dataset.k;if(FAV.has(k))FAV.delete(k);else FAV.add(k);const f=FAV.has(k);
   b.setAttribute('aria-pressed',f);b.textContent=(f?'★':'☆')+(b.closest('.xph')?'':' Favorito');sv();favSync();alFill();if(S.fo)render();else list()});
-document.addEventListener('change',e=>{const i=e.target;if(i.type!=='radio'||!i.closest('.xc'))return;const box=i.closest('.xc'),r=KM.get(box.dataset.k);if(!r)return;
+document.addEventListener('change',e=>{const i=e.target;if(i.type!=='radio'||!i.closest('.xc'))return;const box=i.closest('.xc'),r=rDe(box,box.dataset.k);if(!r)return;
   const tmp=document.createElement('div');tmp.innerHTML=custoHtml(r,+i.value);box.replaceWith(tmp.firstChild)});
 $('xrsv').addEventListener('click',()=>{const ro=$('ro').value.trim(),rd=$('rd').value.trim();
   if(!ro||!rd){msg('Escreve a origem e o destino antes de guardar a rota.',1);return}
@@ -1979,7 +1981,7 @@ function partilhar(titulo,texto,el){
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:titulo,text:texto}).catch(()=>{});return}
   if(el)el.insertAdjacentHTML('afterend',`<div class="xshw"><a href="https://wa.me/?text=${encodeURIComponent(texto)}" target="_blank" rel="noopener">Enviar por WhatsApp</a> <small class="xshc"></small></div><textarea class="xsht" rows="6" readonly aria-label="Texto para partilhar">${esc(texto)}</textarea>`);
   try{navigator.clipboard.writeText(texto).then(()=>{const c=el&&el.parentNode.querySelector('.xshc');if(c)c.textContent='· texto copiado'},()=>{})}catch(_){}}
-document.addEventListener('click',e=>{const b=e.target.closest('.xshb');if(!b)return;const r=KM.get(b.dataset.k);if(!r)return;b.parentNode.querySelectorAll('.xshw,.xsht').forEach(x=>x.remove());
+document.addEventListener('click',e=>{const b=e.target.closest('.xshb');if(!b)return;const r=rDe(b,b.dataset.k);if(!r)return;b.parentNode.querySelectorAll('.xshw,.xsht').forEach(x=>x.remove());
   const c=custo(r),bb=mb(r),t=`⚡ ${r[0]} (${r[3]})\n${r[1]}\nPreço: ${bb?eur(bb.pe)+'/kWh com '+bb.n+', tudo incluído':(r[7]==null?'sem preço':eur(r[7])+'/kWh')+(r[9]?' + ativação '+eur(+r[9]):'')} · ${r[4]}${c?`\nCarregar ${S.sa}→${S.sb} % (${XV[carK()].n.replace(/ \(.*/,'')}): ≈ ${eur(c.s.tot)}`:''}\nNavegar: https://www.google.com/maps/dir/?api=1&destination=${r[12]},${r[13]}\nNo mapa: ${base()}#p=${(+r[12]).toFixed(5)},${(+r[13]).toFixed(5)}`;
   partilhar(r[0],t,b)});
 document.addEventListener('click',e=>{const b=e.target.closest('#xrsh');if(!b)return;const ro=$('ro').value.trim(),rd=$('rd').value.trim();if(!ro||!rd){toast('Traça uma rota primeiro.');return}
@@ -2286,16 +2288,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('#xanos');if(!b)r
 const WAT=new Map();
 function bip(){try{const c=new (window.AudioContext||window.webkitAudioContext)();[0,0.25,0.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);g.gain.value=0.15;o.start(c.currentTime+t);o.stop(c.currentTime+t+0.15)})}catch(_){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
 function watBtn(k){document.querySelectorAll('.xwat').forEach(b=>{if(b.dataset.k===k)b.textContent=WAT.has(k)?'🔔 À espera que fique livre… (tocar para parar)':'🔔 Avisar quando ficar livre'})}
-async function watTick(k){const w=WAT.get(k),r=KM.get(k);if(!w||!r)return;if(Date.now()-w.t0>2*36e5){WAT.delete(k);watBtn(k);toast('Deixei de vigiar '+r[0]+' (2 horas).');return}
+async function watTick(k){const w=WAT.get(k),r=w&&w.r||KM.get(k);if(!w||!r)return;if(Date.now()-w.t0>2*36e5){WAT.delete(k);watBtn(k);toast('Deixei de vigiar '+r[0]+' (2 horas).');return}
   try{const j=await fetch('/estado?p='+r[12]+','+r[13]).then(x=>x.ok?x.json():[]);const e=j&&j[0]&&j[0].evses||{};
     if((e.AVAILABLE||0)>0){WAT.delete(k);watBtn(k);const t=`✅ ${r[0]} tem ${e.AVAILABLE} ${e.AVAILABLE===1?'ponto livre':'pontos livres'} agora.`;toast(t);bip();
       try{if(window.Notification&&Notification.permission==='granted'){const n=new Notification('Posto livre',{body:t,tag:'xlivre'});n.onclick=()=>{focus();n.close()}}}catch(_){}return}}catch(_){}
   w.h=setTimeout(()=>watTick(k),60000)}
-document.addEventListener('click',e=>{const b=e.target.closest('.xwat');if(!b)return;const k=b.dataset.k,r=KM.get(k);if(!r)return;
+document.addEventListener('click',e=>{const b=e.target.closest('.xwat');if(!b)return;const k=b.dataset.k,r=rDe(b,k);if(!r)return;
   if(WAT.has(k)){clearTimeout(WAT.get(k).h);WAT.delete(k);watBtn(k);return}
   if(location.protocol!=='https:'){toast('O estado ao vivo só funciona no site publicado.');return}
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(_){}
-  WAT.set(k,{t0:Date.now()});watBtn(k);toast('Vou ver a cada minuto se '+r[0]+' fica livre (mantém esta página aberta). Para avisos com o site fechado, marca «Quando ficar livre» nos ⭐ Alertas.');watTick(k)});
+  WAT.set(k,{t0:Date.now(),r});watBtn(k);toast('Vou ver a cada minuto se '+r[0]+' fica livre (mantém esta página aberta). Para avisos com o site fechado, marca «Quando ficar livre» nos ⭐ Alertas.');watTick(k)});
 // ---- tempo no planeador: frio e vento aumentam o consumo (Open-Meteo, sem chave)
 function wxPts(){const o=[];RT.lay.eachLayer(l=>{if(l.options&&(l.options.title==='Origem'||l.options.title==='Destino')&&l.getLatLng)o.push(l.getLatLng())});return o}
 function wxFator(t,v){const ft=Math.min(0.35,Math.max(0,15-t)*0.015),fv=Math.min(0.1,Math.max(0,v-15)*0.003);return {ft,fv,f:1+ft+fv}}
@@ -2552,7 +2554,7 @@ function ocHtml(r){
   const bU=melhor(0),bF=melhor(8);
   return `<div class="xoc"><b>⏰ Quando costuma estar livre</b> <small>(% das leituras com ficha livre)</small><table><tr><th></th>${[0,3,6,9,12,15,18,21].map(h=>`<th>${h}h</th>`).join('')}</tr>${row('Úteis',0)}${row('Fim sem.',8)}</table>`+
     `<small>Melhor hora para carregar: ${bU!=null?`dias úteis ${HR(bU)} (${Math.round(v[bU].f*100)} %)`:''}${bU!=null&&bF!=null?'; ':''}${bF!=null?`fim de semana ${HR(bF)} (${Math.round(v[bF].f*100)} %)`:''}. O preço da Electroverse é recolhido uma vez por dia e não muda com a hora; vê o histórico abaixo para a tendência.</small></div>`}
-function ocUpd(){document.querySelectorAll('.xocw[data-k]').forEach(el=>{const r=KM.get(el.dataset.k);if(r)el.innerHTML=ocHtml(r)})}
+function ocUpd(){document.querySelectorAll('.xocw[data-k]').forEach(el=>{const r=rDe(el,el.dataset.k);if(r)el.innerHTML=ocHtml(r)})}
 // ---- registo de carregamentos
 if(!Array.isArray(S.log))S.log=[];
 const hojeL=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
@@ -2618,7 +2620,7 @@ function regForm(r){const b=custo(r),cs=conns(r),j=b?b.j:0,ck=carK();
 function regCart(box,r,j,ck){const l=box.querySelector('.xlgcd'),k=j+'|'+ck+'|'+!!mbO();if(l._k!==k){l._k=k;const o=mbO();l._L=o?o.cartoesDe(r,j,ck):[];if(!l._L.length){const c=conns(r)[j];l._L=[{n:'Electroverse',p:r[14]?c.p:null,fee:c.fee,mn:c.mn}]}
     l.innerHTML=l._L.map((x,i)=>`<option value="${i}">${esc(x.n)}${x.p!=null?' · '+eur(x.p)+'/kWh':''}</option>`).join('')}
   const x=l._L[+l.value]||l._L[0];return {...conns(r)[j],p:x.p,fee:x.fee,mn:x.mn}}
-function regCalc(box){const r=KM.get(box.dataset.k);if(!r)return null;const ck=box.querySelector('.xlgcar').value,c=regCart(box,r,+box.querySelector('.xlgf').value,ck),kwh=nf(box.querySelector('.xlgk').value),mn=nf(box.querySelector('.xlgmn').value);
+function regCalc(box){const r=rDe(box,box.dataset.k);if(!r)return null;const ck=box.querySelector('.xlgcar').value,c=regCart(box,r,+box.querySelector('.xlgf').value,ck),kwh=nf(box.querySelector('.xlgk').value),mn=nf(box.querySelector('.xlgmn').value);
   const x=regCusto(c,kwh,ck,mn),v=box.querySelector('.xlgv');
   v.innerHTML=!kwh?'<small>Escreve os kWh: o custo aparece aqui.</small>':x?`Custo: <b>${eur(x.tot)}</b> <small>(${kwh.toLocaleString('pt-PT')} kWh × ${eur(c.p,3)}${c.fee?' + ativação '+eur(c.fee):''}${c.mn?' + ~'+Math.round(x.m)+' min × '+eur(c.mn,3):''})</small>`:'<small>Sem preço para esta ficha: escreve o custo em «Mais».</small>';
   return {r,c,ck,kwh,x}}
@@ -2837,8 +2839,25 @@ const EST={A:['Livre','A'],C:['Ocupado','C'],O:['Fora de serviço','O'],U:['Sem 
 function evL(p,j){const el=p.getElement&&p.getElement(),a=el&&el.querySelector('a[href^="https://electroverse.com/map/"]');if(a&&j&&/^[0-9a-f-]{36}$/i.test(j.ext||''))a.href=a.href.split('?')[0]+'?extId='+j.ext}
 const estE=r=>{const e=EST[r[16]];return e?`<span class="xpe" data-e="${e[1]}">${e[0]}<small>${esc(String(ESD).slice(-5))}</small></span>`:'<span class="xpe" data-e="U" hidden></span>'};
 const estV=(el,j)=>{const p=el&&el.closest('.pp');if(p)estP(p.querySelector('.xpe'),j)};
-function estP(b,j){const e=j&&j.evses;if(!b||!e)return;const k=e.AVAILABLE?'A':e.CHARGING?'C':e.OUTOFORDER?'O':'U',n=k==='A'?e.AVAILABLE:0;
-  b.hidden=false;b.dataset.e=k;b.innerHTML=(n>1?n+' livres':EST[k][0])+'<small>agora</small>'}
+const ES1={AVAILABLE:'A',CHARGING:'C',OUTOFORDER:'O',INOPERATIVE:'O'};
+// j.estado (sem j.evses) = só o estado do posto inteiro no mapa da Electroverse, que às vezes vem atrasado
+function estP(b,j){const e=j&&j.evses;if(!b||!e&&!(j&&j.estado))return;const k=!e?ES1[j.estado]||'U':e.AVAILABLE?'A':e.CHARGING?'C':e.OUTOFORDER?'O':'U',n=k==='A'&&e?e.AVAILABLE:0;
+  b.hidden=false;b.dataset.e=k;b.innerHTML=(n>1?n+' livres':EST[k][0])+'<small>'+(e?evh(j)||'agora':'há pouco')+'</small>'}
+// ---- estado ao vivo da ficha aberta: pede ao abrir, insiste se a Electroverse não responder e renova a cada minuto
+let AV=0;
+async function aoVivo(pp,el,n=0,v=++AV){const vale=()=>v===AV&&el.isConnected;if(!vale())return;
+  if(document.hidden){setTimeout(()=>aoVivo(pp,el,n,v),5000);return}
+  let j=null;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),18000);try{const x=await fetch('/estado?p='+el.dataset.p,{cache:'no-store',signal:c.signal});if(x.ok)j=(await x.json())[0]}finally{clearTimeout(t)}}catch(e){}
+  if(!vale())return;
+  const hx=()=>new Date().toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'}),P0=el.closest('.pp');
+  if(j&&(j.evses||j.estado)){evL(pp,j);const h=evh(j),tx=(j.evses?Object.entries(j.evses).map(([k,q])=>q+' '+(k==='AVAILABLE'&&q===1?'livre':LIVE[k]||k)).join(', '):EST[ES1[j.estado]||'U'][0].toLowerCase());el._h=h||hx();
+    el.innerHTML=(h?'Estado das '+h+', da MOBI.E (este posto não está na Electroverse): <b>':j.evses?'Agora: <b>':'A Electroverse não deu o estado de cada tomada. No mapa dela, o posto está: <b>')+tx+'</b>';
+    {const l=P0&&[...P0.querySelectorAll('.xsb>table tr')].find(l=>l.cells[0].textContent.startsWith('Estado ('));if(l){l.cells[0].textContent='Estado ('+el._h+')';l.cells[1].textContent=tx}}
+    vivo(el,j);setTimeout(()=>aoVivo(pp,el,0,v),j.evses?60000:15000);return}
+  if(n<2){el.textContent='Estado ao vivo: sem resposta, a tentar outra vez…';setTimeout(()=>aoVivo(pp,el,n+1,v),[3000,8000][n]);return}
+  {const b=P0&&P0.querySelector('.xpe small');if(b&&el._h)b.textContent=el._h}
+  el.innerHTML='Não consegui ler o estado ao vivo. O que vês é da última leitura ('+esc(el._h||ESD)+'). <button type="button" class="xlvr">Tentar outra vez</button>';el.querySelector('button').onclick=()=>{el.textContent='Estado ao vivo: a consultar…';aoVivo(pp,el)}}
+map.on('popupopen',e=>{const el=e.popup.getElement()&&e.popup.getElement().querySelector('.lv');if(!el)return;if(!/^https?:$/.test(location.protocol)){el.textContent='Estado ao vivo só no site publicado (não funciona a abrir o ficheiro no PC).';return}aoVivo(e.popup,el)});
 // ---- histórico: última mudança em poucas palavras
 function histR(r){const ev=hev(r).filter(e=>e[1]!=='saiu'),e=ev[ev.length-1];if(!e)return '';if(e[1]==='novo'||e[2]==null||e[3]==null)return 'desde '+dd(e[0]);
   const d=Math.round((e[3]-e[2])*100);return d?`${d<0?'↓ desceu':'↑ subiu'} ${Math.abs(d)} cênt.`:''}

@@ -411,23 +411,23 @@ function sugere(r,c){const o=tudo(r,c,ini())[0],x=R.get(chave(r)),L=[];if(!o)ret
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-as]');if(!b)return;const p=b.closest('.xp'),[t,v]=[b.dataset.as[0],b.dataset.as.slice(2)];
   if(t==='e'){const c=$('sub'+v);if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}}
   else{guarda([...new Set([...todos().filter(usa).map(id),v])]);sv();if($('oc-l'))lista();refaz()}
-  if(p)setTimeout(()=>{const j=selF(p,VI.get(p.querySelector('.oc').dataset.k)),i=p.querySelector('.xc input:checked');if(i){p.dataset.fi=j;i.dispatchEvent(new Event('change',{bubbles:true}))}else refazPop(p)},0)});
+  if(p)setTimeout(()=>{const j=selF(p,vDe(p.querySelector('.oc'))),i=p.querySelector('.xc input:checked');if(i){p.dataset.fi=j;i.dispatchEvent(new Event('change',{bubbles:true}))}else refazPop(p)},0)});
 function corpoFi(r,sel){const V=XV[carro()],j=sel??jBest(r),vi=new Set();
   const L=fichas(r,subs()).map((c,i)=>({c,i})).filter(({c,i})=>{const k=[c.f,c.kw,c.p,c.fee,c.mn].join('|');if(!serve(c,V)||(vi.has(k)&&i!==j))return false;vi.add(k);return true}).map(o=>({...o,m:melhorDe(r,o.c)}));
   if(!L.length)return '';const mn=Math.min(...L.map(o=>o.m?o.m.t:Infinity));
   return `<span class="fi-t">Ficha</span><div class="fi-l">${L.map(o=>`<button type="button" data-fi="${o.i}" aria-pressed="${o.i===j}"><b>${esc(nomeF(o.c))}</b><small>${dur(cargaC(eDC(o.c),o.c.kw).h)}${o.m?' · desde '+eur(o.m.t):''}</small>${L.length>1&&o.m&&o.m.t===mn?'<em>mais barata</em>':''}</button>`).join('')}</div>`+(L.some(o=>o.i===j)?sugere(r,fichas(r,subs())[j]):'')}
 const selF=(p,r)=>{if(p.dataset.fi!=null)return +p.dataset.fi;const j=jBest(r);return j<0?undefined:j};
 const melhorOc=(r,sel)=>{const c=fichas(r,subs())[sel??jBest(r)],k=c&&precos(r,c,ini())[0];return k?k.c.n+' '+eur(k.t):''};
-const VI=new Map(),pop0=X.pop;
+const VI=new Map(),pop0=X.pop,vDe=o=>{const p=o.closest('.pp');return p&&p._r||VI.get(o.dataset.k)};
 X.pop=r=>{const h=pop0(r);if(!D)return h;try{const k=chave(r);VI.set(k,r);const b=corpo(r),x=corpoIx(r);if(!b)return h;const fi=corpoFi(r);
   const t=(fi?`<div class="fi" data-k="${esc(k)}">${fi}</div>`:'')+`<div class="oc" data-k="${esc(k)}" data-r="${esc(melhorOc(r))}">${b}</div>`+`<div class="oc ix" data-k="${esc(k)}" data-r="${esc(melhorIx(r))}">${x||semIx(r)}</div>`,i=h.indexOf('<div class="xocw"');return i<0?h+t:h.slice(0,i)+t+h.slice(i)}catch(e){console.warn('outros cartões',e);return h}};
 // porque não há preço com outros cartões ou indexados neste posto
 function porque(r){const x=R.get(chave(r));return !x?'Não encontrei este posto na MOBI.E, por isso não sei a tarifa do operador.':!x[1]?'Este posto está fora da rede MOBI.E: os cartões da rede não funcionam aqui.':!Object.keys(x[3]).length?'O operador não publica na MOBI.E a tarifa deste posto. Sem ela, não dá para calcular o custo com estes cartões.':''}
 const semIx=r=>`<div class="oc-n">${O?porque(r)||'Sem preço indexado para esta ficha.':'Os preços OMIE não estão disponíveis agora.'}</div>`;
 // volta a fazer as contas das comparações com a ficha e a hora escolhidas
-function refazPop(p){p.querySelectorAll('.oc,.fi').forEach(o=>{const r=VI.get(o.dataset.k);if(!r)return;const v=selF(p,r);if(o.classList.contains('fi')){o.innerHTML=corpoFi(r,v);return}const ix=o.classList.contains('ix');o.innerHTML=ix?corpoIx(r,v)||semIx(r):corpo(r,v);
+function refazPop(p){p.querySelectorAll('.oc,.fi').forEach(o=>{const r=vDe(o);if(!r)return;const v=selF(p,r);if(o.classList.contains('fi')){o.innerHTML=corpoFi(r,v);return}const ix=o.classList.contains('ix');o.innerHTML=ix?corpoIx(r,v)||semIx(r):corpo(r,v);
     const em=o.closest('.xsec')&&o.closest('.xsec').querySelector('summary em');if(em)em.textContent=ix?melhorIx(r,v):melhorOc(r,v)});
-  const o=p.querySelector('.oc'),r=o&&VI.get(o.dataset.k);if(r)cab(p,r,selF(p,r)??0)}
+  const o=p.querySelector('.oc'),r=o&&vDe(o);if(r)cab(p,r,selF(p,r)??0)}
 // hora de parede em Portugal (AAAA-MM-DDTHH:MM) para ms
 function lisboa(s){const u=Date.parse(s+':00Z');return isNaN(u)?null:verao(new Date(u))?u-36e5:u}
 document.addEventListener('change',e=>{const i=e.target,p=i&&i.closest&&i.closest('.xp');if(!p)return;
@@ -439,7 +439,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(i&&!i.checked){i.checked=true;i.dispatchEvent(new Event('change',{bubbles:true}))}else refazPop(p);const n=p.querySelector(`.fi [data-fi="${v}"]`);if(n)n.focus({preventScroll:true})});
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ix]'),p=t&&t.closest('.xp');if(!p)return;
   const x=t.dataset.ix;if(x==='a'){INI=null;BH=false}else if(x==='t')INI=+t.dataset.t||null;
-  else{const r=VI.get(t.closest('.ix').dataset.k),c=fichas(r,subs())[selF(p,r)??0],m=c&&maisBarata(r,c)[0];if(!m)return;BH=true;INI=m.ja?null:m.t}
+  else{const r=vDe(t.closest('.ix')),c=fichas(r,subs())[selF(p,r)??0],m=c&&maisBarata(r,c)[0];if(!m)return;BH=true;INI=m.ja?null:m.t}
   refazPop(p)});
 
 // ---- filtro e "Os meus cartões"
