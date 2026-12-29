@@ -47,10 +47,7 @@
   "FN 399512v",
   "HRB140969"
  ],
- "falhas": {
-  "https://energy.plan2charge.app/": 1,
-  "https://factorenergia.pt/servicos/cartao-mobilidade-eletrica/": 1
- },
+ "falhas": {},
  "lidas": {},
  "p2c": {
   "ACP|ACP Electric by EVIO - não sócio ACP|Diário": [
@@ -353,22 +350,22 @@
  },
  "sinalizados": {},
  "visto": {
-  "https://energy.plan2charge.app/": "2026-12-27",
-  "https://factorenergia.pt/servicos/cartao-mobilidade-eletrica/": "2026-12-27",
-  "https://feed.continente.pt/plug-charge": "2026-12-28",
-  "https://goldenergy.pt/mobilidade-eletrica/": "2026-12-28",
-  "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-comerciais-sep26.pdf": "2026-12-28",
-  "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf": "2026-12-28",
-  "https://teslaligado.pt/superchargers-portugal.html": "2026-12-28",
-  "https://www.dgeg.gov.pt/pt/areas-setoriais/energia/energia-eletrica/mobilidade-eletrica/operacao-e-comercializacao/regime-transitorio/ceme-registados/": "2026-12-28",
-  "https://www.edp.pt/particulares/servicos/mobilidade-eletrica/carregar-fora-de-casa/": "2026-12-28",
-  "https://www.enable-mobility.com/precos-de-carregamento": "2026-12-28",
-  "https://www.evaz.energy/solutions/plans/mobility": "2026-12-28",
-  "https://www.factorenergia.pt/wp-content/uploads/2026/12/Tabela_precos_VECard_2027.pdf": "2026-12-27",
-  "https://www.galp.com/pt/casa/system/files/2026-10/galp-electric-tabela-precos-descontos-1026.pdf": "2026-12-28",
-  "https://www.miio.com/pt/prices/charging": "2026-12-28",
-  "https://www.repsol.pt/particulares/estrada/mobilidade-eletrica/": "2026-12-28",
-  "https://www.viaverde.pt/particulares/via-verde/onde-e-como-usar/via-verde-electric": "2026-12-28",
-  "https://www.zunder.com/pt-pt/utilizador-ve/": "2026-12-28"
+  "https://energy.plan2charge.app/": "2026-12-29",
+  "https://factorenergia.pt/servicos/cartao-mobilidade-eletrica/": "2026-12-29",
+  "https://feed.continente.pt/plug-charge": "2026-12-29",
+  "https://goldenergy.pt/mobilidade-eletrica/": "2026-12-29",
+  "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-comerciais-sep26.pdf": "2026-12-29",
+  "https://pt.moeveglobal.com/stfls/cepsa-pt/Ficheros/condicoes-gerais-da-promocao-opc-ceme-moeve-260831.pdf": "2026-12-29",
+  "https://teslaligado.pt/superchargers-portugal.html": "2026-12-29",
+  "https://www.dgeg.gov.pt/pt/areas-setoriais/energia/energia-eletrica/mobilidade-eletrica/operacao-e-comercializacao/regime-transitorio/ceme-registados/": "2026-12-29",
+  "https://www.edp.pt/particulares/servicos/mobilidade-eletrica/carregar-fora-de-casa/": "2026-12-29",
+  "https://www.enable-mobility.com/precos-de-carregamento": "2026-12-29",
+  "https://www.evaz.energy/solutions/plans/mobility": "2026-12-29",
+  "https://www.factorenergia.pt/wp-content/uploads/2026/12/Tabela_precos_VECard_2027.pdf": "2026-12-29",
+  "https://www.galp.com/pt/casa/system/files/2026-10/galp-electric-tabela-precos-descontos-1026.pdf": "2026-12-29",
+  "https://www.miio.com/pt/prices/charging": "2026-12-29",
+  "https://www.repsol.pt/particulares/estrada/mobilidade-eletrica/": "2026-12-29",
+  "https://www.viaverde.pt/particulares/via-verde/onde-e-como-usar/via-verde-electric": "2026-12-29",
+  "https://www.zunder.com/pt-pt/utilizador-ve/": "2026-12-29"
  }
 }
