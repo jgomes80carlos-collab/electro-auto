@@ -764,3 +764,700 @@
 2026-12-30;preco;ES CERCADO B;Sitio Celoes, Nº 9021 (LADO B), Nº 9021, L...;8100-287;Repsol;Loulé;0,00;0,72;0,79
 2026-12-30;preco;ES FARO-CAMPINAS A 1;Sitío Campinas, Nº 9237 8005-429 Faro;8005-429;Repsol;Faro;0,00;0,72;0,79
 2026-12-30;preco;ES MEADELA 01;RUA DAS CARAMONAS S/N VIANA DO CASTELO;4900-663;Repsol;Viana do Castelo;0,00;0,72;0,79
+2026-12-31;preco;VFR-00069;GALP - Rua da Ponte;4525-328;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00035;Rua da Mó, Paços de Brandão;4535-290;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00061;R. Shopping 159;4520-605;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;Shopping Madeira Piso -1;NA;9024-501;Galp Power;Funchal;0,42;0,00;0,43
+2026-12-31;preco;VFR-00060;Rua Dr. Alfredo Valente da Silva Terra;4520-290;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;SANOFI;SANOFI - Lagoas Park, Edifício 7 3º Piso;2740-244;Galp Power;Oeiras;0,42;0,00;0,00
+2026-12-31;preco;ALM-00084;ESTRADA QNT DA CARCEREIRA S/N;2820-652;Galp Power;Almada;0,60;0,00;0,60
+2026-12-31;preco;Pousada de Juventude de Alcoutim;Alcoutim, 8970-022 Alcoutim;8970-022;Galp Power;Alcoutim;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Alijó;R. da Costinha 10, 5070-036 Alijó;5070-036;Galp Power;Alijó;0,42;0,00;0,00
+2026-12-31;preco;ALM-00031;RUA MANUEL TITO DE MORAIS;2825-146;Galp Power;Almada;0,42;0,00;0,00
+2026-12-31;preco;AND-90002;AV. DOS PLÁTANOS;3780-545;Galp Power;Anadia;0,42;0,00;0,00
+2026-12-31;preco;AVV-90001;CAMPO DO TRASLADÁRIO;4970-486;Galp Power;Arcos de Valdevez;0,42;0,00;0,00
+2026-12-31;preco;AVS-90001;RUA 1º DE MAIO;7480-148;Galp Power;Avis;0,42;0,00;0,00
+2026-12-31;preco;BJA-00006;AVENIDA FIALHO DE ALMEIDA Nº78;7800-395;Galp Power;Beja;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Bragança;Avenida 22 de Maio, 5300-263 Bragança;5300-263;Galp Power;Bragança;0,42;0,00;0,00
+2026-12-31;preco;BRB-90001;AVENIDA D. DINIS DE MELO E CASTRO;7150-150;Galp Power;Borba;0,42;0,00;0,00
+2026-12-31;preco;BJA-00009;Rua Transversal ao Largo dos Correios;7800-561;Powerdot;Beja;0,42;0,00;0,00
+2026-12-31;preco;CSC-00222;Avenida Rei Humberto II de Itália;2750-800;Galp Power;Cascais;0,42;0,00;0,00
+2026-12-31;preco;CVR-00003;Tv. da Serrana;7780-000;Galp Power;Castro Verde;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Espinho;Lugar de Sales, 4500-474 Espinho;4500-474;Galp Power;Espinho;0,42;0,00;0,00
+2026-12-31;preco;FEC-90001;AVENIDA GUERRA JUNQUEIRO;5180-104;Galp Power;Freixo de Espada à Cinta;0,42;0,00;0,00
+2026-12-31;preco;CVL-90001;RUA ANTÓNIO AUGUSTO DE AGUIAR;6201-013;Galp Power;Covilhã;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Ofir;Al. do Bom Jesus, 4740-322 Fão;4740-322;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;OER-00076;AV MARGINAL (PISCINAS OCEANICAS) (OEIRAS);2780-267;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;LLE-00079;Av. Tivoli - em frente à CGD;8125-507;Galp Power;Loulé;0,42;0,00;0,00
+2026-12-31;preco;FEUP-00001;RUA ROBERTO FRIAS, S/N;4200-465;Galp Power;Porto;0,60;0,00;0,60
+2026-12-31;preco;FND-90001;LARGO DA ESTAÇÃO;6230-311;Galp Power;Fundão;0,42;0,00;0,00
+2026-12-31;preco;GMR-00086;Urbanização do Calvário;4835-548;Generation Journey;Guimarães;0,42;0,00;0,00
+2026-12-31;preco;LSB-00030;AVENIDA D. JOÃO II, LOTE 3;1990-511;Galp Power;Lisboa;0,42;0,00;0,60
+2026-12-31;preco;LSB-00343;ZONA DAS PARTIDAS;1700-111;Galp Power;Lisboa;0,60;0,00;0,60
+2026-12-31;preco;MOBI-LSB-00049;RUA DE SANTA MARTA 48;1150-297;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;MFT-90001;R. ANTÓNIO ALVES MARTINS;7450-135;Galp Power;Monforte;0,42;0,00;0,00
+2026-12-31;preco;MSF-90001;RUA DOUTOR DOMINGOS MONTEIRO;5040-999;Galp Power;Mesão Frio;0,42;0,00;0,00
+2026-12-31;preco;MTJ-90003;Rua Manuel Neves Nunes de Almeida;2870-352;Galp Power;Montijo;0,42;0,00;0,00
+2026-12-31;preco;MTS-00074;Av. Dr. Óscar Lopes;4450-337;Galp Power;Matosinhos;0,40;0,00;0,43
+2026-12-31;preco;MTS-00038;AV MÁRIO BRITO - EN107 SENTIDO AEROPORTO MTS;4455-498;Galp Power;Matosinhos;0,60;0,00;0,60
+2026-12-31;preco;NLS-90001;TV. DOS SERRANOS;3520-059;Galp Power;Nelas;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Almograve;R. do Chafariz, 7630-017;7630-017;Galp Power;Odemira;0,42;0,00;0,00
+2026-12-31;preco;ODM-90002;"ZAMBUJEIRA DO MAR; BECO DO ELIAS";7630-174;Galp Power;Odemira;0,42;0,00;0,00
+2026-12-31;preco;OER-00021;R. Q.TA DO PAIZINHO 1;2790-236;Galp Power;Oeiras;0,42;0,00;0,00
+2026-12-31;preco;OER-00078;LARGO 5 DE OUTUBRO (BARCARENA);2730-047;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;OER-00069;AV. DR. ANTÓNIO LOUREIRO BORGES (ALGÉS);1495-131;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;OER-00075;JUNTO À MARGINAL, POR TRÁS DO COLÉGIO MILITAR;2770-134;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;OER-00080;RUA DR;2760-005;Galp Power;Oeiras;0,42;0,00;0,60
+2026-12-31;preco;OER-00071;RUA DO ESPARGAL (PRACETA MANICA) (OEIRAS);2780-033;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;OER-00090;(A5) KM 9,6 (SENTIDO CASCAIS/LISBOA);2780-000;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;OER-00074;RUA LUCIANO CORDEIRO (PAÇO DE ARCOS);2770-134;Galp Power;Oeiras;0,42;0,00;0,60
+2026-12-31;preco;OFR-90002;RUA PROFESSOR LOBO;3680-073;Galp Power;Oliveira de Frades;0,42;0,00;0,00
+2026-12-31;preco;PLM-90001;AVENIDA 25 DE ABRIL / RUA D. MARIA I;2950-214;Galp Power;Palmela;0,42;0,00;0,00
+2026-12-31;preco;PNI-00006;AV DO GOLFE;2525-150;Galp Power;Peniche;0,42;0,00;0,00
+2026-12-31;preco;PCV-90001;RUA DA EIRINHA 25;3360-330;Galp Power;Penacova;0,42;0,00;0,00
+2026-12-31;preco;PMS-90001;R. DA IGREJA;2480-301;Galp Power;Porto de Mós;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Alvados;Rua Carreiro da Lebre Nº8, 2480-032 Alvados;2480-032;Galp Power;Porto de Mós;0,42;0,00;0,00
+2026-12-31;preco;PRT-00116;ESTRADA DA CIRCUNVALAÇÃO S/N,;4300-137;Galp Power;Porto;0,40;0,00;0,40
+2026-12-31;preco;PRT-00124;PRAÇA DO BOM SUCESSO Nº 159;4050-145;Galp Power;Porto;0,40;0,00;0,40
+2026-12-31;preco;Pousada de Juventude de Porto;R. de Paulo da Gama 551, 4169-006 Porto;4169-006;Galp Power;Porto;0,42;0,00;0,00
+2026-12-31;preco;PTB-90001;R. ANGOLA 3;4980-020;Galp Power;Ponte da Barca;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Portimão;R. da Pousada da Juventude, 8500-423 Portimão;8500-423;Galp Power;Portimão;0,42;0,00;0,00
+2026-12-31;preco;PTM-90008;LARGO DO DIQUE 20;8500-531;Galp Power;Portimão;0,42;0,00;0,00
+2026-12-31;preco;SBG-00002;RUA 25 ABRIL S/N;6320-345;Galp Power;Sabugal;0,60;0,00;0,60
+2026-12-31;preco;SRT-90001;ALAMEDA DA CARVALHA;6100-730;Galp Power;Sertã;0,42;0,00;0,00
+2026-12-31;preco;TBU-90001;PRAÇA DA REPÚBLICA;3420-308;Galp Power;Tábua;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Gerês;Rua da Pousada, 4840-030;4840-030;Galp Power;Terras de Bouro;0,42;0,00;0,00
+2026-12-31;preco;TVD-00023;AVENIDA DA LIBERDADE (RUA JOÃO CARLOS JÚNIOR);2560-253;Galp Power;Torres Vedras;0,42;0,00;0,00
+2026-12-31;preco;VCT-00022;LUGAR DA CONCHADA - MAZAREFES;4935-443;Galp Power;Viana do Castelo;0,42;0,00;0,60
+2026-12-31;preco;VFR-00021;Rua da Amizade, Escapães;4520-014;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00027;Rua Dr. Francisco Sá Carneiro, Sanguedo;4505-640;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00025;AVENIDA PRINCIPAL 941 JT LOUROSA;4535-031;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00033;Rua Central, Louredo;4525-353;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00028;TRAVESSA JORNAL CORREIO DA FEIRA S/N;4520-234;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00030;Av Comendador Henrique Amorim;4535-000;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00044;Rua Padre Manuel Franciso de Sá, Fiães;4505-369;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00048;R. António José Paiva e Sousa, Romariz;3700-839;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00043;R. Zona Industrial 250-368;4520-115;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00031;Av. Corgo;3700-398;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00063;R. Padre António Inácio, 4525-453 Vale;4525-453;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00018;Praça de São Jorge, Caldas de São Jorge;4505-679;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00055;GALP - Avenida Doutor Francisco Sá Carneiro;4520-190;Galp Power;Santa Maria da Feira;0,60;0,00;0,60
+2026-12-31;preco;VFR-00072;Rua Central, Lourosa;4535-031;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00019;Av. Eleito Local;4525-011;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00062;Rua do Troncal, Travanca;4520-820;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00020;Praceta 4 de Junho 26;4520-018;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00057;Rua Principal do Bolhão N326 80-96;4535-014;Galp Power;Santa Maria da Feira;0,60;0,00;0,60
+2026-12-31;preco;Pousada de Juventude de Vila Nova de Foz Côa;Caminho Vicinal Currauteles Nº 5;5150-636;Galp Power;Vila Nova de Foz Côa;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Vila Nova de Cerveira;Rua Alto das Veigas;4920-222;Galp Power;Vila Nova de Cerveira;0,42;0,00;0,00
+2026-12-31;preco;VNF-90007;AV. 25 DE ABRIL AV. 25 DE ABRIL;4760-111;Galp Power;Vila Nova de Famalicão;0,42;0,00;0,00
+2026-12-31;preco;VNT-90001;ZONA INDUSTRIAL N257;7090-297;Galp Power;Viana do Alentejo;0,42;0,00;0,00
+2026-12-31;preco;Martinhal Quinta do Lago;Av. André Jordan, 8135-998 Loulé;8135-024;Galp Power;Loulé;0,42;0,00;0,00
+2026-12-31;preco;Restelo Business Center Piso -1;Avenida da Ilha da Madeira;1400-203;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;Boeira Garden;R. Teixeira Lopes, 114;4400-320;Galp Power;Vila Nova de Gaia;0,42;0,00;0,00
+2026-12-31;preco;VNF-00060;R. do Talvai, 4764-503 Vila Nova de Famalicão;4764-503;Galp Power;Vila Nova de Famalicão;0,31;0,00;0,43
+2026-12-31;preco;Montebelo Aguieira Lake Resort & Spa;Vale da Aguieira, 3450-010 Mortágua;3450-010;Galp Power;Viseu;0,42;0,00;0,00
+2026-12-31;preco;Arrifana;RUA 8 DE AGOSTO, ARRIFANA;3700-529;Galp Power;Santa Maria da Feira;0,72;0,30;0,30
+2026-12-31;preco;Hotel Montebelo;Urbanização, Q.ta do Bosque, 3510-020 Viseu;3510-020;Galp Power;Viseu;0,42;0,00;0,00
+2026-12-31;preco;Forno da Mimi & Rodízio Real;Av. Ten-Cel. Silva Simões, Viseu;3510-512;Galp Power;Viseu;0,42;0,00;0,00
+2026-12-31;preco;Restaurante Quinta Da Magarenha;Nó 20 (A25, 3505-577 Viseu;3505-577;Galp Power;Viseu;0,42;0,00;0,00
+2026-12-31;preco;Vila Franca de Xira;R António Lúcio Batista - Vila Franca de Xira;2600-102;Galp Power;Vila Franca de Xira;0,42;0,00;0,43
+2026-12-31;preco;Bricomarché Seia;Avenida Terras de Sena nº 83;6270-485;Helexia;Seia;0,25;0,09;0,09
+2026-12-31;preco;Hotel Marriot;Av. dos Combatentes 45, 1600-042 Lisboa;1600-042;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;Estacionamento CUF;RUA ZEFERINO SILVA;2005-321;Galp Power;Santarém;0,42;0,00;0,00
+2026-12-31;preco;CM Vila Franca Xira S18;Rua Primeiro de Maio, Vialonga;2625-589;Galp Power;Vila Franca de Xira;0,72;0,31;0,31
+2026-12-31;preco;Zoo Quinta Santo Inacio;R. 5 de Outubro, 4503;4430-809;Galp Power;Vila Nova de Gaia;0,42;0,00;0,00
+2026-12-31;preco;Largo do Alcáçova;Largo Portas do Sol/ Jardim das portas do sol;2000-110;Galp Power;Santarém;0,42;0,00;0,00
+2026-12-31;preco;CM Vila Franca de Xira S16;Rua João da Silva Vitoriano;2625-197;Galp Power;Vila Franca de Xira;0,72;0,31;0,31
+2026-12-31;preco;CM Vila Franca de Xira S5;Rua Bartolomeu Dias - Vila Franca de Xira;2625-719;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VRS-90002;Avenida Ministro Duarte Pacheco;8900-201;Galp Power;Vila Real de Santo António;0,42;0,00;0,00
+2026-12-31;preco;CM Vila Franca de Xira S14;Avenida de Mague, Alverca do Ribatejo;2615-043;Galp Power;Vila Franca de Xira;0,72;0,34;0,34
+2026-12-31;preco;Hospital Particular do Algarve Gambelas;SITIO GAMBELAS;8005-222;Luzigás;Faro;0,42;0,00;0,00
+2026-12-31;novo;McDonald's Braga Dume;Av. Dra Assunção Vasconcelos Chaves 1;4700-010;EDP Charge;Braga;;0,16;0,79
+2026-12-31;preco;Vialonga;Avenida Flamenga, Vialonga;2625-726;Galp Power;Vila Franca de Xira;0,72;0,31;0,31
+2026-12-31;preco;Galp Parque Estacionamento Miranda do Douro;RUA DOM DINIS;5210-217;Galp Power;Miranda do Douro;0,42;0,00;0,00
+2026-12-31;preco;CIM OESTE - BOMBARRAL - S2;R José Verissimo Duarte (P da Mata Municipal);2540-110;Galp Power;Bombarral;0,42;0,00;0,28
+2026-12-31;preco;Junto aos Bombeiros da Cruz Branca;R. da Levada 70;5000-061;Galp Power;Vila Real;0,42;0,00;0,43
+2026-12-31;preco;INFRAMOURA FASE II - S17;RUA DE FRANCA 9517;8125-615;Galp Power;Loulé;0,72;0,32;0,32
+2026-12-31;preco;Placegar Alcântara Rio;R. Fradesso da Silveira E;1300-260;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;INFRAMOURA FASE II - S20;VOLTA DA ROMAZEIRA 9520;8125-432;Galp Power;Loulé;0,72;0,32;0,32
+2026-12-31;preco;Albergaria a Velha;R. Eng. Brito Rebelo;3850-022;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;Albergaria a Velha;R. Cubo 66, Angeja;3850-626;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;INFRAMOURA FASE II - S18;RUA DO BRASIL 9518;8125-479;Galp Power;Loulé;0,72;0,32;0,32
+2026-12-31;preco;Albergaria a Velha;Viela Agro s/n, 3850-775;3850-775;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;CM Esposende;Rua Sobreira da Costa, 4740-183 Curvos;4740-183;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;Albergaria a Velha;R. Comendador Augusto Martins Pereira 68-94;3850-089;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;CM Esposende;Rua da Morena;4740-444;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;CM Esposende;Avenida de Goios, 4740-531 Esposende;4740-531;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;INFRAMOURA FASE II - S23;RUA COLINA DOS GOLFES 9523;8125-432;Galp Power;Loulé;0,72;0,32;0,32
+2026-12-31;preco;Alverca do Ribatejo;Rua Antero Marques da Fonseca;2615-008;Galp Power;Vila Franca de Xira;0,42;0,00;0,33
+2026-12-31;preco;CIM OESTE - BOMBARRAL - S3;Rua Cidade de Nampula;2540-004;Galp Power;Bombarral;0,42;0,00;0,28
+2026-12-31;preco;MOBI-LSB-00756;Av. da Índia, 30B Piso -1 PCUR;1300-299;Galp Power;Lisboa;0,40;0,00;0,40
+2026-12-31;preco;MARTINHAL SAGRES BEACH FAMILY RESORT;R. da Lagoa;8650-375;Galp Power;Vila do Bispo;0,42;0,00;0,00
+2026-12-31;preco;Póvoa de Santa Iria;Av Dom Vicente Afonso Valente;2625-216;Galp Power;Vila Franca de Xira;0,72;0,34;0,34
+2026-12-31;preco;CIM OESTE - PENICHE - S2;Avenida Papa Paulo VI;2520-285;Galp Power;Peniche;0,42;0,00;0,43
+2026-12-31;preco;Vialonga;Rua Maria Pia, Vialonga;2625-706;Galp Power;Vila Franca de Xira;0,72;0,31;0,31
+2026-12-31;preco;Vila Franca de Xira;Rua António Sérgio - Vila Franca de Xira;2600-105;Galp Power;Vila Franca de Xira;0,72;0,33;0,33
+2026-12-31;preco;PRAIA DO PÊGO;Alameda da Praia do Pego;7570-783;Galp Power;Grândola;0,42;0,00;0,43
+2026-12-31;preco;Hospital Particular do Algarve Alvor;SITIO CRUZ BOTA LT 27;8500-322;Luzigás;Portimão;0,42;0,00;0,00
+2026-12-31;preco;Hospital Particular do Algarve Hotel Salut;SITIO CRUZ BOTA MT 28;8500-322;Luzigás;Portimão;0,42;0,00;0,00
+2026-12-31;preco;CM SILVES - Posição S5;Rua Primeiro de Maio - S-B#hex0002Messines;8375-129;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;SLV-00029;Largo 1º de Dezembro - Tunes;8365-235;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;SLV-00027;Rua Tenente Coronel Jorge Vargas Mogo - S.B.;8375-132;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;ABF-00012;LUGAR VALVERDE - TAVAGUEIRA, GUIA;8200-856;Galp Power;Albufeira;0,42;0,00;0,00
+2026-12-31;preco;CM SILVES - Posição S6;Largo da Igreja - S. M. Serra;8375-998;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;Albergaria a Velha;RUA DO BARRO BRANCO, 3850-513;3850-513;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;Albergaria a Velha;R. Padre Matos, 3850-091 Albergaria-a-Velha;3850-091;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;Galp Pelourinho de Frossos;R. Igreja 24-32, 3850-630;3850-630;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;Galp 1º Dezembro;R. 1º de Dezembro 2-8;3850-011;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;SLV-00019;Rua 19 de Abril - Pêra;8365-204;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;SLV-00028;Jardim da Republica - Silves;8300-111;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;SLV-00018;Perpendicular à Rua do Ribeiro em Algoz;8365-065;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;SLV-00017;Rua dos Bombeiros Voluntários - Alcantarilha;8365-998;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;Galp Valmaior;Albergaria-a-Velha e Valmaior, 3850-835;3850-835;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;SLV-00031;Avenida do Rio - Armação de Pêra;8365-102;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;Galp Ribeira de Fráguas;Rua do Fílveda, 3850-703;3850-703;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;SLV-00023;Retail park Alcantarilha;8365-023;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;CM SILVES - Posição S11;Rua Pêra de Cima - Pêra;8365-217;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;VFR-00056;Avenida Dr. Belchior Cardoso da Costa;4520-211;Galp Power;Santa Maria da Feira;0,60;0,00;0,60
+2026-12-31;preco;CM Esposende;Rua de São Lourenço, 4740-001;4740-001;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;Galp Forjães;R. Prof. José Alvino Faria 184-76;4740-438;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;CM Esposende;R. de Alvre 16, 4740-018 Guilheta e Outeiro;4740-018;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;Luisauto;Zona Industrial Lote 204/9;8700-281;Luzigás;Olhão;0,42;0,00;0,00
+2026-12-31;preco;GALP - Parque de Campismo GELFA;Estrada Nacional 13 ao Km 79.7;4910-012;Galp Power;Caminha;0,42;0,00;0,43
+2026-12-31;preco;CM Arruda dos Vinhos S2;Rua 8 de Setembro;2630-054;Galp Power;Arruda dos Vinhos;0,42;0,00;0,00
+2026-12-31;preco;Galp Rio Tinto;Rua Padre Cândido Rodrigues Saloio;4740-611;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;CM Esposende;Largo Foz do Cávado, 4740-212 Esposende;4740-212;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;Forte da Casa;Largo Forte da Casa, Forte da Casa;2625-421;Galp Power;Vila Franca de Xira;0,72;0,33;0,33
+2026-12-31;preco;Galp- Igreja Curvos;Rua da Igreja, 4740-183 Curvos;4740-183;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;CIM OESTE - PENICHE - S8;Rua do Salgado;2520-193;Galp Power;Peniche;0,42;0,00;0,00
+2026-12-31;preco;Galp Santa Marinha;Rua Santa M.nha 23, 3850-365;3850-360;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;CM Esposende;RUA DA IGREJA;4740-474;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;Galp-Rua do Outeiro;RUA DO OUTEIRO S/N OUTEIRO - VILA CHA EPS;4740-637;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;Galp Mar;N13 29, 4740-512 Mar;4740-512;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;CIM OESTE - ALCOBAÇA - S6;Rua Costa Veiga, Alcobaça;2460-030;Galp Power;Alcobaça;0,42;0,00;0,00
+2026-12-31;preco;Alverca do Ribatejo;Av Infante Dom Pedro;2615-150;Galp Power;Vila Franca de Xira;0,31;0,00;0,43
+2026-12-31;preco;CIM OESTE - ALCOBAÇA - S5;Rua do Ginja, Pataias;2445-325;Galp Power;Alcobaça;0,42;0,00;0,43
+2026-12-31;preco;Galp 25 de Abril;R. 25 de Abril 1-9, Albergaria-a-Velha;3850-004;Galp Power;Albergaria-a-Velha;0,42;0,00;0,43
+2026-12-31;preco;EPS-00018;Jardim da Nossa Senhora do Lago;4740-493;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;EPS-00009;R. Padre José Pires Afonso 48-2;4740-595;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;EPS-00036;Rua do Calvário, 4740-165 Belinho;4740-165;Galp Power;Esposende;0,42;0,00;0,60
+2026-12-31;preco;CRV-00003;R. Jogo da Bola 9980;9980-024;Galp Power;Corvo;0,42;0,00;0,00
+2026-12-31;preco;ALB-00022;R. da Azerveira, 3850-003 Albergaria-a-Velha;3850-003;Galp Power;Albergaria-a-Velha;0,42;0,00;0,43
+2026-12-31;preco;MTS-00059;Av. Dr. Óscar Lopes;4450-745;Galp Power;Matosinhos;0,40;0,00;0,40
+2026-12-31;preco;EPS-00038;AVENIDA DA IGREJA S/N OUTEIRO;4740-421;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;ALQ-00022;Rua da Liberdade;2580-505;Galp Power;Alenquer;0,42;0,00;0,31
+2026-12-31;preco;LRS-00135;Rua cidade de Goa 22;2685-137;Galp Power;Loures;0,42;0,00;0,43
+2026-12-31;preco;OBR-00011;R. do Foral , 3770-218;3770-218;Galp Power;Oliveira do Bairro;0,42;0,00;0,00
+2026-12-31;preco;VFR-00017;RUA SAO MARTINHO;4505-164;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;SLV-00024;Rua da Horta - Algoz;8365-184;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;SLV-00022;Rua Cândido dos Reis - Silves;8300-126;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;SLV-00025;Rua Álvaro Gomes - Armação de Pêra;8365-111;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;STR-00059;R. Manuel do galo;2001-902;Galp Power;Santarém;0,42;0,00;0,43
+2026-12-31;preco;MOBI-LSB-01096;Av. 24 de Julho 74A;1200-869;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;VFR-00094;Av. Francisco Sá Carneiro 22D;4520-164;Galp Power;Santa Maria da Feira;0,60;0,00;0,60
+2026-12-31;preco;CM Arruda dos Vinhos S1;Rua do Moínho;2630-328;Galp Power;Arruda dos Vinhos;0,42;0,00;0,00
+2026-12-31;preco;VFR-00092;Rua Albino Francisco das Neves;4520-038;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;EPS-00022;Avenida Doutor Henrique Barros Lima;4740-203;Galp Power;Esposende;0,42;0,00;0,00
+2026-12-31;preco;Fundação Champalimaud - Edificio A;Av. Brasilia, Doca de Pedrouços;1400-280;Galp Power;Lisboa;0,42;0,00;0,60
+2026-12-31;preco;ALQ-00024;Rua António Correia Baharém;2580-505;Galp Power;Alenquer;0,42;0,00;0,00
+2026-12-31;preco;LSB-00859;Rua da Junqueira, 66;1300-343;Galp Power;Lisboa;0,42;0,00;0,43
+2026-12-31;preco;ALQ-00027;R. Cap. Ten. Oliveira e Carmo 47-33,;2580-493;Galp Power;Alenquer;0,42;0,00;0,00
+2026-12-31;preco;LSB-00935;Parada do Alto de São João;1900-339;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;Elvas;Avenida de Badajoz;7350-096;EV Power;Elvas;0,00;0,42;0,72
+2026-12-31;preco;TBR-00012;EM533;4840-030;Galp Power;Terras de Bouro;0,42;0,00;0,00
+2026-12-31;preco;VFX-00099;Rua Calouste Gulbenkian;2600-650;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00101;Rua Luís Sá;2625-066;Galp Power;Vila Franca de Xira;0,42;0,00;0,43
+2026-12-31;preco;TVD-00026;SITIO DAS FERRARIAS;4460-841;Galp Power;Torres Vedras;0,42;0,00;0,43
+2026-12-31;preco;MOBI-BRG-00091;Caminho de Lamas 100;4700-068;Galp Power;Braga;0,42;0,06;0,06
+2026-12-31;preco;LSB-00473;R. Rodrigo da Fonseca 44-50;1250-193;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;MDL-00013;Campus do Cruzeiro, Av. 25 de Abril Lote 2;5370-202;Galp Power;Mirandela;0,42;0,00;0,00
+2026-12-31;preco;STS-00032;Arco Retail Park, R.Trabalhadores do Arco;4780-424;Galp Power;Santo Tirso;0,42;0,00;0,43
+2026-12-31;preco;MFR-00045;Av. De Portugal;2640-402;Galp Power;Mafra;0,42;0,00;0,00
+2026-12-31;preco;ABF-00046;Rua Caminho do Pinhal, Bajo;8200-636;Galp Power;Albufeira;0,42;0,00;0,00
+2026-12-31;preco;MTS-00098;Rua Sara Afonso;4460-841;Galp Power;Matosinhos;0,42;0,00;0,00
+2026-12-31;preco;Galp Oliveira de Azeméis;R. Luís de Camões 44;3720-230;Galp Power;Oliveira de Azeméis;0,42;0,00;0,00
+2026-12-31;preco;MOBI-LSB-00366;Praça Principe pft;1990-221;Galp Power;Lisboa;0,42;0,00;0,42
+2026-12-31;preco;STC-00020;Rua Cidade de Beja;7540-224;Galp Power;Santiago do Cacém;0,42;0,00;0,00
+2026-12-31;preco;LIDL 282 - Póvoa de Lanhoso;Rua Amândio de Oliveira;4830-528;Galp Power;Póvoa de Lanhoso;0,42;0,00;0,60
+2026-12-31;preco;ALM-00106;Largo Aldeia dos Capuchos;2825-352;Galp Power;Almada;0,42;0,00;0,00
+2026-12-31;preco;SCF-00001;Rua Senador André de Freitas;9970-320;Galp Power;Santa Cruz das Flores;0,42;0,00;0,00
+2026-12-31;preco;PRT-00316;R. do Bonjardim 282;4000-065;Galp Power;Porto;0,42;0,00;0,60
+2026-12-31;preco;LSB-00994;RUA DA ALIANÇA OPERÁRIA 41 C CPJOGO;1300-044;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;BGC-00022;Escola Superior de Tecnologia e Gestão;5300-252;Galp Power;Bragança;0,42;0,00;0,00
+2026-12-31;preco;VFX-00103;Praceta Sacadura Cabral;2600-130;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;LIDL 584 - Arcos de Valdevez;E.N. 101, 4970-243 Arcos de Valdevez;4970-243;Galp Power;Arcos de Valdevez;0,42;0,00;0,60
+2026-12-31;preco;TVD-00093;Rua do Sossego;2560-179;Galp Power;Torres Vedras;0,42;0,00;0,00
+2026-12-31;preco;TVD-00090;Rua Varandinha;2560-179;Galp Power;Torres Vedras;0,42;0,00;0,00
+2026-12-31;preco;STB-00113;Av. Jaime Rebelo, 2910-524 Setúbal;2910-524;Galp Power;Setúbal;0,42;0,00;0,00
+2026-12-31;preco;MOBI-LSB-00104;RUA TOMÁS DA FONSECA TORRE A PISO -1;1600-209;Galp Power;Lisboa;0,40;0,00;0,42
+2026-12-31;preco;OVR-00051;Av. da Barrinha 340-440, Esmoriz;3885-402;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00049;R. Casaldias, São Vicente de Pereira Jusã;3884-906;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00052;Av. das Relvas 634, 3885-580 Esmoriz;3885-580;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00061;R. do Gac, 3880 Válega;3880-501;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00058;R. José Francisco Godinho;3885-815;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00060;R. Manuel Maria Matos, 3880-293 Ovar;3880-293;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00048;R. do Navega N 214, 3885-183 Arada;3885-183;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00046;R. Irmãos Oliveira Lopes 14, 3880-192 Ovar;3880-192;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00057;R. José Afonso, Ovar;3880-337;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00041;R. Arquitecto Januário Godinho, 3880-213 Ovar;3880-213;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;VFX-00109;Largo Moisés do Carmo;2600-535;Galp Power;Vila Franca de Xira;0,42;0,00;0,43
+2026-12-31;preco;TND-00022;RUA DR. AMADEU FERRAZ DE CARVALHO;3460-521;Galp Power;Tondela;0,42;0,00;0,43
+2026-12-31;preco;CSC-00123;ESTRADA NACIONAL 9;2645-543;Galp Power;Cascais;0,42;0,00;0,00
+2026-12-31;preco;NZR-90001;RUA DAS RAINEIRAS;2450-106;Galp Power;Nazaré;0,42;0,00;0,00
+2026-12-31;preco;MTS-00053;Av. Dr. Óscar Lopes;4450-745;Galp Power;Matosinhos;0,42;0,00;0,43
+2026-12-31;preco;LSB-00340;AVENIDA DE BERLIM;1700-111;Galp Power;Lisboa;0,40;0,00;0,40
+2026-12-31;preco;OER-00068;RUA CORO DE SANTO AMARO DE OEIRAS (OEIRAS);2780-171;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;MAI-90004;Avenida de José da Silva Soares;4475-679;Galp Power;Maia;0,42;0,00;0,00
+2026-12-31;preco;OER-00077;R FUNDIÇÃO OEIRAS - P ESTACIONAMENTO OEIRAS;2780-117;Galp Power;Oeiras;0,42;0,00;0,60
+2026-12-31;preco;LLE-00099;Av. Algarve 5;8135-182;Galp Power;Loulé;0,40;0,00;0,43
+2026-12-31;preco;PRT-00170;AV. DA BOAVISTA 171;4050-115;Galp Power;Porto;0,42;0,00;0,00
+2026-12-31;preco;OHP-00025;Av. Dr. Vasco de Campos 116, 3400-358 Avô;3400-358;Galp Power;Oliveira do Hospital;0,42;0,00;0,00
+2026-12-31;preco;AMD-90017;R. HENRIQUE NOGUEIRA;2700-448;Galp Power;Amadora;0,42;0,00;0,00
+2026-12-31;preco;OER-00070;RUA CARLOS CARNEIRO (PORTO SALVO);2740-039;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;LSB-00385;RUA CASTILHO 77;1070-051;Galp Power;Lisboa;0,42;0,00;0,42
+2026-12-31;preco;OER-00073;RUA ALEXANDRE HERCULANO (LINDA-A-VELHA);2795-225;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;BRG-00038;RUA DAS COMUNIDADES LUSÍADAS 133;4710-243;Galp Power;Braga;0,40;0,00;0,40
+2026-12-31;preco;OER-00020;R. Q.TA DO PAIZINHO 1;2790-236;Galp Power;Oeiras;0,42;0,00;0,00
+2026-12-31;preco;SNT-00034;AVENIDA RAÚL SOLNADO, 8 PISO 0;2710-204;Galp Power;Sintra;0,40;0,00;0,40
+2026-12-31;preco;LRA-00167;R. de Leiria, 2425-039 Monte Real;2425-039;Galp Power;Leiria;0,42;0,00;0,00
+2026-12-31;preco;VNC-90001;AV. DOS PESCADORES;4920-265;Galp Power;Vila Nova de Cerveira;0,42;0,00;0,00
+2026-12-31;preco;PNI-00003;AV MONSENHOR BASTOS;2520-206;Galp Power;Peniche;0,42;0,00;0,00
+2026-12-31;preco;CDV-90001;Largo da Misericórdia;2550-153;Galp Power;Cadaval;0,42;0,00;0,00
+2026-12-31;preco;TVD-00094;ESTRADA NACIONAL 8-2;2530-330;Galp Power;Torres Vedras;0,42;0,00;0,43
+2026-12-31;preco;PNL-90001;AV. BOMBEIROS VOLUNTÁRIOS DE PENELA 15;3230-263;Galp Power;Penela;0,42;0,00;0,00
+2026-12-31;preco;CSC-00069;AV. ENG. ADELINO AMARO DA COSTA 911;2750-642;Galp Power;Cascais;0,42;0,00;0,60
+2026-12-31;preco;SLV-00037;E.N. 125;8365-204;Galp Power;Silves;0,60;0,00;0,60
+2026-12-31;preco;OVR-00055;R. Visc. de Ovar 301, 3880-126 Ovar;3880-126;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00042;R. Marquês de Pombal 17-13, 3880-237 Ovar;3880-237;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00059;Av. do Infante Dom Henrique 602;3880-383;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00050;R. do Clube de Campismo Os Nortenhos;3885-202;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00063;Rua Nossa Senhora da Boa Viagem - Esmoriz;3885-503;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;TBR-00009;Avenida Doutor Paulo Marcelino;4840-100;Galp Power;Terras de Bouro;0,42;0,00;0,00
+2026-12-31;preco;LIDL Matosinhos - Leça da Palmeira;Rua da Bataria;4450-800;Galp Power;Matosinhos;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vila Nova de Santo André;Rua do Mercado 1;7500-220;Galp Power;Santiago do Cacém;0,60;0,00;0,60
+2026-12-31;preco;ABF-00116;Loteamento da Quinta da Bolota - Lote 2;8200-053;Galp Power;Albufeira;0,42;0,00;0,00
+2026-12-31;preco;LSB-01020;AV. DOM JOÃO II;1990-083;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;OVR-00054;R. Dr. Francisco Zagalo, 3880-225 Ovar;380-225;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00053;R. Dr. Francisco Zagalo, 3880-225 Ovar;3880-225;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;PRD-00039;Largo da Feira, 4580-094 Paredes;4580-094;Galp Power;Paredes;0,42;0,00;0,00
+2026-12-31;preco;VFX-00123;Rua Dr António José de Almeida;2600-180;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00124;Rua Maria Carlota De Oliveira;2625-005;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00104;Rua Vasco da Gama;2625-122;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00105;Rua António Gonçalves Correia;2625-022;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;PNI-00027;Campo da Republica;2520-528;Galp Power;Peniche;0,42;0,00;0,43
+2026-12-31;preco;PNF-00058;Calçada dos Sobreiros, 99;4560-061;Galp Power;Penafiel;0,42;0,00;0,00
+2026-12-31;preco;LIDL Charneca da Caparica;Rua de Oliveira Feijão - Charneca de Caparica;2820-205;Galp Power;Almada;0,42;0,00;0,60
+2026-12-31;preco;CSC-00427;Praça José Teodósio dos Santos;2765-272;Galp Power;Cascais;0,42;0,00;0,43
+2026-12-31;preco;OVR-00043;Largo Santa Camarão 11, 3880-082 Ovar;3880-082;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;SNS-00020;Rua Maria Antónia;7520-450;Galp Power;Sines;0,42;0,00;0,00
+2026-12-31;preco;OVR-00045;Av. da República 580-638, Ovar;3880-350;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00047;RUA DOUTOR ACACIO VALENTE;3880-678;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;OVR-00056;Rua Nova da Madria - Ovar;3880-701;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;VIS-00118;RUA 5 DE OUTUBRO;3500-093;Galp Power;Viseu;0,42;0,00;0,00
+2026-12-31;preco;ALQ-00030;Avenida 25 de Abril, Alenquer;2580-367;Galp Power;Alenquer;0,42;0,00;0,00
+2026-12-31;preco;PFR-00004;RUA FERRARA PLAZA;4590-073;Galp Power;Paços de Ferreira;0,42;0,00;0,60
+2026-12-31;preco;CHM-00003;RUA CAMARA PESTANA;2140-086;Galp Power;Chamusca;0,60;0,00;0,60
+2026-12-31;preco;OVR-00062;R. Jornal O Povo de Cortegaça 25;3885-283;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;VFX-00135;Avenida Ernest Solvay;2625-022;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00133;Rua Abel Salazar;2600-033;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00134;Rua José Costa e Silva;2600-068;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00126;Rua do Convento da Vinha;2600-650;Galp Power;Vila Franca de Xira;0,42;0,00;0,43
+2026-12-31;preco;LSB-01112;Av. Eng. Arantes e Oliveira 5;1900-221;Galp Power;Lisboa;0,42;0,00;0,42
+2026-12-31;preco;VFX-00130;En 10 - Praça de Touros;2600-130;Galp Power;Vila Franca de Xira;0,42;0,00;0,43
+2026-12-31;preco;LLE-00249;Rua do Zimbro;8125-407;Galp Power;Loulé;0,42;0,00;0,00
+2026-12-31;preco;LIDL Estarreja;R. Alexandre Miranda, 1;3860-363;Galp Power;Estarreja;0,60;0,00;0,60
+2026-12-31;preco;ABF-00165;Rua do Oceano;8200-017;Galp Power;Albufeira;0,42;0,00;0,43
+2026-12-31;preco;VFX-00127;Rua São Sebastião;2600-535;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;LIDL 642 Alverca;Várzea da Rabanqueira, Lote 1;2615-134;Galp Power;Vila Franca de Xira;0,42;0,00;0,60
+2026-12-31;preco;VFX-00129;Rua Dr Vasco Moniz;2600-194;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;LIDL EVORA;Rua Horta das Figueiras, 7000-749, Évora;7000-749;Galp Power;Évora;0,42;0,00;0,60
+2026-12-31;preco;VFR-00058;Praça de São Miguel, Milheirós de Poiares;3700-738;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VCD-00061;Av. Mouzinho de Albuquerque, s/n, EN13;4480-151;Galp Power;Vila do Conde;0,42;0,00;0,00
+2026-12-31;preco;VFL-00003;Av. Mal. Carmona 59, 5360-360 Vila Flor;5360-360;Galp Power;Vila Flor;0,60;0,00;0,60
+2026-12-31;preco;SJM-90002;RUA DO MERCADO;3260-408;Galp Power;São João da Madeira;0,42;0,00;0,00
+2026-12-31;preco;SBA-80001;PRAÇA DA REPÚBLICA;7800-427;Galp Power;São Brás de Alportel;0,42;0,00;0,00
+2026-12-31;preco;LIDL Belverde;Avenida do Mar;2845-484;Galp Power;Seixal;0,42;0,00;0,60
+2026-12-31;preco;PRT-00337;Av. da Boavista 1466, 4100-114 Porto;4100-114;Galp Power;Porto;0,42;0,00;0,60
+2026-12-31;preco;VRS-00014;Quinta da Ria, 8900-057 Vila Nova de Cacela;8900-057;Galp Power;Vila Real de Santo António;0,42;0,00;0,00
+2026-12-31;preco;LIDL Vendas Novas;Rua do Polýgono;7080-116;Galp Power;Vendas Novas;0,60;0,00;0,60
+2026-12-31;preco;MOBI-ASL-00002;Rua das Cegonhas;7580-909;Galp Power;Alcácer do Sal;0,42;0,00;0,00
+2026-12-31;preco;LIDL 637 Águeda;Avenida 25 de Abril, 3750-101;3750-101;Galp Power;Águeda;0,42;0,00;0,60
+2026-12-31;preco;LIDL 639 Sines;Lot. Municipal Cidade Desportiva,Lote P09;7520-040;Galp Power;Sines;0,42;0,00;0,60
+2026-12-31;preco;Município Almada - Av do Cristo Rei;Avenida do Cristo Rei 1;2800-052;EDP Charge;Almada;0,42;0,07;0,72
+2026-12-31;preco;LIDL 586 Mozelos;R. Gesto S/N, 4535-201 Mozelos;4535-201;Galp Power;Santa Maria da Feira;0,42;0,00;0,60
+2026-12-31;preco;OVR-00044;R. de Timor 131, 3880-180 Ovar;3880-180;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;LRA-00186;Rua Cabrita Franco 211, 2400 Leiria;2400-000;Galp Power;Leiria;0,42;0,00;0,43
+2026-12-31;preco;PNI-00021;R. do Timão;2520-431;Galp Power;Peniche;0,42;0,00;0,00
+2026-12-31;preco;PNI-00022;R. Arquitecto Paulino Montez;2520-294;Galp Power;Peniche;0,42;0,00;0,00
+2026-12-31;preco;LLE-00256;Marina de Vilamoura;8125-401;Galp Power;Loulé;0,42;0,00;0,00
+2026-12-31;preco;MLG-00015;Avenida do Peso nº 1116, 4960-235;4960-235;Galp Power;Melgaço;0,42;0,00;0,00
+2026-12-31;preco;ARV-00021;RUA FREI JOAO DE ARRUDA;2630-293;Galp Power;Arruda dos Vinhos;0,42;0,00;0,43
+2026-12-31;preco;LIDL 585 Albergaria a Velha;EM566-1 3850-184;3850-184;Galp Power;Albergaria-a-Velha;0,42;0,00;0,60
+2026-12-31;preco;SNS-00022;RUA MARIA ANTÓNIA;7520-415;Galp Power;Sines;0,42;0,00;0,00
+2026-12-31;preco;BRG-00159;R. da Universidade, 4710-057 Braga;4710-057;Galp Power;Braga;0,42;0,00;0,00
+2026-12-31;preco;BRG-00156;R. da Universidade, 4710-057 Braga;4710-057;Galp Power;Braga;0,42;0,00;0,00
+2026-12-31;preco;BRG-00157;R. da Universidade, 4710-057 Braga;4710-057;Galp Power;Braga;0,42;0,00;0,00
+2026-12-31;preco;BRG-00161;R. da Universidade, 4710-057 Braga;4710-057;Galp Power;Braga;0,42;0,00;0,00
+2026-12-31;preco;BRG-00160;R. da Universidade, 4710-057 Braga;4710-057;Galp Power;Braga;0,42;0,00;0,00
+2026-12-31;preco;LSB-01323;Praça Afonso do Paço;1350-102;Galp Power;Lisboa;0,42;0,00;0,43
+2026-12-31;preco;MCQ-00008;EN 266;8550-232;Galp Power;Monchique;0,42;0,00;0,00
+2026-12-31;preco;ORM-90001;R. ANTÓNIO LEITÃO;2490-543;Galp Power;Ourém;0,42;0,00;0,00
+2026-12-31;preco;CMN-00028;Lugar Fonte da Vila , 4910-604 Caminha;4910-604;Galp Power;Caminha;0,42;0,00;0,43
+2026-12-31;preco;MRV-90001;PARQUE MULTIMODAL DA PORTAGEM;7330-123;Galp Power;Marvão;0,42;0,00;0,00
+2026-12-31;preco;GMR-00170;Campus de Azurém, Av. da Universidade;4800-058;Galp Power;Guimarães;0,42;0,00;0,00
+2026-12-31;preco;GMR-00171;Campus de Azurém, Av. da Universidade;4800-058;Galp Power;Guimarães;0,42;0,00;0,00
+2026-12-31;preco;GMR-00169;Campus de Azurém, Av. da Universidade;4800-058;Galp Power;Guimarães;0,42;0,00;0,00
+2026-12-31;preco;TBR-00011;N304, 4845-013;4845-013;Galp Power;Terras de Bouro;0,42;0,00;0,00
+2026-12-31;preco;CTM-00015;Eiras da Achada, Quinta do vale Golfe;8950-189;Galp Power;Castro Marim;0,42;0,00;0,00
+2026-12-31;preco;LIDL Beja;Variante Estrada Nacional;7800-346;Galp Power;Beja;0,60;0,00;0,60
+2026-12-31;preco;LIDL Setúbal - Estrada de Algeruz;Estrada de Algeruz;2910-279;Galp Power;Setúbal;0,42;0,00;0,60
+2026-12-31;preco;LIDL Mértola;Rua Professor Bento de Jesus Caraça, 7;7750-295;Galp Power;Mértola;0,42;0,00;0,60
+2026-12-31;preco;LIDL Figueira da Foz - Billerud;Rua Celulose de Billerud;3080-030;Galp Power;Figueira da Foz;0,60;0,00;0,60
+2026-12-31;preco;LIDL Maia - Brás Oleiro;Rua Quinta da Palmeira,;4475-457;Galp Power;Maia;0,60;0,00;0,60
+2026-12-31;preco;MOBI-LSB-01704;Avenida da República 5;1050-185;Galp Power;Lisboa;0,42;0,00;0,42
+2026-12-31;preco;LIDL Sertã;Rua dos Malmequeres;6100-601;Galp Power;Sertã;0,42;0,00;0,60
+2026-12-31;preco;LIDL Castelo da Maia;Rua Augusto Nogueira da Silva;4475-615;Galp Power;Maia;0,42;0,00;0,60
+2026-12-31;preco;LIDL Almeirim;Rua do Matadouro Novo;2080-107;Galp Power;Almeirim;0,60;0,00;0,60
+2026-12-31;preco;VFL-00005;Complexo Turistico da Barragem Do Peneireiro;5360-300;Galp Power;Vila Flor;0,42;0,00;0,00
+2026-12-31;preco;LIDL Albufeira;Estrada dos Caliýos;8200-131;Galp Power;Albufeira;0,60;0,00;0,60
+2026-12-31;preco;PNV-00009;R. de Santa Cruz 95, 6150-523 Proença-a-Nova;6150-523;Galp Power;Proença-a-Nova;0,42;0,00;0,43
+2026-12-31;preco;PCV-00008;Quinta da Conchada;3360-316;Galp Power;Penacova;0,42;0,00;0,43
+2026-12-31;preco;OER-00064;AV. JACQUES DELORS;2740;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;LLE-00072;Avenida Ayrton Senna da Silva;8135-024;Luzigás;Loulé;0,40;0,00;0,00
+2026-12-31;preco;TVR-00014;Urbanização Golden Club, 51;8800-591;Luzigás;Tavira;0,42;0,00;0,00
+2026-12-31;preco;LIDL Abrantes;Avenida Dom João I;2200-233;Galp Power;Abrantes;0,42;0,00;0,60
+2026-12-31;preco;ALQ-00021;Rua Serpa Pinto (Estacionamento Areal);2580-373;Galp Power;Alenquer;0,42;0,00;0,00
+2026-12-31;preco;LIDL Alenquer;EN1 (Variante Álvaro Pedro) nº 2;2580-351;Galp Power;Alenquer;0,42;0,00;0,60
+2026-12-31;preco;LIDL Barcelos;Rua Filipa Borges;4750-822;Galp Power;Barcelos;0,60;0,00;0,60
+2026-12-31;preco;LIDL Amarante - São Gonçalo;Rua Manuel Antýnio da Mota;4600-282;Galp Power;Amarante;0,60;0,00;0,60
+2026-12-31;preco;LIDL Bragança;Rua Doutor Alexandre Faria;5300-128;Galp Power;Bragança;0,60;0,00;0,60
+2026-12-31;preco;CHV-00002;AVENIDA COCANHA, SANTA CRUZ-TRINDADE;5400-570;Galp Power;Chaves;0,42;0,00;0,00
+2026-12-31;preco;LIDL Chaves;Avenida da Trindade;5400-676;Galp Power;Chaves;0,60;0,00;0,60
+2026-12-31;preco;CSC-00100;Rua Fernão Lopes 60;2750-663;Galp Power;Cascais;0,42;0,00;0,00
+2026-12-31;preco;LIDL Alcoitão;Avenida da Repýblica, n 2562;2645-565;Galp Power;Cascais;0,42;0,00;0,60
+2026-12-31;preco;LIDL Elvas;Avenida de Badajoz 1;7350-097;Galp Power;Elvas;0,60;0,00;0,60
+2026-12-31;preco;LIDL Faro Abecassis;Rua Eng Nuno Abecassis 2 , Qt de São Mateus;8500-548;Galp Power;Faro;0,42;0,00;0,60
+2026-12-31;preco;LIDL Espinho;Rua 43;4500-801;Galp Power;Espinho;0,60;0,00;0,60
+2026-12-31;preco;LIDL Guimarães - Mesão Frio;Rua da Arcela, n,2064;4810-553;Galp Power;Guimarães;0,60;0,00;0,00
+2026-12-31;preco;LIDL 634 Grândola;Estrada Nacional 261, Carvalhal;7570-779;Galp Power;Grândola;0,42;0,00;0,60
+2026-12-31;preco;LIDL Guarda;Estrada do Rio Diz;6300-617;Galp Power;Guarda;0,60;0,00;0,60
+2026-12-31;preco;LLE-00112;Av. Algarve;8135-182;Galp Power;Loulé;0,40;0,00;0,43
+2026-12-31;preco;LIDL Loulé Caliços;ESTRADA DO MATADOURO 4 C;8100-221;Galp Power;Loulé;0,42;0,00;0,60
+2026-12-31;preco;LSB-80144;AVENIDA DE BERLIM;1700-111;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LIDL Vermoim;Rua Avelino Francisco Pereira, n55;4470-289;Galp Power;Maia;0,60;0,00;0,60
+2026-12-31;preco;MTR-90004;RUA DE CHÃES;5470-370;Galp Power;Montalegre;0,42;0,00;0,00
+2026-12-31;preco;OER-00120;Av. Dom Félix Níza Ribeiro;2740-314;Galp Power;Oeiras;0,42;0,00;0,00
+2026-12-31;preco;LIDL Portalegre;Avenida da Estremadura Espanhola;7300-041;Galp Power;Portalegre;0,60;0,00;0,60
+2026-12-31;preco;LIDL Sintra - Casal de Cambra;Avenida de Lisboa e Avenida da Dinamarca;2605-004;Galp Power;Sintra;0,42;0,00;0,60
+2026-12-31;preco;LIDL Matosinhos - Senhora da Hora;Avenida Antýnio Domingues dos Santos;4460-236;Galp Power;Matosinhos;0,60;0,00;0,60
+2026-12-31;preco;LIDL São Pedro do Sul;Avenida da Ponte;3660-511;Galp Power;São Pedro do Sul;0,60;0,00;0,60
+2026-12-31;preco;LIDL Azeitão;Rua José da Silva Xavier, lote 41,;2925-547;Galp Power;Setúbal;0,42;0,00;0,60
+2026-12-31;preco;LIDL 633 - Porto de Mós;Estrada da Calvaria;2480-055;Galp Power;Porto de Mós;0,42;0,00;0,60
+2026-12-31;preco;LIDL Tomar;Rua de Coimbra;2300-471;Galp Power;Tomar;0,42;0,00;0,60
+2026-12-31;preco;LIDL Tavira;Largo de Santo Amaro Armazým Quimigal;8800-703;Galp Power;Tavira;0,60;0,00;0,60
+2026-12-31;preco;VFR-00038;Rua Unidade de Saúde, São João de Vêr;4520-616;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00034;Tv. Portela 10-86;4500-762;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;LIDL Vila Franca de Xira - Vialonga;Rua Professor Egas Moniz;2625-659;Galp Power;Vila Franca de Xira;0,60;0,00;0,60
+2026-12-31;preco;VLN-90002;AVENIDA PINTO DA MOTA;4930-600;Galp Power;Valença;0,42;0,00;0,00
+2026-12-31;preco;LIDL Famalicão - Ribeirão;Estrada Nacional n.14;4760-706;Galp Power;Vila Nova de Famalicão;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vila Nova de Gaia - Pedroso;Largo das Alminhas das Barrancas;4415-343;Galp Power;Vila Nova de Gaia;0,60;0,00;0,60
+2026-12-31;preco;PTM-00088;Avenida São João de Deus;8500-649;Galp Power;Portimão;0,42;0,00;0,43
+2026-12-31;preco;MGR-00032;Zona Ind Casal da Lebre, R da Bélgica 18;2430-028;Galp Power;Marinha Grande;0,42;0,00;0,43
+2026-12-31;preco;VFR-00104;EN 327 S/N AGONCIDA 4520-709 SOUTO;4520-709;Galp Power;Santa Maria da Feira;0,60;0,00;0,60
+2026-12-31;preco;LIDL Mira;R. Dr. António José de Almeida;3070-399;Galp Power;Mira;0,42;0,00;0,60
+2026-12-31;preco;PND-90001;ESTRADA N331;3630-015;Galp Power;Penedono;0,42;0,00;0,00
+2026-12-31;preco;Município Almada - Rua Américo Amarelhe 2;Rua Américo Amarelhe;2815-678;EDP Charge;Almada;0,42;0,07;0,72
+2026-12-31;preco;LIDL 575 Guarda Av. Rio Diz;Av. do Rio Diz 115;6300-824;Galp Power;Guarda;0,42;0,00;0,60
+2026-12-31;preco;ORM-00039;Av. Beato Nuno 271, 2495-401 Fátima;2495-401;Galp Power;Ourém;0,42;0,00;0,43
+2026-12-31;preco;CVR-00002;Tv. da Serrana;7780-000;Galp Power;Castro Verde;0,60;0,00;0,60
+2026-12-31;preco;SNT-00239;Estrada de São Romão;2710-357;Galp Power;Sintra;0,42;0,00;0,43
+2026-12-31;preco;AVV-00014;Incubo Pavilhão , 4970-786 Passos;4970-786;Galp Power;Arcos de Valdevez;0,42;0,00;0,43
+2026-12-31;novo;Enable Mobility UltraFast Charging Station;Rua Dr. Dinis Gomes 2;3830-188;Enable Mobility Solutions;Ílhavo;;0,31;0,31
+2026-12-31;preco;VFX-00128;Estrada da Subserra;2600-535;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;VFX-00027;Av Barranco dos Cegos, 22;2600-214;Galp Power;Vila Franca de Xira;0,42;0,00;0,00
+2026-12-31;preco;LSB-00186;Rua Carlos Alberto da Mota Pinto 9;1250-096;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LIDL Braga - Infias;Rua Amýrico Rodrigues Barbosa;4710-007;Galp Power;Braga;0,60;0,00;0,60
+2026-12-31;preco;TBR-00010;Avenida Manuel Francisco da Costa;4845-067;Galp Power;Terras de Bouro;0,42;0,00;0,00
+2026-12-31;preco;VFR-00026;RUA CENTRAL 3369 JT LOUROSA;4535-031;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;LLE-00083;Av. Marina - Junto ao Purobeach;8125-507;Galp Power;Loulé;0,42;0,00;0,00
+2026-12-31;preco;VFR-00003;RUA S. PAULO DA CRUZ, SANTA MARIA DA FEIRA;4520-249;Galp Power;Santa Maria da Feira;0,60;0,00;0,60
+2026-12-31;preco;PRL-90001;R. DA VIDIGUEIRA;7220-403;Galp Power;Portel;0,42;0,00;0,00
+2026-12-31;preco;BTL-90001;RUA MOINHO DA VILA;2440-100;Galp Power;Batalha;0,42;0,00;0,00
+2026-12-31;preco;STB-90005;Avenida Luísa Todi;2900-489;Galp Power;Setúbal;0,42;0,00;0,00
+2026-12-31;preco;ALM-90027;AVENIDA ARSENAL DO ALFEITE;2810-025;Galp Power;Almada;0,42;0,00;0,00
+2026-12-31;preco;ALB-90002;RUA DR. FLAUSINO CORREIA;3850-054;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;ALM-90010;PRAÇA JOÃO RAIMUNDO;2805-336;Galp Power;Almada;0,42;0,00;0,00
+2026-12-31;preco;LSB-90102;RUA DE O SÉCULO;1200-436;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;CDR-90001;RUA INOCÊNCIO SANTOS CRUZ;3600-189;Galp Power;Castro Daire;0,42;0,00;0,00
+2026-12-31;preco;LSB-90064;Avenida Estados Unidos da América;1700-165;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-90034;RUA DO BOJADOR;1998-010;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;VNB-90001;RUA DO MARECHAL CARMONA 59;2260-413;Galp Power;Vila Nova da Barquinha;0,42;0,00;0,00
+2026-12-31;preco;AZB-90003;Rua Alberto da Silva Neno;2050-612;Galp Power;Azambuja;0,42;0,00;0,00
+2026-12-31;preco;TBR-90001;LUGAR DE PAREDES;4845-024;Galp Power;Terras de Bouro;0,42;0,00;0,00
+2026-12-31;preco;CENTRO REGIONAL DE SEGURANÇA SOCIAL DE AVEIRO;Rua Doutor Alberto Soares Machado;3800-148;Galp Power;Aveiro;0,42;0,00;0,00
+2026-12-31;preco;BGC-90003;AVENIDA SÁ CARNEIRO;5300-252;Galp Power;Bragança;0,42;0,00;0,00
+2026-12-31;preco;CRT-90001;LARGO DR. BELO MORAIS;7430-135;Galp Power;Crato;0,42;0,00;0,00
+2026-12-31;preco;CHM-90001;LARGO 25 DE ABRIL;2140-406;Galp Power;Chamusca;0,42;0,00;0,00
+2026-12-31;preco;FAR-90004;LARGO FRANCISCO SÁ CARNEIRO;8000-151;Galp Power;Faro;0,42;0,00;0,00
+2026-12-31;preco;FVN-90001;RUA DO MERCADO;3260-408;Galp Power;Figueiró dos Vinhos;0,42;0,00;0,00
+2026-12-31;preco;LRS-90023;Alameda dos Oceanos;1990-176;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSA-90001;Praça Luís de Camões;3200-202;Galp Power;Lousã;0,42;0,00;0,00
+2026-12-31;preco;LSB-90005;PRAÇA DO IMPÉRIO;1400-206;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-90004;RUA GREGÓRIO LOPES;1400-195;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LRS-80016;Rua Primeiro de Maio;2695-728;Galp Power;Loures;0,42;0,00;0,00
+2026-12-31;preco;LSB-01560;AVENIDA BRASÍLIA;1300-598;Galp Power;Lisboa;0,40;0,00;0,40
+2026-12-31;preco;LSB-80047;Caminho das Pedreiras;1500-000;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-80055;Rua Professor Queiroz Veloso;1600-658;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-80062;RUA PROFESSOR VIEIRA DE ALMEIDA;1600-667;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-90099;Avenida Elias Garcia;1050-101;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-90151;RUA 3 DA MATINHA;1950-326;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-80149;Rua Vale Formoso;1950-278;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-90169;AVENIDA 24 DE JULHO;1200-148;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-90059;Rua Padre Francisco;1350-226;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-90101;RUA DOM LUÍS I;1200-149;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-80148;Avenida de Pádua;1800-294;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-80078;Rua Cordeiro Ferreira;1750-071;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;MCN-90001;ALAMEDA DR. MIRANDA DA ROCHA;4630-200;Galp Power;Marco de Canaveses;0,42;0,00;0,00
+2026-12-31;preco;MCQ-90001;Largo 5 de Outubro;8550-462;Galp Power;Monchique;0,42;0,00;0,00
+2026-12-31;preco;MFR-90002;Largo Santa Marta;2655-271;Galp Power;Mafra;0,42;0,00;0,00
+2026-12-31;preco;VIS-90038;Largo Major Teles;3500-212;Galp Power;Viseu;0,42;0,00;0,00
+2026-12-31;preco;VNG-90010;TRAVESSA DE PONTE PEREIRO;4415-305;Galp Power;Vila Nova de Gaia;0,42;0,00;0,00
+2026-12-31;preco;PTM-90001;RUA ANTÓNIO FEU, PRAIA DA ROCHA;8500-802;Galp Power;Portimão;0,42;0,00;0,00
+2026-12-31;preco;PBL-90003;AVENIDA DOS HERÓIS DO ULTRAMAR;3100-462;Galp Power;Pombal;0,42;0,00;0,00
+2026-12-31;preco;RPN-90001;R. MANUEL JOSÉ DE CARVALHO;4870-161;Galp Power;Ribeira de Pena;0,42;0,00;0,00
+2026-12-31;preco;PNF-90004;RUA DO CAVALUM;4564-909;Galp Power;Penafiel;0,42;0,00;0,00
+2026-12-31;preco;SMP-90001;RUA DOS COMBATENTES;5030-477;Galp Power;Santa Marta de Penaguião;0,42;0,00;0,00
+2026-12-31;preco;SLV-80001;AV. BEIRA MAR, ARMAÇÃO DE PERA;8365-101;Galp Power;Silves;0,42;0,00;0,00
+2026-12-31;preco;TVD-80006;AVENIDA DO ATLÂNTICO;2560-451;Galp Power;Torres Vedras;0,42;0,00;0,00
+2026-12-31;preco;LRS-80003;RUA SOFIA MELLO BREYNER;2660-530;Galp Power;Loures;0,42;0,00;0,00
+2026-12-31;preco;SNT-80003;VOLTA DO DUCHE;2710-631;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-31;preco;CBR-90002;RUA GENERAL HUMBERTO DELGADO;3030-327;Galp Power;Coimbra;0,42;0,00;0,00
+2026-12-31;preco;LSB-90039;AVENIDA DO MEDITERRÂNEO;1990-156;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;CTB-90001;PRAÇA DO MUNICÍPIO;6000-458;Galp Power;Castelo Branco;0,42;0,00;0,00
+2026-12-31;preco;VND-90001;Avenida 25 de Abril S/N;7080-139;Galp Power;Vendas Novas;0,42;0,00;0,00
+2026-12-31;preco;MAC-90001;AVENIDA DR. FRANCISCO SÁ CARNEIRO;6120-724;Galp Power;Mação;0,42;0,00;0,00
+2026-12-31;preco;LIDL Póvoa do Varzim;Rua Eng. Ezequiel de Campos,;4495-301;Galp Power;Póvoa de Varzim;0,42;0,00;0,60
+2026-12-31;preco;STR-00014;Avenida Bernardo Santareno;2005-177;Kilometer Low Cost (KLC);Santarém;0,60;0,00;0,60
+2026-12-31;preco;ALM-00074;Centro Civico do Pragal - Rua Abel Salazar;2805-313;Kilometer Low Cost (KLC);Almada;0,42;0,00;0,60
+2026-12-31;preco;Junto à Câmara Municipal;Alameda 5 de Outubro 13A;3850-005;Galp Power;Albergaria-a-Velha;0,42;0,00;0,00
+2026-12-31;preco;LIDL - 539 - Sintra - Massamá Norte;Rua Dona Matilde, lt. 177-179;2605-246;Galp Power;Sintra;0,42;0,00;0,60
+2026-12-31;preco;LIDL Vieira do Minho;Avenida Joao da Torre - Lugar de Sobreiro;4850-523;Galp Power;Vieira do Minho;0,42;0,00;0,60
+2026-12-31;preco;LIDL Vila Real;Avenida da Universidade;5000-693;Galp Power;Vila Real;0,60;0,00;0,60
+2026-12-31;preco;OER-00072;RUA QUINTA DA FONTE (PAÇO DE ARCOS);2770-192;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;LIDL S.J. Madeira;RUA DA INDUSTRIA 9999;3700-138;Galp Power;São João da Madeira;0,42;0,00;0,60
+2026-12-31;preco;LIDL Arganil;Rua Comendador Saýl Brandýo;3300-060;Galp Power;Arganil;0,60;0,00;0,60
+2026-12-31;preco;Galp Parque Europa;R. da Europa, 2400-136 Leiria;2400-136;Galp Power;Leiria;0,42;0,00;0,60
+2026-12-31;preco;LIDL Barreiro - Quinta das Canas;Av. da Escola dos Fuzileiros Navais (Sul);2830-239;Galp Power;Barreiro;0,42;0,00;0,60
+2026-12-31;preco;LIDL Montemor o Novo;Rua Curvo Semedo, Loteamento do Terrado, lt 1;7050-165;Galp Power;Montemor-o-Novo;0,42;0,00;0,60
+2026-12-31;preco;LIDL Valongo - Ermesinde;Rua Professor Joaquim Teixeira n. 41/71;4445-288;Galp Power;Valongo;0,42;0,00;0,60
+2026-12-31;preco;LIDL Salvaterra de Magos;Estrada Nacional n, 118,;2120-066;Galp Power;Salvaterra de Magos;0,42;0,00;0,60
+2026-12-31;preco;LIDL Caneças;Estrada de Montemor;1975-483;Galp Power;Odivelas;0,42;0,00;0,60
+2026-12-31;preco;LIDL Coimbra;Rua do Lagar Lote 1;3040-005;Galp Power;Coimbra;0,42;0,00;0,60
+2026-12-31;preco;LIDL Cartaxo;Rua do Progresso;2070-085;Galp Power;Cartaxo;0,42;0,00;0,60
+2026-12-31;preco;LIDL Arruda dos Vinhos;Estrada Nacional 248, km 18,5;2630-240;Galp Power;Arruda dos Vinhos;0,42;0,00;0,60
+2026-12-31;preco;LIDL Pombal;Estrada de Ansiao;3100-474;Galp Power;Pombal;0,42;0,00;0,60
+2026-12-31;preco;LIDL Odemira;Estrada Nacional 393 - Portas do Transval,;7630-208;Galp Power;Odemira;0,42;0,00;0,60
+2026-12-31;preco;LIDL Sesimbra;Avenida Joao Paulo II;2970-649;Galp Power;Sesimbra;0,42;0,00;0,60
+2026-12-31;preco;LIDL Torres Vedras;Avenida António Augusto Cabral;2560-307;Galp Power;Torres Vedras;0,42;0,00;0,60
+2026-12-31;preco;LIDL Porto - Rua Joaquim Bastos;Rua Professor Joaquim Bastos;4200-604;Galp Power;Porto;0,60;0,00;0,60
+2026-12-31;preco;LIDL Viseu - Repeses;Rua APPACDM;3500-719;Galp Power;Viseu;0,60;0,00;0,60
+2026-12-31;preco;LIDL Rio Tinto;Rua da Boavista;4435-030;Galp Power;Gondomar;0,60;0,00;0,60
+2026-12-31;preco;LIDL Pinhal Novo;Vilas do Terrim;2955-267;Galp Power;Palmela;0,42;0,00;0,60
+2026-12-31;preco;LIDL Vila Nova de Gaia - Santa Marinha;Avenida dos Descobrimentos;4400-103;Galp Power;Vila Nova de Gaia;0,42;0,00;0,60
+2026-12-31;preco;LIDL Avintes;Av. Vasco da Gama - E.N. 222, km 5,9;4430-755;Galp Power;Vila Nova de Gaia;0,42;0,00;0,60
+2026-12-31;preco;LIDL Alcochete;Lagoa do Lýparo;2890-112;Galp Power;Alcochete;0,60;0,00;0,60
+2026-12-31;preco;LIDL Grândola;Rua Dom Nuno Alvares Pereira;7570-239;Galp Power;Grândola;0,60;0,00;0,60
+2026-12-31;preco;LIDL Nazaré;Avenida Abílio Santos e Sousa;2450-287;Galp Power;Nazaré;0,42;0,00;0,60
+2026-12-31;preco;LIDL Leiria - Marrazes;Rua da Carreira de Tiro, Marrazes;2415-592;Galp Power;Leiria;0,42;0,00;0,60
+2026-12-31;preco;LIDL Lousã;Quinta das Poças, lote 1;3200-222;Galp Power;Lousã;0,42;0,00;0,60
+2026-12-31;preco;LIDL Vila Real de Santo António;Rua das Comunidades Portuguesas, N332;8900-228;Galp Power;Vila Real de Santo António;0,60;0,00;0,60
+2026-12-31;preco;LIDL Guimarães - Silvares;Rua de Ardão;4835-408;Galp Power;Guimarães;0,60;0,00;0,60
+2026-12-31;preco;LIDL Cascais - Rebelva;Rua Joýo Villaret;2785-806;Galp Power;Cascais;0,60;0,00;0,60
+2026-12-31;preco;LIDL Lisboa - Olivais Sul;Rua Cidade de Bolama;1800-079;Galp Power;Lisboa;0,60;0,00;0,60
+2026-12-31;preco;LIDL Rio de Mouro;Rua São Francisco Xavier;2635-195;Galp Power;Sintra;0,42;0,00;0,60
+2026-12-31;preco;LIDL Matosinhos Perafita;RUA DE SILVA AROSO 9998;4455-559;Galp Power;Matosinhos;0,42;0,00;0,60
+2026-12-31;preco;LIDL Silveira Santa Cruz;Rua Inácio Nunes da Costa, 2560-546 Silveira;2560-546;Galp Power;Torres Vedras;0,42;0,00;0,60
+2026-12-31;preco;LIDL Loures - Portela;Rua Vasco da Gama, n 2 - Quinta da Vitýria;2685-244;Galp Power;Loures;0,42;0,00;0,60
+2026-12-31;preco;LIDL Cantanhede;Av. Professor Aníbal de Oliveira - EN 234;3060-851;Galp Power;Cantanhede;0,42;0,00;0,60
+2026-12-31;preco;LIDL Felgueiras - Lixa;Estrada Nacional 15;4615-667;Galp Power;Felgueiras;0,60;0,00;0,60
+2026-12-31;preco;LIDL Lisboa - Casal Ribeiro;Avenida Casal Ribeiro, n18 A/B;1000-092;Galp Power;Lisboa;0,42;0,00;0,60
+2026-12-31;preco;LIDL Porto - Rotunda AEP;Estrada da Circunvalacao n. 13941 a 13975;4100-178;Galp Power;Porto;0,42;0,00;0,60
+2026-12-31;preco;LIDL Braga - Imaculada Conceição;Av. da Imaculada Conceição,;4700-034;Galp Power;Braga;0,42;0,00;0,60
+2026-12-31;preco;LIDL Matosinhos - Monte dos Burgos;Rua Eng. Antonio Costa Reis 302/494;4460-235;Galp Power;Matosinhos;0,42;0,00;0,60
+2026-12-31;preco;LIDL Viana do Castelo - Eça de Queirós;Rua Eça de Queirós, n. 111;4900-432;Galp Power;Viana do Castelo;0,42;0,00;0,60
+2026-12-31;preco;LIDL Cascais - Torre;Rua da Torre n. 831 - Guia;2750-269;Galp Power;Cascais;0,42;0,00;0,60
+2026-12-31;preco;LIDL Corroios;Avenida Vieira da Silva (UA: 307);2855-578;Galp Power;Seixal;0,42;0,00;0,60
+2026-12-31;preco;LIDL Leiria - Av. 25 de Abril;Avenida 25 de Abril - Bairro de Sao Francisco;2400-265;Galp Power;Leiria;0,42;0,00;0,60
+2026-12-31;preco;LIDL Sobreda;Rua Quinta do Salgado, 14;2815-756;Galp Power;Almada;0,42;0,00;0,60
+2026-12-31;preco;LIDL Tires;Rua Manuel Vieira Rosa;2785-629;Galp Power;Cascais;0,42;0,00;0,60
+2026-12-31;preco;LIDL Algés;Rua Joao Chagas n. 130 loja A;1495-070;Galp Power;Oeiras;0,42;0,00;0,60
+2026-12-31;preco;LIDL Vieira do Minho;Avenida Joao da Torre - Lugar de Sobreiro;4850-523;Galp Power;Vieira do Minho;0,42;0,00;0,60
+2026-12-31;preco;LIDL Valongo;Rua Fonseca Dias;4440-652;Galp Power;Valongo;0,42;0,00;0,60
+2026-12-31;preco;LIDL Caldas da Rainha - Rua São João de Deus;Rua São João de Deus;2500-855;Galp Power;Caldas da Rainha;0,42;0,00;0,60
+2026-12-31;preco;LIDL Pragal;Centro Civico do Pragal - Rua Abel Salazar;2805-313;Galp Power;Almada;0,42;0,00;0,60
+2026-12-31;preco;LIDL Sintra - Terrugem;Avenida 29 de Agosto n. 80;2705-866;Galp Power;Sintra;0,42;0,00;0,60
+2026-12-31;preco;LIDL Macedo de Cavaleiros;Rua Viriato Martins;5340-281;Galp Power;Macedo de Cavaleiros;0,42;0,00;0,60
+2026-12-31;preco;LIDL Loures - Frielas;Rua 28 de Setembro;2660-001;Galp Power;Loures;0,42;0,00;0,60
+2026-12-31;preco;LIDL Reguengos de Monsaraz;Via do Grande Lago - 25;7200-483;Galp Power;Reguengos de Monsaraz;0,42;0,00;0,60
+2026-12-31;preco;LIDL Armação de Pêra;Via Dorsal de Armaýýo de Pýra;8365-100;Galp Power;Silves;0,60;0,00;0,60
+2026-12-31;preco;LIDL Covilhã;Variante à Covilhã, 6200-012 Covilhã;6200-012;Galp Power;Covilhã;0,42;0,00;0,60
+2026-12-31;preco;LIDL Lagoa - Parchal;Rua Foz do Arade;8400-330;Galp Power;Lagoa, Faro;0,60;0,00;0,60
+2026-12-31;preco;LIDL Lagos;Avenida da República;8600-643;Galp Power;Lagos;0,60;0,00;0,60
+2026-12-31;preco;LIDL São Mamede de Infesta;Rua Santos Dias;4465-255;Galp Power;Matosinhos;0,60;0,00;0,60
+2026-12-31;preco;LIDL Alfragide;Estrada da Ponte, Lote 4;2610-141;Galp Power;Amadora;0,60;0,00;0,60
+2026-12-31;preco;LIDL Porto - Rua Diogo Botelho;Rua Diogo Botelho;4150-586;Galp Power;Porto;0,60;0,00;0,60
+2026-12-31;preco;LIDL Porto - Rua Diamantina;Rua Diamantina;4350-145;Galp Power;Porto;0,60;0,00;0,60
+2026-12-31;preco;LIDL Fogueteiro, Seixal;Avenida dos Resistentes Antifascistas, N60;2845-147;Galp Power;Seixal;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vila Franca de Xira;Caminho Municipal 1237, N2;2600-256;Galp Power;Vila Franca de Xira;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vila Nova de Gaia - Mafamude;Rua 14 de Outubro;4430-051;Galp Power;Vila Nova de Gaia;0,60;0,00;0,60
+2026-12-31;preco;LIDL Barreiro - Rua Miguel Bombarda;Rua Miguel Bombarda;2830-355;Galp Power;Barreiro;0,60;0,00;0,60
+2026-12-31;preco;LIDL Lisboa - Av. Infante Dom Henrique;Avenida Infante Dom Henrique, Lotes 17 e 18;1800-217;Galp Power;Lisboa;0,60;0,00;0,60
+2026-12-31;preco;LIDL Santa Iria da Azoia;Rua Dom Pedro V;2690-178;Galp Power;Loures;0,60;0,00;0,60
+2026-12-31;preco;LIDL Montijo - Avenida de Olivença;Avenida de Olivenýa, Corte das Cheias;2670-832;Galp Power;Montijo;0,60;0,00;0,60
+2026-12-31;preco;LIDL Odivelas - Rua Soares dos Reis;Rua Soares dos Reis, Lote 42;2675-612;Galp Power;Odivelas;0,60;0,00;0,60
+2026-12-31;preco;LIDL Oeiras - Porto Salvo;Estrada de Paýo de Arcos;2740-243;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;LIDL Cascais - Abóboda;Estrada Nacional;2785-668;Galp Power;Cascais;0,60;0,00;0,60
+2026-12-31;preco;LIDL Boavista;Rua de Agramonte;4150-335;Galp Power;Porto;0,60;0,00;0,60
+2026-12-31;preco;LIDL Boliqueime;Av. Prof. Doutor Aníbal António Cavaco Silva;8100-070;Galp Power;Loulé;0,60;0,00;0,60
+2026-12-31;preco;LIDL Olhão;Estrada Nacional N125;8700-121;Galp Power;Olhão;0,60;0,00;0,60
+2026-12-31;preco;LIDL Estremoz;Estrada Nacional n.18;7100-064;Galp Power;Estremoz;0,60;0,00;0,60
+2026-12-31;preco;LIDL Leiria - Guimarota;Rua Vale de Lobos;2410-078;Galp Power;Leiria;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vila Nova de Famalicão - Pousada de Saramagos;Estrada Nacional 206;4770-409;Galp Power;Vila Nova de Famalicão;0,60;0,00;0,60
+2026-12-31;preco;LIDL Seia;Avenida Terras de Sena;6270-485;Galp Power;Seia;0,60;0,00;0,60
+2026-12-31;preco;LIDL Guimarães - Fermentões;Rua Santa Eulália, E.N.101;4800-098;Galp Power;Guimarães;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vila do Conde - Avenida Julio Graça;Avenida Jýlio Graýa;4480-672;Galp Power;Vila do Conde;0,60;0,00;0,60
+2026-12-31;preco;LIDL Viana do Castelo - Darque;Rua Arriscado Queirýs;4935-208;Galp Power;Viana do Castelo;0,60;0,00;0,60
+2026-12-31;preco;LIDL Monte da Caparica;E.N. 377-1 - Monte da Caparica (UNL);2825-871;Galp Power;Almada;0,42;0,00;0,60
+2026-12-31;preco;LIDL Castelo Branco - Montalvão;Avenida Professor Doutor Egas Moniz;3800-208;Galp Power;Castelo Branco;0,60;0,00;0,60
+2026-12-31;preco;LIDL Santa Maria da Feira;Rua Vale de Santo Andrý;4250-272;Galp Power;Santa Maria da Feira;0,60;0,00;0,60
+2026-12-31;preco;LIDL Penafiel;Rua do Sameiro - Circular Sul de Penafiel;4560-232;Galp Power;Penafiel;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vagos;Rua Cýndido dos Reis;3840-486;Galp Power;Vagos;0,60;0,00;0,60
+2026-12-31;preco;LIDL Vila Nova de Gaia - Centro;Rua Doutor Francisco Sý Carneiro;4400-129;Galp Power;Vila Nova de Gaia;0,60;0,00;0,60
+2026-12-31;preco;LIDL Coimbra - Eiras;Rua Doutor Manuel Almeida e Sousa;3020-258;Galp Power;Coimbra;0,60;0,00;0,60
+2026-12-31;preco;LIDL Montemor o Velho;Vale do Louro, Loteamento 4/90, Lote C;3140-206;Galp Power;Montemor-o-Velho;0,60;0,00;0,60
+2026-12-31;preco;LIDL Mealhada;Rua das Padeiras da Mealhada;3050-323;Galp Power;Mealhada;0,60;0,00;0,60
+2026-12-31;preco;LIDL Valença;Avenida Doutor Tito Fontes;4930-676;Galp Power;Valença;0,60;0,00;0,60
+2026-12-31;preco;LIDL Monção;Estrada Nacional n.101, km 16;4950-278;Galp Power;Monção;0,60;0,00;0,60
+2026-12-31;preco;LIDL Lourinhã;Av. António José de Almeida (EN 247), n 49;2530-113;Galp Power;Lourinhã;0,42;0,00;0,60
+2026-12-31;preco;LIDL V. N. Famalicão - Av. Eng. Pinheiro Braga;Avenida Engenheiro Pinheiro Braga;4760-089;Galp Power;Vila Nova de Famalicão;0,42;0,00;0,60
+2026-12-31;preco;LIDL Vila Viçosa;Estrada Nacional N. 255 - Porta do Nó;7160-251;Galp Power;Vila Viçosa;0,42;0,00;0,60
+2026-12-31;preco;LIDL Santarém;Avenida Bernardo Santareno;2005-177;Galp Power;Santarém;0,60;0,00;0,60
+2026-12-31;preco;LIDL Lisboa - Estádio do Restelo;Avenida do Restelo;1400-314;Galp Power;Lisboa;0,42;0,00;0,60
+2026-12-31;preco;LIDL Sintra - Mem Martins;Estrada de Mem Martins;2725-109;Galp Power;Sintra;0,42;0,00;0,60
+2026-12-31;preco;LIDL Soure;Lugar de Fujaco;3130-200;Galp Power;Soure;0,42;0,00;0,60
+2026-12-31;preco;LIDL Póvoa Sta Iria;Estrada Nacional n.º 10;2625-266;Galp Power;Vila Franca de Xira;0,42;0,00;0,60
+2026-12-31;preco;LIDL Viseu - Estrada de Satão;Rua António Augusto Ferreira;3500-021;Galp Power;Viseu;0,42;0,00;0,60
+2026-12-31;preco;LIDL Portimão;Barranco do Rodrigo - V7;8500-311;Galp Power;Portimão;0,42;0,00;0,60
+2026-12-31;preco;LIDL Faro Bom Joao;Bom João, lote 1;8000-232;Galp Power;Faro;0,42;0,00;0,60
+2026-12-31;preco;LIDL Loulé;Avenida Andrade Sousa - Sitio da Costa;8100-728;Galp Power;Loulé;0,42;0,00;0,60
+2026-12-31;preco;LIDL Ourém;Avenida Dom Nuno Alvares Pereira, 351;2490-483;Galp Power;Ourém;0,42;0,00;0,60
+2026-12-31;preco;LIDL Coruche;Quinta das Baleias, lote 18;2100-239;Galp Power;Coruche;0,42;0,00;0,60
+2026-12-31;preco;LIDL Peniche;Rua Azeredo Perdigão;2520-626;Galp Power;Peniche;0,42;0,00;0,60
+2026-12-31;preco;LIDL Santa Comba Dão;Avenida de Santo Estevão, 3440-323 Santa Com;3440-323;Galp Power;Santa Comba Dão;0,42;0,00;0,60
+2026-12-31;preco;LIDL Fafe;Rua Cidade de Guimarães, 285;4820-178;Galp Power;Fafe;0,42;0,00;0,60
+2026-12-31;preco;LIDL Oliveira do Bairro;Nó Oliveira do Bairro Norte da E.N. 235;3770-203;Galp Power;Oliveira do Bairro;0,42;0,00;0,60
+2026-12-31;preco;LIDL Sever do Vouga;Rua da APCDI (EN 328, km 20,1, lado esq.);3740-133;Galp Power;Sever do Vouga;0,42;0,00;0,60
+2026-12-31;preco;LIDL Lousada;Rua António Gomes Ribeiro, 123;4620-131;Galp Power;Lousada;0,42;0,00;0,60
+2026-12-31;preco;LIDL Fundão;E.N. 18 - Vale de Canas;6230-298;Galp Power;Fundão;0,42;0,00;0,60
+2026-12-31;preco;LIDL Figueira da Foz;Avenida Dom João II (Marginal Oceânica) - Bu;3080-229;Galp Power;Figueira da Foz;0,42;0,00;0,60
+2026-12-31;preco;LIDL Felgueiras;Rua Professor Joaquim Barros Leite;4610-211;Galp Power;Felgueiras;0,42;0,00;0,60
+2026-12-31;preco;LIDL V.N.Gaia - Gulpilhares;Rua Salvador Brandão, 1316;4405-702;Galp Power;Vila Nova de Gaia;0,42;0,00;0,60
+2026-12-31;preco;LIDL Sassoeiros;Rua Luís de Camões, 8;2750-517;Galp Power;Cascais;0,42;0,00;0,60
+2026-12-31;preco;LIDL Cascais - Fontaínhas;Rua de São José, n.º 102 - Fontainhas;2750-134;Galp Power;Cascais;0,42;0,00;0,60
+2026-12-31;preco;LIDL V.N. Gaia - S. Félix da Marinha;Rua dos Loureiros, 35 - Lugar de Brito;4410-150;Galp Power;Vila Nova de Gaia;0,42;0,00;0,60
+2026-12-31;preco;LIDL Matosinhos - Rua Roberto Ivens;Rua Roberto Ivens;4450-250;Galp Power;Matosinhos;0,42;0,00;0,60
+2026-12-31;preco;LIDL Porto - Av. Camilo;Avenida Camilo, n.º 26, 32, 50 e 56;4300-095;Galp Power;Porto;0,42;0,00;0,60
+2026-12-31;preco;LIDL Mangualde;Avenida dos Combatentes da Grande Guerra, 1;3530-261;Galp Power;Mangualde;0,42;0,00;0,00
+2026-12-31;preco;LIDL Penacova;Rua das Escolas, 3360-171 Penacova;3360-171;Galp Power;Penacova;0,42;0,00;0,60
+2026-12-31;preco;LIDL Oliveira de Azeméis;Rua Joaquim Silva Landeau, Lações;3720-917;Galp Power;Oliveira de Azeméis;0,42;0,00;0,00
+2026-12-31;preco;LIDL Esposende;E.N. 13 - Lugar de Areia - Fonte Boa;4740-419;Galp Power;Esposende;0,42;0,00;0,60
+2026-12-31;preco;LIDL Gondomar S.P.Cova;Estrada de Dom Miguel, lote 3;4510-243;Galp Power;Gondomar;0,42;0,00;0,60
+2026-12-31;preco;LIDL Vila do Conde;Rua 5 de Outubro-Avenida das Portas Fronhas;4480-739;Galp Power;Vila do Conde;0,42;0,00;0,60
+2026-12-31;preco;LIDL V.N.Gaia - Monte da Virgem;Rua São Bartolomeu;4430-223;Galp Power;Vila Nova de Gaia;0,42;0,00;0,60
+2026-12-31;preco;LIDL Moscavide;Rua Cidade de Goa Multiusos Oriente, lj.B2.01;1885-075;Galp Power;Loures;0,42;0,00;0,60
+2026-12-31;preco;LIDL Aveiro - Verdemilho;EN 109 - km 60,5 - Verdemilho;3810-387;Galp Power;Aveiro;0,42;0,00;0,60
+2026-12-31;preco;LIDL Leiria Paulo VI;Rua dos Camponeses,;2415-444;Galp Power;Leiria;0,42;0,00;0,60
+2026-12-31;preco;LIDL Gondomar - Baguim do Monte;Rua Dom Antýnio de Castro, 243;4435-668;Galp Power;Gondomar;0,60;0,00;0,60
+2026-12-31;preco;LIDL Maia - Nogueira;Rua Senhora da Hora, n,108,;4475-525;Galp Power;Maia;0,60;0,00;0,60
+2026-12-31;preco;LIDL Amadora - Venteira;Rua de Angola, n.º 13, Amadora;2700-058;Galp Power;Amadora;0,42;0,00;0,60
+2026-12-31;preco;MOBI-LSB-00109;RUA TOMÁS DA FONSECA TORRE A PISO -1;1600-209;Galp Power;Lisboa;0,40;0,00;0,42
+2026-12-31;preco;AMD-00060;Zona Ind de Alfragide Estrada Nacional 117;2614-520;Galp Power;Amadora;0,42;0,00;0,00
+2026-12-31;preco;TVD-00030;RUA FERNANDO BARROS FERREIRA LEAL 8B;2560-253;Galp Power;Torres Vedras;0,72;0,30;0,30
+2026-12-31;preco;VNG-00104;PRACETA DE HENRIQUE MOREIRA;4400-346;Galp Power;Vila Nova de Gaia;0,42;0,00;0,00
+2026-12-31;preco;CENTRO REGIONAL DE SEGURANÇA SOCIAL DE AVEIRO;RUA DOUTOR ALBERTO SOARES MACHADO;3800-148;Galp Power;Aveiro;0,42;0,00;0,00
+2026-12-31;preco;VFR-00032;RUA DO MONTE PEDREIRAS 9 JT FIAES;4505-328;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;Estacionamento Soeiros;RUA INOCÊNCIO FRANCISCO DA SILVA;1500-348;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;MDR-90001;N218 - ALFÃNDEGA DA FÉ;5210-191;Galp Power;Miranda do Douro;0,42;0,00;0,00
+2026-12-31;preco;SNT-00142;RUA NOSSA SENHORA DA PRAIA;2705-300;Galp Power;Sintra;0,42;0,00;0,00
+2026-12-31;preco;TVD-00028;R. Maria Barreto Bastos 24, TORRES VEDRAS;2560-350;Galp Power;Torres Vedras;0,72;0,31;0,31
+2026-12-31;preco;STB-00123;OLAVO BILAC, 17;2900-285;Galp Power;Setúbal;0,42;0,00;0,00
+2026-12-31;preco;LSB-00522;AVENIDA DA LIBERDADE 180;1250-146;Galp Power;Lisboa;0,40;0,00;0,40
+2026-12-31;preco;LSB-01018;RUA DE SANTA MARTA 48;1150-297;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;VFR-00093;ALAMEDA DE SANTO ANDRE S/N;4525-302;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;LSB-80073;RUA MARQUÊS DE FRONTEIRA;1070-300;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LIDL - 570 - Anadia;Rua das Flores;3780-222;Galp Power;Anadia;0,42;0,00;0,60
+2026-12-31;preco;MOBI-LSB-00909;Rua do Mar do Norte;1990-203;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LRS-00238;Rua Azinhaga do Casquinho;2685-137;Galp Power;Loures;0,42;0,00;0,00
+2026-12-31;preco;TVD-00113;Bairro Arenes, Hipólito Center Park- G;2560-628;Galp Power;Torres Vedras;0,42;0,00;0,00
+2026-12-31;preco;Intermarche arruda;Casal da Cruz;2630-310;EV Power;Arruda dos Vinhos;0,00;0,42;0,72
+2026-12-31;preco;MOBI-LSB-02382;Av. Dom João II 43;1990-019;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;novo;Município Almada - Av Arsenal do Alfeite;Avenida Arsenal do Alfeite 2;2810-262;EDP Charge;Almada;;0,07;0,72
+2026-12-31;preco;LSB-00417;R MÁRIO BOTAS - PARQUE DAS NAÇÕES;1998-018;Galp Power;Lisboa;0,40;0,00;0,40
+2026-12-31;preco;AMR-90001;PRAÇA DO COMÉRCIO (N205);4720-070;Galp Power;Amares;0,42;0,00;0,00
+2026-12-31;preco;CHM-00002;RUA DIREITA DE SÃO PEDRO;2140-098;Galp Power;Chamusca;0,60;0,00;0,60
+2026-12-31;preco;AMD-00064;Zona Ind de Alfragide Estrada Nacional 117;2614-520;Galp Power;Amadora;0,40;0,00;0,40
+2026-12-31;preco;LSB-00471;R. Laura Alves 9;1069-169;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-00470;Av. Marechal Craveiro Lopes 390;1749-009;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;LSB-00474;Av. de António José de Almeida 28-A;1000-044;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Abrantes;Av. Eng. Adelino Amaro da Costa;2200-195;Galp Power;Abrantes;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Almada;Quinta do Bucelinho, Pragal, 2805-358 Almada;2805-358;Galp Power;Almada;0,42;0,00;0,00
+2026-12-31;preco;Pousada de Juventude de Ovar;Avenida Dom Manuel I - EN327, 3880-109 Ovar;3880-109;Galp Power;Ovar;0,42;0,00;0,00
+2026-12-31;preco;Hotel Evolution Valbom;Av. Conde Valbom 56;1050-069;Galp Power;Lisboa;0,42;0,00;0,42
+2026-12-31;preco;SXL-00026;R. VIRGÍNIA DE MOURA;2840-565;Galp Power;Seixal;0,42;0,00;0,00
+2026-12-31;preco;SXL-00024;R. SANTA TERESINHA;2840-395;Galp Power;Seixal;0,42;0,00;0,43
+2026-12-31;preco;SXL-00030;R. TOMÁS DE ALMEIDA, AMORA;2845-368;Galp Power;Seixal;0,72;0,31;0,31
+2026-12-31;preco;SXL-00032;AV. VIEIRA DA SILVA, CORROIOS;2855-697;Galp Power;Seixal;0,42;0,00;0,43
+2026-12-31;preco;SXL-00034;AVENIDA 25 ABRIL, 6 A-B, CORROIOS;2855-228;Galp Power;Seixal;0,42;0,00;0,43
+2026-12-31;preco;SXL-00036;AV. PROF. DR. CARLOS RIBEIRO;2840-473;Galp Power;Seixal;0,42;0,00;0,43
+2026-12-31;preco;MFR-00053;R. Bica Da figueira;2640-065;Galp Power;Mafra;0,42;0,00;0,00
+2026-12-31;preco;OER-00131;Jardim do Lagoas Park;2740-262;Galp Power;Oeiras;0,72;0,31;0,31
+2026-12-31;preco;SNT-00084;R. Elias Garcia n°201 B-C;2735-682;Galp Power;Sintra;0,42;0,00;0,31
+2026-12-31;preco;MFR-00025;Av. Dr. Francisco Sá Carneiro;2640-486;EV Power;Mafra;0,00;0,42;0,72
+2026-12-31;preco;LSB-00515;AVENIDA DA LIBERDADE, 245;1250-143;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;OER-00086;RUA DR. JOSÉ DA CUNHA (OEIRAS);2780-200;Galp Power;Oeiras;0,60;0,00;0,60
+2026-12-31;preco;CMN-00005;Praça Pontaut Combault, Caminha;4910-124;Galp Power;Caminha;0,60;0,00;0,60
+2026-12-31;preco;VFR-00023;Rua das Fogaceiras, Fornos;4520-322;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00036;Largo Santo António, Rio Meão;4520-473;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00037;Rua António Martins Soares Leite;4520-150;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00041;Rua Dr. Ferreira Pinto, Vila Maior;4525-522;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00039;Travessa do eleito local, São Miguel de Souto;4520-709;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00024;Rua de São Tiago, Lobão;4505-424;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00040;Rua Nova do Hospital, São Paio de Oleiros;4535-466;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00029;AVENIDA DOUTOR DOMINGOS CAETANO DE SOUSA S/N;4520-212;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;CSC-00121;Rua Miguel Bombarda 344;2775-247;Galp Power;Cascais;0,42;0,00;0,00
+2026-12-31;preco;ABF-00043;Urbanização Pine Cliffs, 310, Bajo;8200-593;Galp Power;Albufeira;0,42;0,00;0,00
+2026-12-31;preco;TRC-90001;AVENIDA PROFESSOR LEITE DE VASCONCELOS;3610-020;Galp Power;Tarouca;0,42;0,00;0,00
+2026-12-31;preco;PTM-00037;AV. V6 PORTIMÃO;8500-833;Galp Power;Portimão;0,60;0,00;0,60
+2026-12-31;preco;Intermarche arruda;Casal da Cruz;2630-310;EV Power;Arruda dos Vinhos;0,00;0,42;0,72
+2026-12-31;preco;CMN-00004;Av. Campo do Castelo;4910-430;Galp Power;Caminha;0,60;0,00;0,60
+2026-12-31;preco;VNG-00079;Rua de Serpa Pinto 124;4400-307;Galp Power;Vila Nova de Gaia;0,42;0,00;0,00
+2026-12-31;preco;VNG-00075;RUA DIOGO MACEDO 220;4400-107;Galp Power;Vila Nova de Gaia;0,42;0,00;0,00
+2026-12-31;preco;SPS-90001;Largo Feira Nova;3660-511;Galp Power;São Pedro do Sul;0,42;0,00;0,00
+2026-12-31;preco;LNH-90001;Av. Maestro Manuel Maria Baltazar;2530-921;Galp Power;Lourinhã;0,42;0,00;0,00
+2026-12-31;preco;STR-00023;RUA ZEFERINO SILVA;2005-321;Galp Power;Santarém;0,42;0,00;0,00
+2026-12-31;preco;LRS-00078;Rua 28 Setembro 250;2660-001;Galp Power;Loures;0,40;0,00;0,43
+2026-12-31;preco;LSB-00539;Avenida Berna 26 C;1069-061;Galp Power;Lisboa;0,42;0,00;0,00
+2026-12-31;preco;Hotel Corinthia - Expansão;AVENIDA COLUMBANO BORDALO PINHEIRO;1099-031;Galp Power;Lisboa;0,40;0,00;0,40
+2026-12-31;preco;OER-00128;Lagoas Park, Edifício 14;2740-262;Galp Power;Oeiras;0,42;0,00;0,00
+2026-12-31;preco;CSC-00091;RUA DE CATEMBE Nº165;2775-561;Galp Power;Cascais;0,42;0,00;0,00
+2026-12-31;preco;SXL-00029;R. PINHO LEAL;2845-358;Galp Power;Seixal;0,72;0,31;0,31
+2026-12-31;preco;ABF-00045;Urbanização Pine Cliffs, 355, Bajo;8200-380;Galp Power;Albufeira;0,42;0,00;0,00
+2026-12-31;preco;LGS-00013;R. das Ilhas;8600-513;Galp Power;Lagos;0,42;0,00;0,00
+2026-12-31;preco;BRG-00041;LUGAR DA ARCELA, LAMACÃES;4710-104;Galp Power;Braga;0,42;0,00;0,00
+2026-12-31;preco;VNG-00036;RUA DOM HENRIQUE DE CARNACHE;4400-625;Galp Power;Vila Nova de Gaia;0,42;0,00;0,00
+2026-12-31;preco;SSB-00008;Av. Dos Naufragos, 3;2970-152;EV Power;Sesimbra;0,00;0,42;0,72
+2026-12-31;preco;VFR-00047;Rua Casimiro José Milheiro, Pigueiros;4505-862;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00059;Rua Calvário, Mosteirô;4520-402;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;VFR-00064;Rua Aliança Futebol Club;3700-000;Galp Power;Santa Maria da Feira;0,42;0,00;0,43
+2026-12-31;preco;Montebelo;R. Príncipe Perfeito, 3500-322 Viseu;3500-322;Galp Power;Viseu;0,42;0,00;0,00
+2026-12-31;preco;VFR-00046;Travessa do Cedro, Mozelos;4535-246;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
