@@ -861,7 +861,6 @@
 2026-12-31;preco;Forno da Mimi & Rodízio Real;Av. Ten-Cel. Silva Simões, Viseu;3510-512;Galp Power;Viseu;0,42;0,00;0,00
 2026-12-31;preco;Restaurante Quinta Da Magarenha;Nó 20 (A25, 3505-577 Viseu;3505-577;Galp Power;Viseu;0,42;0,00;0,00
 2026-12-31;preco;Vila Franca de Xira;R António Lúcio Batista - Vila Franca de Xira;2600-102;Galp Power;Vila Franca de Xira;0,42;0,00;0,43
-2026-12-31;preco;Bricomarché Seia;Avenida Terras de Sena nº 83;6270-485;Helexia;Seia;0,25;0,09;0,09
 2026-12-31;preco;Hotel Marriot;Av. dos Combatentes 45, 1600-042 Lisboa;1600-042;Galp Power;Lisboa;0,42;0,00;0,00
 2026-12-31;preco;Estacionamento CUF;RUA ZEFERINO SILVA;2005-321;Galp Power;Santarém;0,42;0,00;0,00
 2026-12-31;preco;CM Vila Franca Xira S18;Rua Primeiro de Maio, Vialonga;2625-589;Galp Power;Vila Franca de Xira;0,72;0,31;0,31
@@ -1253,7 +1252,6 @@
 2026-12-31;preco;LIDL Salvaterra de Magos;Estrada Nacional n, 118,;2120-066;Galp Power;Salvaterra de Magos;0,42;0,00;0,60
 2026-12-31;preco;LIDL Caneças;Estrada de Montemor;1975-483;Galp Power;Odivelas;0,42;0,00;0,60
 2026-12-31;preco;LIDL Coimbra;Rua do Lagar Lote 1;3040-005;Galp Power;Coimbra;0,42;0,00;0,60
-2026-12-31;preco;LIDL Cartaxo;Rua do Progresso;2070-085;Galp Power;Cartaxo;0,42;0,00;0,60
 2026-12-31;preco;LIDL Arruda dos Vinhos;Estrada Nacional 248, km 18,5;2630-240;Galp Power;Arruda dos Vinhos;0,42;0,00;0,60
 2026-12-31;preco;LIDL Pombal;Estrada de Ansiao;3100-474;Galp Power;Pombal;0,42;0,00;0,60
 2026-12-31;preco;LIDL Odemira;Estrada Nacional 393 - Portas do Transval,;7630-208;Galp Power;Odemira;0,42;0,00;0,60
@@ -1379,7 +1377,6 @@
 2026-12-31;preco;LIDL Leiria Paulo VI;Rua dos Camponeses,;2415-444;Galp Power;Leiria;0,42;0,00;0,60
 2026-12-31;preco;LIDL Gondomar - Baguim do Monte;Rua Dom Antýnio de Castro, 243;4435-668;Galp Power;Gondomar;0,60;0,00;0,60
 2026-12-31;preco;LIDL Maia - Nogueira;Rua Senhora da Hora, n,108,;4475-525;Galp Power;Maia;0,60;0,00;0,60
-2026-12-31;preco;LIDL Amadora - Venteira;Rua de Angola, n.º 13, Amadora;2700-058;Galp Power;Amadora;0,42;0,00;0,60
 2026-12-31;preco;MOBI-LSB-00109;RUA TOMÁS DA FONSECA TORRE A PISO -1;1600-209;Galp Power;Lisboa;0,40;0,00;0,42
 2026-12-31;preco;AMD-00060;Zona Ind de Alfragide Estrada Nacional 117;2614-520;Galp Power;Amadora;0,42;0,00;0,00
 2026-12-31;preco;TVD-00030;RUA FERNANDO BARROS FERREIRA LEAL 8B;2560-253;Galp Power;Torres Vedras;0,72;0,30;0,30
@@ -1461,3 +1458,9 @@
 2026-12-31;preco;VFR-00064;Rua Aliança Futebol Club;3700-000;Galp Power;Santa Maria da Feira;0,42;0,00;0,43
 2026-12-31;preco;Montebelo;R. Príncipe Perfeito, 3500-322 Viseu;3500-322;Galp Power;Viseu;0,42;0,00;0,00
 2026-12-31;preco;VFR-00046;Travessa do Cedro, Mozelos;4535-246;Galp Power;Santa Maria da Feira;0,42;0,00;0,00
+2026-12-31;preco;Bricomarché Seia;Avenida Terras de Sena nº 83;6270-485;Helexia;Seia;0,09;0,25;0,25
+2026-12-31;novo;Hotel Fonte Santa - Monfortinho;Rua Dr. José Gardete Martins, Monfortinho;6060-072;Iberdrola Clientes;Idanha-a-Nova;;0,00;0,42
+2026-12-31;novo;BRG-00174;RUA QUINTA DA ARMADA;4710-340;Galp Power;Braga;;0,00;0,40
+2026-12-31;preco;LIDL Cartaxo;Rua do Progresso;2070-085;Galp Power;Cartaxo;0,00;0,42;0,72
+2026-12-31;preco;LIDL Amadora - Venteira;Rua de Angola, n.º 13, Amadora;2700-058;Galp Power;Amadora;0,00;0,42;0,72
+2026-12-31;novo;Nissan Évora;Rua Aníbal Tavares 4;7005-872;Allego;Évora;;0,00;0,00
