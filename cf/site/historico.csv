@@ -1464,7 +1464,14 @@
 2026-12-31;preco;LIDL Cartaxo;Rua do Progresso;2070-085;Galp Power;Cartaxo;0,00;0,42;0,72
 2026-12-31;preco;LIDL Amadora - Venteira;Rua de Angola, n.º 13, Amadora;2700-058;Galp Power;Amadora;0,00;0,42;0,72
 2026-12-31;novo;Nissan Évora;Rua Aníbal Tavares 4;7005-872;Allego;Évora;;0,00;0,00
-2027-01-01;preco;Bricomarché Seia;Avenida Terras de Sena nº 83;6270-485;Helexia;Seia;0,25;0,09;0,09
 2027-01-01;preco;OER-00079;RUA ENCOSTA DAS LAGOAS (PORTO SALVO);2740-240;Galp Power;Oeiras;0,60;0,00;0,60
 2027-01-01;preco;VND-90004;RUA DA ESCOLA PRATICA DE ARTILHARIA;7080-099;Galp Power;Vendas Novas;0,42;0,00;0,00
 2027-01-01;preco;FLG-90002;PRAÇA DR. EDUARDO FREITAS;4615-515;Galp Power;Felgueiras;0,42;0,00;0,00
+2027-01-01;preco;Bricomarché Seia;Avenida Terras de Sena nº 83;6270-485;Helexia;Seia;0,09;0,25;0,25
+2027-01-01;novo;STR-00059;R. Manuel do galo;2001-902;Galp Power;Santarém;;0,00;0,43
+2027-01-01;novo;LLE-00072;Avenida Ayrton Senna da Silva;8135-024;Luzigás;Loulé;;0,00;0,00
+2027-01-01;novo;LIDL Abrantes;Avenida Dom João I;2200-233;Galp Power;Abrantes;;0,00;0,60
+2027-01-01;novo;Município Almada - Rua Américo Amarelhe 2;Rua Américo Amarelhe;2815-678;EDP Charge;Almada;;0,07;0,72
+2027-01-01;novo;LIDL Lisboa - Av. Infante Dom Henrique;Avenida Infante Dom Henrique, Lotes 17 e 18;1800-217;Galp Power;Lisboa;;0,00;0,60
+2027-01-01;novo;LIDL Alcobaça - Benedita;Estrada Nacional 8/6;2475-022;Galp Power;Alcobaça;;0,00;0,00
+2027-01-01;novo;LIDL Boliqueime;Av. Prof. Doutor Aníbal António Cavaco Silva;8100-070;Galp Power;Loulé;;0,00;0,60
