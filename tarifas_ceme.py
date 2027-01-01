@@ -13,7 +13,7 @@ import datetime, json, math, os
 LIDAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tarifas_lidas.json")
 
 # ERSE, mobilidade eletrica em baixa tensao: [fora de vazio, vazio], e taxa EGME por carregamento
-TAR = {2026: ([.1192, .0266], .1088), 2027: ([.0897, .0252], .0522)}
+TAR = {2026: ([.1192, .0266], .1088), 2027: ([.0897, .0252], .0520)}
 SITE = {"evio": "https://ceme.go-evio.com/pt/site-ceme", "edp": "https://www.edp.pt/particulares/servicos/mobilidade-eletrica/carregar-fora-de-casa/",
         "galp": "https://www.galp.com/pt/casa/system/files/2026-10/galp-electric-tabela-precos-descontos-1026.pdf",
         "gold": "https://goldenergy.pt/mobilidade-eletrica/", "iber": "https://www.iberdrola.pt/casa/mobilidade-eletrica/carregar-fora-casa",
@@ -61,17 +61,18 @@ CEME = [
     t("MEO Energia", "Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M5e/M4e", [(A, .225, .225)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
     t("MEO Energia", "Mobilidade Elétrica com Tarifa Fixa Cliente MEO Energia e tem MEO M3/M2", [(A, .25, .25)], "", True, "comparador", "2026-08-08", r=1, url=SITE["meo"]),
     t("Prio", "Prio Electric (EUR/kWh)", [("2026-06-01", .1399, .1499)], "d", fonte="comparador", visto="2026-08-08", url="https://www.prio.pt/pt/mobilidade-eletrica/informacao-faturacao-uve_427.html"),
-    t("EVIO", "EVIO", [("2025-06-01", .169, .169)], "d", at=.15, fonte="comparador", visto="2025-06-01", url=SITE["evio"]),
-    t("ACP", "ACP Electric by EVIO - não sócio ACP", [("2026-07-01", .169, .169)], "d", at=.15, fonte="comparador", visto="2026-08-08", url="https://www.acp.pt/eletricos"),
-    t("ACP", "ACP Electric by EVIO - sócio ACP", [("2026-07-01", .1506, .1506)], "d", at=.15, fonte="comparador", visto="2026-08-08", r=1, url="https://www.acp.pt/eletricos"),
-    t("EDP Comercial", "Cartão EDP Charge (Simples)", [("2026-07-01", .2629, .2629)], "", True, auto=True, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário)", [("2026-07-01", .2826, .1927)], "d", True, "comparador", "2026-08-08", url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Simples) Associados UVE (10%)", [("2026-07-01", 0.2366, 0.2366)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Associados UVE (10%)", [("2026-07-01", .2543, .1734)], "d", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia (20%)", [("2026-07-01", 0.2103, 0.2103)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Clientes energia (20%)", [("2026-07-01", .2261, .1542)], "d", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia / UVE (30%)", [("2026-07-01", 0.184, 0.184)], "", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
-    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Clientes energia / UVE (30%)", [("2026-07-01", .1978, .1349)], "d", True, "comparador", "2026-08-08", r=1, url=SITE["edp"]),
+    t("EVIO", "EVIO", [("2025-06-01", .169, .169), ("2027-01-01", 0.179, 0.179)], "d", at=.15, fonte="comparador", visto="2027-01-01", url=SITE["evio"]),
+    t("ACP", "ACP Electric by EVIO - não sócio ACP", [("2026-07-01", .169, .169), ("2027-01-01", 0.179, 0.179)], "d", at=.15, fonte="comparador", visto="2027-01-01", url="https://www.acp.pt/eletricos"),
+    t("ACP", "ACP Electric by EVIO - sócio ACP", [("2026-07-01", .1506, .1506), ("2027-01-01", 0.16, 0.16)], "d", at=.15, fonte="comparador", visto="2027-01-01", r=1, url="https://www.acp.pt/eletricos"),
+    # a pagina da EDP ficou em 0,2629, abaixo do que os comparadores ja davam em 2026 (0,2678): valem os comparadores e a pagina so se vigia
+    t("EDP Comercial", "Cartão EDP Charge (Simples)", [("2026-07-01", .2629, .2629), ("2027-01-01", 0.2927, 0.2927)], "", True, "comparador", "2027-01-01", url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário)", [("2026-07-01", .2826, .1927), ("2027-01-01", 0.3089, 0.2106)], "d", True, "comparador", "2027-01-01", url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Associados UVE (10%)", [("2026-07-01", 0.2366, 0.2366), ("2027-01-01", 0.2634, 0.2634)], "", True, "comparador", "2027-01-01", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Associados UVE (10%)", [("2026-07-01", .2543, .1734), ("2027-01-01", 0.278, 0.1895)], "d", True, "comparador", "2027-01-01", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia (20%)", [("2026-07-01", 0.2103, 0.2103), ("2027-01-01", 0.2342, 0.2342)], "", True, "comparador", "2027-01-01", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Clientes energia (20%)", [("2026-07-01", .2261, .1542), ("2027-01-01", 0.2471, 0.1685)], "d", True, "comparador", "2027-01-01", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Clientes energia / UVE (30%)", [("2026-07-01", 0.184, 0.184), ("2027-01-01", 0.2049, 0.2049)], "", True, "comparador", "2027-01-01", r=1, url=SITE["edp"]),
+    t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Clientes energia / UVE (30%)", [("2026-07-01", .1978, .1349), ("2027-01-01", 0.2162, 0.1474)], "d", True, "comparador", "2027-01-01", r=1, url=SITE["edp"]),
     t("Charge2Go", "Eco Green", [("2024-04-01", .1697, .1697)], "ds", fonte="comparador", visto="2024-12-30", url="https://charge2go.pt/tarifarios/"),
     t("EZU", "Tarifário CEME", [("2025-11-26", .15, .15)], "d", fonte="comparador", visto="2025-11-26", url="https://www.ezu.pt/ceme"),
     t("Iberdrola", "Cartão Mobilidade Elétrica", [("2025-01-01", .2486, .2486)], "", True, "comparador", "2024-12-30", url=SITE["iber"]),
@@ -84,12 +85,12 @@ CEME = [
     # so na Plan2Charge
     t("Enercom", "Tarifa CEME", [(A, .22, .17)], "d", True, "plan2charge", at=.1572, url=SITE["p2c"]),
     t("High Green Power", "Cartão CEME", [(A, .27, .27)], "d", fonte="plan2charge", url=SITE["p2c"]),
-    t("EVIO", "Go.Charge by EVIO", [(A, .169, .169)], "d", at=.1572, fonte="plan2charge", url=SITE["p2c"]),
-    t("EVIO", "Hyundai Blue", [(A, .169, .169)], "d", at=.1572, fonte="plan2charge", r=1, url=SITE["p2c"]),
+    t("EVIO", "Go.Charge by EVIO", [(A, .169, .169), ("2027-01-01", 0.179, 0.179)], "d", at=.1572, fonte="plan2charge", visto="2027-01-01", url=SITE["p2c"]),
+    t("EVIO", "Hyundai Blue", [(A, .169, .169), ("2027-01-01", 0.179, 0.179)], "d", at=.1572, fonte="plan2charge", r=1, visto="2027-01-01", url=SITE["p2c"]),
     t("LUZiGÁS", "Tarifário Promocional Cliente CEME", [(A, .32, .32)], "", True, "plan2charge", url=SITE["p2c"]),
     t("LUZiGÁS", "Tarifário Promocional Cliente Casa e CEME", [(A, .26, .26)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
     t("MEO Energia", "Mobilidade Elétrica Colaboradores", [(A, .195, .195)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
-    t("Atlante", "myAtlante Business (AC)", [(A, .08, .08)], "s", at=.11, fonte="plan2charge", ac=1, r=1, url=SITE["p2c"]),
+    t("Atlante", "myAtlante Business (AC)", [(A, .08, .08), ("2027-01-01", 0.13, 0.13)], "s", fonte="plan2charge", ac=1, r=1, visto="2027-01-01", url=SITE["p2c"]),
     t("GALP Electric", "Galp Electric Energia Verde Plano Mobilidade Elétrica & Solar sem Wallbox (18% desconto)", [(A, .237, .176)], "ds", True, "plan2charge", r=1, url=SITE["p2c"]),
     t("GALP Electric", "Galp Electric Energia Verde Plano Mobilidade Elétrica & Solar com Wallbox (20% desconto)", [(A, .232, .172)], "ds", True, "plan2charge", r=1, url=SITE["p2c"]),
     t("GALP Electric", "Plano Frota Corporate (14% desconto)", [(A, .226, .168)], "ds", True, "plan2charge", r=1, at=.1572, url=SITE["p2c"]),
@@ -97,7 +98,7 @@ CEME = [
     t("EDP Comercial", "Cartão EDP Charge Frota (Simples) Clientes Energia", [(A, .214, .214)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
     t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Frota", [(A, .283, .193)], "d", True, "plan2charge", r=1, url=SITE["p2c"]),
     t("EDP Comercial", "Cartão EDP Charge (Bi-Horário) Frota Clientes Energia", [(A, .226, .154)], "d", True, "plan2charge", r=1, url=SITE["p2c"]),
-    t("EDP Comercial", "Cartão EDP Charge (Simples) Colaboradores (25%)", [(A, .201, .201)], "", True, "plan2charge", r=1, url=SITE["p2c"]),
+    t("EDP Comercial", "Cartão EDP Charge (Simples) Colaboradores (25%)", [(A, .201, .201), ("2027-01-01", 0.22, 0.22)], "", True, "plan2charge", r=1, visto="2027-01-01", url=SITE["p2c"]),
 ]
 
 

@@ -92,10 +92,9 @@ LER = [
      ("https://pt.moeveglobal.com/pt/utilizacao/produtos-servicos/carregamento-eletrico", r"condicoes-comerciais[^\"']*\.pdf")),
     ("Zunder", "Tarifa CEME", r"08:00.21:59 " + N + " " + N + r" 22:00.07:59 " + N + " " + N, lambda g: (max(g[:2]), max(g[2:])), {}, None),
     ("miio", "miio, sem subscrição", N + r" ?€ ?/kWh Tarifa fixa na rede miio", simples, {}, None),
-    ("EDP Comercial", "Cartão EDP Charge (Simples)", r"Cartão EDP Charge Preço de referência na energia: " + N, simples,
-     {"Cartão EDP Charge (Simples) Associados UVE (10%)": .9, "Cartão EDP Charge (Simples) Clientes energia (20%)": .8,
-      "Cartão EDP Charge (Simples) Clientes energia / UVE (30%)": .7}, None),
 ]
+# paginas que se leem mas nao mandam no site (ver tarifas_ceme.py): avisa se o valor deixar de ser este
+VIGIAR = [("EDP Charge", TC.SITE["edp"], r"Cartão EDP Charge Preço de referência na energia: " + N, .2629)]
 UC = "https://feed.continente.pt/plug-charge"
 LER_FIXOS = [
     ("Continente", UC, [r"Normal \[Até 22 kW\] . " + N, r"Rápido \[Até 120 kW\] . " + N, r"Ultrarrápido \[Até 350 ?kW\] . " + N, r"benefício de " + N]),
@@ -202,7 +201,7 @@ def verificar(E, dia, ler=ler, ler_p2c=ler_p2c):
         return u(n, p)
     with concurrent.futures.ThreadPoolExecutor(6) as ex:
         alvos = list(ex.map(alvo, LER))
-        U = list(dict.fromkeys(alvos + [x[1] for x in LER_FIXOS] + [UT, DGEG]))
+        U = list(dict.fromkeys(alvos + [x[1] for x in LER_FIXOS + VIGIAR] + [UT, DGEG]))
         textos = dict(zip(U, ex.map(lambda x: tentar(ler, x), U)))
 
     for (n, p, rx, val, desc, _), url in zip(LER, alvos):
@@ -227,6 +226,14 @@ def verificar(E, dia, ler=ler, ler_p2c=ler_p2c):
         if not all(g): falhou(url, chave, "preço não encontrado na página"); continue
         novo = [num(m.group(1)) for m in g]; lido(url); print(f"- {chave}: {eur(novo)}")
         comparar(chave, chave, TC.valor(E, chave, TC.FIXOS[chave], dia), novo, dia)
+
+    for nome, url, rx, sabido in VIGIAR:
+        t = pagina(url, nome)
+        if t is None: continue
+        m = re.search(rx, t)
+        if not m: falhou(url, nome, "preço não encontrado na página"); continue
+        lido(url); print(f"- {nome} (só vigiar): {m.group(1)}")
+        if num(m.group(1)) != sabido: uma_vez("vigiar " + nome, num(m.group(1)), f"{nome}: a página oficial passou a dizer {m.group(1)} €/kWh (dizia {eur([sabido])}). Confirmar a tabela.")
 
     t = pagina(UT, "Tesla (teslaligado.pt)")
     if t is not None:
