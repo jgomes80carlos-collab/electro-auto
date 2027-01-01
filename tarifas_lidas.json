@@ -47,7 +47,10 @@
   "FN 399512v",
   "HRB140969"
  ],
- "falhas": {},
+ "falhas": {
+  "https://energy.plan2charge.app/": 1,
+  "https://factorenergia.pt/servicos/cartao-mobilidade-eletrica/": 1
+ },
  "lidas": {},
  "p2c": {
   "ACP|ACP Electric by EVIO - não sócio ACP|Diário": [
